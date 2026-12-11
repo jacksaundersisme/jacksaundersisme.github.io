@@ -106,6 +106,14 @@
       overflow: hidden;
     }
 
+    /* small logo-sized canvas, moved with transform (cheap for the GPU) */
+    #dvdCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+    }
+
     #siteScroll {
       position: fixed;
       inset: 0;
@@ -725,6 +733,8 @@
 
     var nodes = [];
     var pos = [];
+    var drawn = [];      // last pixel position written to each node
+    var shown = null;    // current visibility, so we only write on change
     var targetX = 0, targetY = 0;
     var lastMove = 0;
     var moving = false;
@@ -747,6 +757,7 @@
       nodes.push(d);
 
       pos.push({ x: 0, y: 0 });
+      drawn.push({ x: null, y: null });
     }
 
     function now() { return Date.now ? Date.now() : +new Date(); }
@@ -775,6 +786,8 @@
     }
 
     function setVisible(v) {
+      if (shown === v) return;
+      shown = v;
       for (var i = 0; i < COUNT; i++) {
         nodes[i].style.visibility = v ? "visible" : "hidden";
       }
@@ -790,8 +803,9 @@
       }
 
       for (var j = 0; j < COUNT; j++) {
-        nodes[j].style.left = (pos[j].x | 0) + "px";
-        nodes[j].style.top  = (pos[j].y | 0) + "px";
+        var px = pos[j].x | 0, py = pos[j].y | 0;
+        if (px !== drawn[j].x) { nodes[j].style.left = px + "px"; drawn[j].x = px; }
+        if (py !== drawn[j].y) { nodes[j].style.top  = py + "px"; drawn[j].y = py; }
       }
 
       var t = now();
@@ -947,6 +961,8 @@
     var canvas = document.getElementById("dvdCanvas");
     if (!canvas) return;
 
+    // The canvas is only as big as the logo. It is repainted only when the
+    // color changes; each frame it is just slid into place with a transform.
     var ctx = canvas.getContext("2d");
     var img = new Image();
     img.src = "assets/dvd_logo.png";
@@ -962,10 +978,8 @@
     var colors = ["#FF008B","#BE00FF","#FFFA01","#FF8300","#00FEFF","#FF2600","#0026FF"];
     var colorIndex = 0;
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+    var scrollbarWidth = 20;
+    var started = false;
 
     function nextColor() {
       var newIndex = colorIndex;
@@ -975,16 +989,17 @@
       colorIndex = newIndex;
     }
 
-    function drawTintedImage() {
+    function paintLogo() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (!img.complete) return;
-
-      ctx.drawImage(img, x, y, logoW, logoH);
+      ctx.drawImage(img, 0, 0, logoW, logoH);
       ctx.globalCompositeOperation = "source-in";
       ctx.fillStyle = colors[colorIndex];
-      ctx.fillRect(x, y, logoW, logoH);
+      ctx.fillRect(0, 0, logoW, logoH);
       ctx.globalCompositeOperation = "source-over";
+    }
+
+    function place() {
+      canvas.style.transform = "translate(" + x + "px," + y + "px)";
     }
 
     function animate() {
@@ -993,8 +1008,8 @@
 
       var hit = false;
 
-      var scrollbarWidth = 20;
-      var rightLimit = canvas.width - scrollbarWidth;
+      var rightLimit = window.innerWidth - scrollbarWidth;
+      var bottomLimit = window.innerHeight;
 
       if (x <= 0) {
         x = 0;
@@ -1010,41 +1025,41 @@
         y = 0;
         dy = Math.abs(dy);
         hit = true;
-      } else if (y + logoH >= canvas.height) {
-        y = canvas.height - logoH;
+      } else if (y + logoH >= bottomLimit) {
+        y = bottomLimit - logoH;
         dy = -Math.abs(dy);
         hit = true;
       }
 
-      if (hit) nextColor();
+      if (hit) {
+        nextColor();
+        paintLogo();
+      }
 
-      drawTintedImage();
+      place();
       requestAnimationFrame(animate);
     }
 
-    window.addEventListener("resize", resizeCanvas);
-
-    img.onload = function () {
-      resizeCanvas();
+    function start() {
+      if (started) return;
+      started = true;
 
       if (img.naturalWidth && img.naturalHeight) {
         var ratio = img.naturalWidth / img.naturalHeight;
         logoH = Math.round(logoW / ratio);
       }
 
-      drawTintedImage();
+      canvas.width = logoW;
+      canvas.height = logoH;
+      paintLogo();
+      place();
       requestAnimationFrame(animate);
-    };
+    }
 
-    resizeCanvas();
-
-    if (img.complete) {
-      if (img.naturalWidth && img.naturalHeight) {
-        var ratio = img.naturalWidth / img.naturalHeight;
-        logoH = Math.round(logoW / ratio);
-      }
-      drawTintedImage();
-      requestAnimationFrame(animate);
+    if (img.complete && img.naturalWidth) {
+      start();
+    } else {
+      img.onload = start;
     }
   })();
   </script>
