@@ -2717,7 +2717,7 @@ function build(){musicStop();navDirty=true;NAV=null;
  /* chests */
  const chest=(C,item)=>{const {x,z,ry}=C;const g=new THREE.Group(),m=MT(T.chest);const base=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,.6),m);base.position.y=.25;g.add(base);const hinge=new THREE.Group();hinge.position.set(0,.5,-.3);const lid=new THREE.Mesh(new THREE.BoxGeometry(.9,.25,.6),m);lid.position.set(0,.125,.3);hinge.add(lid);g.add(hinge);const lock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.05),M(0xe0b03a));lock.position.set(0,.47,.32);g.add(lock);g.position.set(x,0,z);g.rotation.y=ry;props.add(g);const sw=Math.abs(Math.sin(ry))>.5;box(x-(sw?.3:.45),x+(sw?.3:.45),z-(sw?.45:.3),z+(sw?.45:.3));const c={hinge,open:false,a:0};chests.push(c);inter.push({x,z,r:1.4,label:()=>c.open?null:'[E] Open chest',act:()=>{if(c.open)return;c.open=true;sfx.chest();setTimeout(item,700)}})};
  const ICONS={KEY,WRENCH,CARD,CUTTERS};
- chest(LV.key,()=>{S.key=true;itemGet(ICONS[LV.key.icon],LV.key.name,LV.key.desc)});if(LV.key2)chest(LV.key2,()=>{S.key2=true;itemGet(ICONS[LV.key2.icon],LV.key2.name,LV.key2.desc)});
+ if(LV.key.custom)LV.key.custom();else chest(LV.key,()=>{S.key=true;itemGet(ICONS[LV.key.icon],LV.key.name,LV.key.desc)});if(LV.key2)chest(LV.key2,()=>{S.key2=true;itemGet(ICONS[LV.key2.icon],LV.key2.name,LV.key2.desc)});
  if(LV.tool.custom)LV.tool.custom();else chest(LV.tool,()=>{S.wrench=true;itemGet(ICONS[LV.tool.icon],LV.tool.name,LV.tool.desc)});
  /* the friend's cage */
  const CG=LV.cage,cx0=CG.x0,cx1=CG.x1,cz0=CG.z0,cz1=CG.z1,ccx=(cx0+cx1)/2,ccz=(cz0+cz1)/2,steel=M(0x7a8088);
@@ -4322,7 +4322,7 @@ function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
 {const L=LEVELS.find(l=>l.id=='office');
  L.obj=[...L.obj];L.obj[2]='Find the 3 sticky notes with the vault code';L.obj[3]='Open the bank vault';
  L.txt=Object.assign({},L.txt,{cage:'[E] Enter 1-2-1-8 on the vault keypad'});L.lines=Object.assign({},L.lines,{need:"The vault code is on three sticky notes around the office, James. Three! Hartley loves a scavenger hunt.",met:"James? Is that you? I'm in the vault! The actual vault!",metTool:"You've got the code? Punch it in! 1-2-1-8!"});
- L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.2,1.115],[4.5,24.5,.765],[23.5,24,.835]];
+ L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.2,1.115],[51.6,16.6,.82],[23.5,24,.835]];
   const noteT=mk(32,(g,sz)=>{g.fillStyle='#ffe82a';g.fillRect(0,0,sz,sz);g.fillStyle='#f2c800';g.fillRect(0,0,sz,4);g.fillStyle='#333';for(let y=11;y<28;y+=6)g.fillRect(5,y,sz-10,2)});
   spots.forEach(([x,z,y],i)=>{const n=new THREE.Mesh(new THREE.BoxGeometry(.24,.012,.24),[M(0xf2c800),M(0xf2c800),new THREE.MeshBasicMaterial({map:noteT}),M(0xf2c800),M(0xf2c800),M(0xf2c800)]);n.position.set(x+.1,y,z);n.rotation.y=.35*i-.3;props.add(n);
    const glow=new THREE.PointLight(0xffe060,.5,1.6,2);glow.position.set(x+.1,y+.35,z);props.add(glow);DECO.push(()=>{glow.visible=n.visible});
@@ -5422,7 +5422,7 @@ function doorPushTick(){for(const d of DOORS){if(d.state!=='closed')continue;for
 {const L=LEVELS.find(l=>l.id=='cons');
  const W=52,m=L.map.map(r=>r.padEnd(W,'#').split(''));const R=(c0,r0,c1,r1,k)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)m[r][c]=k};
  /* crane pad, east of the yard */
- R(44,1,46,6,'n');R(47,1,50,6,'f');R(44,7,48,14,'n');R(49,7,50,14,'s');R(44,15,50,20,'n');R(43,4,43,7,'c');
+ R(44,1,46,6,'n');R(47,1,50,6,'f');R(44,7,47,14,'n');R(48,7,48,14,'#');R(49,7,50,14,'s');R(44,15,50,20,'n');R(43,4,43,7,'c');
  /* south of the yard: job trailer, Building B ground floor, scaffold stairs, Building B second floor */
  R(1,34,7,40,'#');R(1,35,6,39,'j');m[37][7]='d';
  R(8,34,16,46,'g');R(1,41,7,46,'g');R(9,33,11,33,'g');R(15,37,16,39,'o');
@@ -5472,7 +5472,7 @@ var CONS_HOIST=null;
 function consExpand(){const dk=M(0x222222),yel=M(0xe8c020),orange=M(0xe86a10),steel=M(0x7a8088),lum=MT(T.lumber),ply=MT(T.ply),wood=MT(T.wood);
  const sgn=(w,h,bg,lines,x,y,z,ry)=>{const p=Pl(w,h,signM(Math.round(w*128),Math.round(h*128),bg,lines),x,y,z,ry);p.userData.keep=true;return p};
  /* ================= crane pad ================= */
- consRail(1,7,47,'z',1);consRail(47,49,7,'x',-1);B(.06,4.7,8,ply,48.97,0,11);
+ consRail(1,7,47,'z',1);consRail(47,48,7,'x',-1);
  /* the stair rail sits on the ramp, so it's built from the ground */
  {const lattice=mk(64,(g,s)=>{g.clearRect(0,0,s,s);g.strokeStyle='#e8c020';g.lineWidth=5;g.strokeRect(2,2,s-4,s-4);g.beginPath();g.moveTo(2,2);g.lineTo(s-2,s-2);g.moveTo(s-2,2);g.lineTo(2,s-2);g.stroke()});
   const lm=LM({map:lattice,transparent:true,alphaTest:.4,side:THREE.DoubleSide});const mast=new THREE.Mesh(new THREE.BoxGeometry(1.2,7.3,1.2),lm);mast.position.set(45.4,3.65,3.4);props.add(mast);box(44.8,46,2.8,4);
@@ -5490,7 +5490,7 @@ function consExpand(){const dk=M(0x222222),yel=M(0xe8c020),orange=M(0xe86a10),st
   for(let i=0;i<6;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.4,.2,.2),M(0x9a9a94));bl.position.set(-.3+(i%3)*.3,-2.12,-.25+(i>>1&1)*.3);hk.add(bl)}
   hk.position.set(31,6.45,3.4);props.add(hk);DECO.push(dt=>{const t=performance.now()*.001;hk.rotation.z=Math.sin(t*.6)*.05;hk.rotation.x=Math.cos(t*.45)*.04})}
  sgn(1.6,.7,'#e8c020',[['CRANE ZONE',24,22,'#111'],['HARD HATS REQUIRED',46,13,'#111'],['(safety third)',62,10,'#111']],42.97,2.2,10.5,-Math.PI/2);
- sgn(1.2,.5,'#1a3a6a',[['SCAFFOLD',22,18,'#fff'],['UP TO CRANE CAB',42,11,'#fff']],48.93,1.7,13.6,-Math.PI/2);
+ sgn(1.2,.5,'#1a3a6a',[['SCAFFOLD',22,18,'#fff'],['UP TO CRANE CAB',42,11,'#fff']],47.97,1.7,13.6,-Math.PI/2);
  {B(1.1,2.3,1.1,M(0x2a6ac8),44.8,0,17.4);sgn(.6,.3,'#fff',[['OCCUPIED',22,16,'#c8201a']],45.36,1.7,17.4,Math.PI/2)}
  for(const [x,z] of[[47.2,18.6],[44.9,8.6]]){B(1.2,.14,1.0,wood,x,0,z);for(let i=0;i<4;i++)B(.4,.2,.95,M(0x9a9a94),x+(i%2?.25:-.25),.14+Math.floor(i/2)*.2,z,0,false)}
  for(const [x,z] of[[46,10.5],[47,17]])lamp(x,z,5.8,0xfff0d0,.85,12,Math.random()<.4?'flick':'');
@@ -5578,6 +5578,129 @@ function consTick(dt){if(!LV||LV.id!=='cons'||!CONS_HOIST)return;const H=CONS_HO
 #ccard .btns button{font-size:clamp(10px,2cqw,18px);padding:.9cqw 2.6cqw;min-height:32px}
 #chars,#settings,#achs{overflow:auto;justify-content:safe center}
 #chars>*,#settings>*,#achs>*{flex-shrink:0}`;document.head.appendChild(css)}
+
+/* ===================== round 41: Mason's office gets bigger =====================
+   Floor 21 (executive floor) up the fire stairs at the east end of the hallway: IT / server
+   room, mailroom, Mr. Hartley's office, conference room and Finch's corner office (aquarium,
+   putting green). The partner key card is on Mr. Hartley himself, a zombie in a suit who
+   shuffles around 21. One sticky note is now in the mailroom. The bank vault has a 30-second
+   time lock: punch in the code, then hold out while it counts down. */
+{const L=LEVELS.find(l=>l.id=='office');
+ const W=70,m=L.map.map(r=>r.padEnd(W,'#').split(''));const R=(c0,r0,c1,r1,k)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)m[r][c]=k};
+ R(45,4,46,11,'y');R(45,1,68,3,'H');R(57,4,58,27,'H');
+ R(48,5,55,12,'I');R(48,14,55,19,'M');R(48,21,55,27,'P');R(60,5,68,12,'A');R(60,14,68,27,'C');
+ m[8][56]='d';m[16][56]='d';m[24][56]='d';m[8][59]='d';m[20][59]='d';m[21][59]='d';
+ L.map=m.map(r=>r.join(''));
+ L.up=[...(L.up||[]),[45,68,1,3],[48,68,4,27]];L.upH=3.6;L.stairs=[...(L.stairs||[]),{c0:45,c1:46,r0:4,r1:11,dir:'n'}];L.stairMat='carpet';L.roofH=7;
+ L.walls=Object.assign({},L.walls,{y:'rawc',H:'office',I:'cold',M:'trim',P:'wpanel',A:'office',C:'wpanel'});
+ L.floors=Object.assign({},L.floors,{H:'carpet',I:'small',M:'conc',P:'carpet',A:'carpet',C:'carpet'});
+ L.doorNames=Object.assign({},L.doorNames,{'56,8':'IT','56,16':'Mailroom','56,24':'M. Hartley','59,8':'Conference','59,20':'R. Finch'});
+ L.key=Object.assign({},L.key,{desc:"Opens the records vault. Pried off Mr. Hartley's lanyard. Smells like printer toner and fear.",custom(){}});
+ L.txt=Object.assign({},L.txt,{locked:'RECORDS VAULT: partner key card required. Mr. Hartley has one. He went upstairs.'});
+ Object.defineProperty(L.txt,'cage',{configurable:true,enumerable:true,get(){return S.vaultT!=null&&!S.luke?`Time lock: ${Math.max(0,Math.ceil(30-S.vaultT))}s. Hold them off!`:'[E] Enter 1-2-1-8 on the vault keypad'}});
+ L.zombies=[...L.zombies,[50,2,'w'],[66,2.2,'r'],[57.5,12,'w'],[57.6,22,'d'],[50,8,'d'],[53.5,10.8,'w'],[51,17.5,'w'],[54,15,'r'],[50,25.5,'d'],[63,9,'w'],[66.5,6,'d'],[62,17,'w'],[66,24,'r'],[61,25.6,'d'],
+  [20.4,3.4,'d'],[36.4,7.4,'d'],[28.4,11.4,'d']];
+ L.meds=[...(L.meds||[]),[57.5,26.6],[67.4,15.2]];
+ L.obj=[...L.obj];L.obj[0]="Find Mr. Hartley upstairs and take his key card";L.obj[3]='Open the bank vault (hold out through the time lock)';
+ L.brief=["Agent James. Mason was closing out the quarter when accounting turned. He locked himself in the bank vault, and the vault locked him in. Mr. Hartley, the managing partner, has the only key card to the records vault. He went upstairs to 21 and never came back down."];
+ L.startMsg="Hartley & Finch, 20th floor. The partner key card is on Mr. Hartley's lanyard. Fire stairs to 21 are at the east end of the hall. (V = shove, F = flashlight)";
+ L.par=540;
+ L.lines=Object.assign({},L.lines,{need:"The vault code is on three sticky notes, James. Two down here, one upstairs in the mailroom. Hartley loves a scavenger hunt.",
+  metTool:"You've got the code? Punch it in! 1-2-1-8! Oh no. There's a time lock. Thirty seconds!"});
+ const P0=L.props;L.props=function(){P0.call(this);officeExpand()};
+ /* one sticky note moves upstairs, and the vault opens on a time lock */
+ const tr=L.trap,_free=tr.free;tr.free=function(done){const T0=this;if(S.vaultT!=null)return;S.vaultT=0;S.vaultDone=()=>_free.call(T0,done);officeVaultStart()};
+}
+var HARTLEY=null,OFF_COP=null;
+function officeExpand(){const dk=M(0x222222),wood=MT(T.wood);HARTLEY=null;
+ const sgn=(w,h,bg,lines,x,y,z,ry)=>{const p=Pl(w,h,signM(Math.round(w*128),Math.round(h*128),bg,lines),x,y,z,ry);p.userData.keep=true;return p};
+ /* ---------- floor 20 additions ---------- */
+ sgn(1.2,.55,'#c8201a',[['FIRE STAIRS',22,18,'#fff'],['21 - EXECUTIVE',44,12,'#fff']],45.03,2.0,13.6,Math.PI/2);
+ /* Mason's cubicle: mug, nameplate, tax countdown */
+ {const mug=Cy(.05,.045,.11,M(0xf2f2ea),39.0,.78,12.95,10,false);const mm=Pl(.16,.08,signM(48,24,'#f2f2ea',[["WORLD'S",8,7,'#111'],['OKAYEST ACCT',18,6,'#c8201a']]),39.0,.83,13.0,0);mm.userData.keep=true;
+  sgn(.5,.14,'#2a2a2a',[['MASON - SR. ACCOUNTANT',12,9,'#d8b030']],40.3,.86,13.4,Math.PI)}
+ sgn(1.0,.7,'#f2f2ea',[['DAYS UNTIL',18,13,'#111'],['TAX DAY',36,13,'#111'],['117',72,30,'#c8201a']],42.97,1.8,9.5,-Math.PI/2);
+ /* the jammed copier in the print room, spitting paper until you shoot it */
+ {B(1.0,1.0,.7,M(0xd8d8d0),11.2,0,20.0);const lid=B(1.0,.08,.7,M(0xb8b8b0),11.2,1.0,20.0,0,false);const scr=Pl(.3,.16,LM({color:0x40c040}),11.45,1.06,20.36,0);scr.rotation.x=-.6;brk(scr,'screen');
+  sgn(.7,.3,'#f2f2ea',[['PC LOAD LETTER',18,13,'#c8201a']],11.2,1.6,19.03,0);
+  const papers=[];for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.PlaneGeometry(.22,.28),LM({color:0xf8f8f2,side:THREE.DoubleSide}));p.visible=false;props.add(p);papers.push({p,t:0,vx:0,vy:0,vz:0})}
+  let st=0;DECO.push(dt=>{if(scr.userData.brk&&scr.userData.brk.done){for(const q of papers)q.p.visible=false;return}st-=dt;
+   if(st<=0){st=.6+Math.random()*.8;const q=papers.find(q=>!q.p.visible);if(q){q.p.visible=true;q.t=0;q.p.position.set(11.2,1.0,20.4);q.vx=(Math.random()-.5)*1.2;q.vy=1.4+Math.random();q.vz=.8+Math.random()*.8}}
+   for(const q of papers){if(!q.p.visible)continue;q.t+=dt;q.vy-=dt*3.2;q.p.position.x+=q.vx*dt;q.p.position.y=Math.max(.01,q.p.position.y+q.vy*dt);q.p.position.z+=q.vz*dt;q.p.rotation.x+=dt*3;q.p.rotation.y+=dt*2;if(q.p.position.y<=.01){q.p.rotation.set(-Math.PI/2,0,Math.random()*3);q.vx=q.vz=q.vy=0}if(q.t>6)q.p.visible=false}})}
+ /* ---------- floor 21: hall ---------- */
+ sgn(1.6,.6,'#1a2a3a',[['21',26,26,'#d8b030'],['EXECUTIVE FLOOR',50,12,'#fff']],47,2.0,1.03,0);
+ sgn(1.1,.8,'#2a2016',[['M. HARTLEY',20,13,'#d8b030'],['Managing Partner',38,10,'#fff'],['"Numbers never lie."',64,9,'#ccc']],52,1.7,1.03,0);
+ sgn(1.1,.8,'#2a2016',[['R. FINCH',20,13,'#d8b030'],['Partner',38,10,'#fff'],['"Neither do I."',64,9,'#ccc']],63,1.7,1.03,0);
+ for(const [x,z] of[[49,3.5],[67.5,3.4],[58.6,26.5]])plantP(x,z);
+ for(const [x,z] of[[51,2],[61,2],[57.5,9],[57.5,17],[57.5,24]])lamp(x,z,2.75,0xf4f8ff,.45,8,Math.random()<.5?'flick':'');
+ for(const [x,z] of[[55,2],[66,2],[57.5,13],[57.5,21]])lamp(x,z,2.6,0xff2a1a,.7,7,'pulse');
+ for(const [x,z,ry] of[[57.03,6.5,-Math.PI/2],[58.97,19,Math.PI/2]]){B(.06,.2,.14,M(0xc8201a),x,1.3,z,ry,false)}
+ /* ---------- IT / server room ---------- */
+ {const led=mk(64,(g,s)=>{g.fillStyle='#14171c';g.fillRect(0,0,s,s);for(let y=4;y<s;y+=8){g.fillStyle='#2a2e36';g.fillRect(4,y,s-8,6);for(let x=8;x<s-8;x+=6){g.fillStyle=Math.random()<.5?'#3f6':'#2a4';g.fillRect(x,y+2,2,2)}}});
+  const lm=LM({map:led});const racks=[];for(const z of[6.4,9.2])for(let i=0;i<4;i++){const x=49.2+i*1.5;const r=B(.9,2.1,.9,M(0x1a1c20),x,0,z);const f=Pl(.85,2.0,lm,x,1.05,z+.46,0);racks.push(f)}
+  DECO.push(()=>{led.offset.y=(performance.now()*.0004)%1});
+  sgn(1.4,.5,'#f2f2ea',[['IT',22,18,'#1a3a6a'],['have you tried turning it off and on again?',42,7,'#333']],51.5,1.9,12.97,Math.PI);
+  deskP(54.2,11.2,Math.PI,true);chairP(54.2,10.4,0x2a2a2e);
+  for(const [x,z] of[[50,7.8],[53,7.8],[51.5,11.2]])lamp(x,z,2.75,0x9ad0ff,.55,8,'')}
+ /* ---------- mailroom: sorting table (with sticky note 2), cubbies, carts ---------- */
+ {B(2.4,.8,1.0,M(0x8a8f96),51.6,0,16.6);
+  const cub=mk(64,(g,s)=>{g.fillStyle='#c8b08a';g.fillRect(0,0,s,s);g.strokeStyle='#6a5a40';g.lineWidth=2;for(let i=0;i<=s;i+=10.6){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(s,i);g.stroke()}for(let i=0;i<14;i++){g.fillStyle='#f2f2ea';g.fillRect(2+(i%6)*10.6,2+Math.floor(i/6)*10.6+(i%3),7,5)}});
+  B(3.0,1.9,.4,MT(T.wood),51.6,0,14.25);Pl(2.9,1.8,LM({map:cub}),51.6,.95,14.46,0);
+  for(const [x,z,s] of[[49,18.8,.5],[49.6,18.9,.4],[49.3,18.4,.35],[54.8,18.7,.55],[54.3,18.9,.4]])B(s,s*.8,s,MT(T.box),x,0,z,Math.random()*.6);
+  B(.9,.9,.6,MT(T.box),54.6,0,15.2);sgn(.6,.3,'#f2f2ea',[['MASON - DO NOT',13,10,'#111'],['OPEN (its a cake)',27,9,'#c8201a']],54.6,.5,15.51,0);
+  lamp(51.6,17,2.75,0xfff4e0,.6,9,'flick')}
+ /* ---------- Mr. Hartley's office ---------- */
+ {deskP(51.8,24.4,0,true);chairP(51.8,25.3,0x3a2016);B(1.6,2.0,.4,wood,49,0,21.3);B(1.6,2.0,.4,wood,54,0,21.3);
+  for(let i=0;i<10;i++)B(.06,.3,.22,M([0x7a1a14,0x1a3a6a,0x2a5a2a,0x8a6a2a][i%4]),48.4+i*.12,1.0,21.3,0,false);
+  sgn(.8,.6,'#3a2a1a',[['M. HARTLEY',22,12,'#d8b030'],['(portrait)',44,9,'#aaa']],51.8,1.75,27.97,Math.PI);
+  lamp(51.8,24,2.75,0xfff0d0,.65,9,'')}
+ /* ---------- conference room ---------- */
+ {B(5.0,.76,1.4,wood,64,0,8.6);for(let i=0;i<4;i++){chairP(62.2+i*1.2,7.4,0x1a1a1e);chairP(62.2+i*1.2,9.8,0x1a1a1e)}
+  const chart=mk(128,(g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);g.fillStyle='#1a3a6a';g.font='bold 14px sans-serif';g.fillText('Q4 PROJECTIONS',10,20);g.strokeStyle='#c8201a';g.lineWidth=4;g.beginPath();g.moveTo(14,40);g.lineTo(40,52);g.lineTo(62,48);g.lineTo(86,86);g.lineTo(114,118);g.stroke();g.fillStyle='#333';g.font='10px sans-serif';g.fillText('(zombies)',70,110)});
+  const sc=Pl(2.2,1.6,LM({map:chart}),64,1.6,5.03,0);sc.userData.keep=true;
+  sgn(1.8,.4,'#f2f2ea',[['SYNERGY',26,22,'#1a3a6a']],67.97,1.9,9,-Math.PI/2);
+  for(const x of[62,66])lamp(x,8.6,2.75,0xf4f8ff,.6,9,'')}
+ /* ---------- Finch's corner office: aquarium, putting green ---------- */
+ {B(3.6,.9,.7,dk,64,0,15.0);const tank=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.0,.6),new THREE.MeshLambertMaterial({color:0x3a8ad8,transparent:true,opacity:.45,emissive:0x0a2a4a}));tank.position.set(64,1.4,15.0);props.add(tank);
+  const fish=[];for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.16,.08,.03),M([0xff8a1a,0xffd020,0x2ad0ff][i%3]));props.add(f);fish.push({f,ph:Math.random()*6,y:1.1+Math.random()*.6,sp:.4+Math.random()*.5})}
+  DECO.push(()=>{const t=performance.now()*.001;for(const q of fish){const a=Math.sin(t*q.sp+q.ph);q.f.position.set(64+a*1.5,q.y+Math.sin(t*1.3+q.ph)*.05+(elevAt(64,15)||0),15.0+Math.cos(t*q.sp*1.7+q.ph)*.18);q.f.rotation.y=Math.cos(t*q.sp+q.ph)>0?0:Math.PI}});
+  sgn(.9,.24,'#2a2016',[['DO NOT TAP THE GLASS',12,10,'#d8b030']],64,.62,15.36,0);
+  const gr=Fl(4.0,3.0,M(0x2f8a3a),65.6,22.2,.012);const hole=Fl(.14,.14,M(0x0a0a0a),66.8,21.6,.016);
+  {const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.0,5),M(0xe8e8e8));pole.position.set(66.8,.5,21.6);props.add(pole);const fl=Pl(.3,.2,M(0xc8201a),66.95,.88,21.6,Math.PI/2);fl.material.side=THREE.DoubleSide}
+  for(const [x,z] of[[64.4,23,],[64.9,23.3],[65.2,22.8]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),M(0xf8f8f8));b.position.set(x,.03,z);props.add(b)}
+  {const pt=new THREE.Mesh(new THREE.BoxGeometry(.02,.9,.02),M(0x8a8a8a));pt.position.set(64,.45,22.2);pt.rotation.z=.25;props.add(pt)}
+  deskP(62.2,25.6,Math.PI/2,true);chairP(61.4,25.6,0x1a1a1e);
+  {B(2.2,.45,.9,M(0x2a1a10),66.6,0,26.9);B(2.2,.5,.2,M(0x2a1a10),66.6,.45,27.3,0,false)}
+  for(const [x,z] of[[62,17.5],[66,17.5],[64,24.5]])lamp(x,z,2.75,0xfff0d0,.6,9,'')}
+}
+/* ---------------- Mr. Hartley: the partner key card is on his lanyard ---------------- */
+function officeHartley(){HARTLEY=null;if(S.key)return;const z=spawnZombie(52,2.2,zombies.length,false,'w');if(!z)return;
+ z.hartley=true;z.hp=Math.round(z.hp*2.2);z.max=z.hp;z.c.g.scale.multiplyScalar(1.08);
+ const lan=new THREE.Group();const card=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.01),new THREE.MeshBasicMaterial({color:0x7fe8ff}));card.position.set(0,1.12,.2);lan.add(card);
+ const str=new THREE.Mesh(new THREE.BoxGeometry(.015,.32,.015),M(0xc8201a));str.position.set(0,1.32,.16);str.rotation.x=-.25;lan.add(str);
+ const tie=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.02),M(0x7a1a14));tie.position.set(.05,1.3,.18);lan.add(tie);
+ const gl=new THREE.PointLight(0x7fe8ff,.4,1.4,2);gl.position.set(0,1.15,.35);lan.add(gl);z.c.g.add(lan);
+ HARTLEY={z,wp:[[47.5,2],[66.5,2],[57.5,2],[57.5,26],[57.5,2]],i:1,seen:false,dropped:false}}
+function officeTick(dt){if(!LV||LV.id!=='office')return;
+ const H=HARTLEY;if(H&&!H.dropped){const z=H.z;
+  if(z.dead){H.dropped=true;const x=z.x,zz=z.z,e=elevAt(x,zz)||0;const card=new THREE.Mesh(new THREE.BoxGeometry(.12,.01,.18),new THREE.MeshBasicMaterial({color:0x7fe8ff}));card.position.set(x,e+.02,zz);world.add(card);
+   const gl=new THREE.PointLight(0x7fe8ff,.6,1.8,2);gl.position.set(x,e+.4,zz);world.add(gl);let got=false;
+   DECO.push(()=>{card.rotation.y+=.03;card.visible=gl.visible=!got});
+   inter.push({x,z:zz,r:1.4,label:()=>got?null:"[E] Take Mr. Hartley's key card",act:()=>{if(got)return;got=true;S.key=true;itemGet(CARD,LV.key.name,LV.key.desc)}});
+   say("Mr. Hartley drops. His key card skids across the carpet.",3)}
+  else{if(!H.seen&&Math.hypot(P.x-z.x,P.z-z.z)<9&&Math.abs((elevAt(P.x,P.z)||0)-(elevAt(z.x,z.z)||0))<1&&los(P.x,P.z,z.x,z.z)){H.seen=true;say("That's Mr. Hartley. Managing partner. The key card's on his lanyard.",4)}
+   if(!z.aggro&&!z.dorm){const w=H.wp[H.i],dx=w[0]-z.x,dz=w[1]-z.z;if(Math.hypot(dx,dz)<.8)H.i=(H.i+1)%H.wp.length;else{z.wm=true;z.wt=3;z.wa=Math.atan2(dx,dz)}}}}
+ if(S.vaultT!=null&&!S.vaultOpen){S.vaultT+=dt;$('wave').textContent=`TIME LOCK: ${Math.max(0,Math.ceil(30-S.vaultT))}s`;
+  while(S.vaultQ&&S.vaultQ.length&&S.vaultQ[0].t<=S.vaultT){const q=S.vaultQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}
+  if(S.vaultT>=30){S.vaultOpen=true;$('wave').textContent='';sfx.door();say('The time lock clunks. The wheel starts turning.',3);if(S.vaultDone)S.vaultDone()}}}
+function officeVaultStart(){sfx.click();S.loud=Math.max(S.loud||0,1);lukeSay("It's a time lock! Thirty seconds! Hold them off, James!",4);
+ const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[30,16.6],[10,16.6],[45.5,16.6],[24,16.6],[41,27],[36.5,16.6]];
+ S.vaultQ=[];for(let i=0;i<n;i++)S.vaultQ.push({t:2+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%4==1?'r':'w'})}
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='office'){officeHartley();DECO.push(officeTick)}}}
+/* ---------------- Joe: two new lines, and the Foreman waits for the top step ---------------- */
+{const L=LEVELS.find(l=>l.id=='cons');if(L.boss)L.boss.minY=3.55}
+{const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(LV&&LV.id==='cons')setTimeout(()=>{if(S.wave==1&&mode=='play')lukeSay("They're coming out of the woodwork!",3.5)},5400)}}
+{const _bl=bossLockIn;bossLockIn=function(){_bl.apply(this,arguments);if(LV&&LV.id==='cons'&&ALLIES.some(a=>a.k=='joe'&&!a.down))setTimeout(()=>{if(S.bossOn&&!S.bossDead)lukeSay("He's huge! He's the fiveman!",2.6)},500)}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
