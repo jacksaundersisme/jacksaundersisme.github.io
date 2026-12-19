@@ -1880,7 +1880,7 @@ function arenaShop(){const dark=M(0x222222);
  {const g=makeCar(0xd8a020,'pickup',{plate:'REPO 1'});g.position.set(22.6,0,29);props.add(g);box(21.6,23.6,26.3,31.7);const bm=B(.18,.18,2.2,M(0x2a2a2a),22.6,1.9,27.2,0,false);bm.rotation.x=-.5;B(.03,1.4,.03,M(0x111111),22.6,1.0,26.2,0,false);B(.3,.1,.2,M(0x888888),22.6,.3,26.2,0,false)}
  {const g=makeCar(0x5a3a2a);g.position.set(32.6,0,27.3);g.rotation.y=Math.PI/2;props.add(g);box(30.5,34.7,26.3,28.3)}
  {const g=makeCar(0x3a4a5a);g.position.set(32.6,0,35.3);g.rotation.y=Math.PI/2;props.add(g);box(30.5,34.7,34.3,36.4);const g2=makeCar(0x6a2a1a);g2.position.set(32.5,1.0,35.3);g2.rotation.set(0,Math.PI/2+.1,.06);g2.scale.y=.7;props.add(g2)}
- for(const [tx,tz,n] of[[24.6,25.2,4],[20.9,36.2,3],[29.2,25.6,5],[20.8,33,3]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),tx+(i%2)*.06,i*.25,tz,10,i==0);
+ for(const [tx,tz,n] of[[24.6,25.2,4],[20.9,36.2,3],[29.9,25.2,5],[20.8,33,3]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),tx+(i%2)*.06,i*.25,tz,10,i==0);
  Cy(.3,.3,.9,M(0x6a3a1a),34.3,0,31.6,10);{const f=new THREE.Mesh(new THREE.ConeGeometry(.25,.6,6),new THREE.MeshBasicMaterial({color:0xff8a20}));f.position.set(34.3,1.15,31.6);props.add(f);const L=lamp(34.3,31.6,1.6,0xff7a20,1.1,8,'flick',false);DECO.push(()=>{f.scale.y=.8+Math.random()*.5})}
  Pl(2.2,.7,signM(192,64,'#c8201a',[['TOW YARD',20,20,'#fff'],['NO TRESPASSING. VIOLATORS TOWED.',46,10,'#fff']]),27,2.6,24.02);
  for(let i=0;i<5;i++)Fl(1.2,1,LM({map:T2.pool,transparent:true,depthWrite:false}),21+Math.random()*13,25+Math.random()*11,.01);
@@ -2615,7 +2615,7 @@ LEVELS[0].props=function(){
  Pl(3,.55,MB(bannerTex),6.5,2.5,1.02);
  Pl(.42,.52,eotmM,12.98,1.6,3.8,-Math.PI/2);Pl(.26,.26,LM({map:faceTex(F.luke.img)}),12.975,1.63,3.8,-Math.PI/2);
  Pl(.3,.24,noteM,12.17,1.25,2.2,-Math.PI/2);
- {const ch=new THREE.Group();const cb=new THREE.Mesh(new THREE.BoxGeometry(.48,.08,.5),M(0x2f4a7a));ch.add(cb);const bk=new THREE.Mesh(new THREE.BoxGeometry(.48,.5,.07),M(0x2f4a7a));bk.position.set(0,.25,-.22);ch.add(bk);ch.position.set(6.2,.25,5.6);ch.rotation.set(1.4,.6,0);props.add(ch)}
+ {const ch=new THREE.Group();const cb=new THREE.Mesh(new THREE.BoxGeometry(.48,.08,.5),M(0x2f4a7a));ch.add(cb);const bk=new THREE.Mesh(new THREE.BoxGeometry(.48,.5,.07),M(0x2f4a7a));bk.position.set(0,.25,-.22);ch.add(bk);ch.position.set(6.2,.255,5.6);ch.rotation.order='YXZ';ch.rotation.set(-Math.PI/2,.6,0);props.add(ch)}
  for(let i=0;i<9;i++){const p=Fl(.22,.3,LM({map:T2.paper}),2+Math.random()*9,1.8+Math.random()*4.5,.008+i*.0005);p.rotation.z=Math.random()*6}
  for(let i=0;i<5;i++){const z=2.6+i*.62;B(.48,.08,.5,M(0x2f4a7a),1.42,.42,z,0,false);B(.07,.5,.5,M(0x2f4a7a),1.14,.5,z,0,false)}
  B(.5,.05,3.2,steel,1.42,.36,3.84,0,false);for(const z of[2.3,5.4])B(.4,.36,.04,steel,1.42,0,z,0,false);box(1,1.72,2.3,5.4);
@@ -2669,8 +2669,8 @@ LEVELS[0].props=function(){
  for(const [sx,sz,sw] of[[19.5,9.5,1.2],[25.6,7.2,.9],[31,11,1.4],[16,11.8,.8],[27,10.5,1]])Fl(sw,sw*.8,MT(T.stain),sx,sz,.007);
  /* PARTS ROOM */
  const rack=(x,z0,z1,dep)=>{const len=z1-z0,zc=(z0+z1)/2;for(const pz of[z0+.03,z1-.03])for(const px of[-dep/2+.03,dep/2-.03])B(.05,2.3,.05,M(0x2a4a8a),x+px,0,pz,0,false);for(const sy of[.12,.75,1.38,2.0]){B(dep,.04,len,M(0x8a8f96),x,sy,zc,0,false);for(let bz=z0+.25;bz<z1-.3;bz+=.55+Math.random()*.3){if(Math.random()<.2)continue;const bw=.3+Math.random()*.25,bh=.2+Math.random()*.3;B(Math.min(dep-.08,bw+.1),bh,bw,cardboard,x+(Math.random()-.5)*.08,sy+.04,bz,0,false)}}box(x-dep/2,x+dep/2,z0,z1)};
- rack(14.36,15.2,21.8,.6);rack(17.8,16.2,20.8,.9);
- for(let i=0;i<3;i++)for(let j=0;j<2;j++){const t=rackTire();t.rotation.x=Math.PI/2;t.position.set(19.3+i*.75,.34+j*.85,15.25);props.add(t)}for(const x of [18.85,21.15])B(.06,.8,.36,M(0x5a6370),x,0,15.25,0,false);B(2.4,.05,.4,M(0x8a8f96),20,.8,15.25,0,false);box(18.8,21.2,15,15.5);
+ rack(14.36,15.2,21.8,.6);rack(17.8,17.4,21.2,.9);
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const t=rackTire();t.rotation.x=Math.PI/2;t.position.set(19.9+i*.75,.34+j*.85,15.25);props.add(t)}for(const x of [19.45,21.75])B(.06,.8,.36,M(0x5a6370),x,0,15.25,0,false);B(2.4,.05,.4,M(0x8a8f96),20.6,.8,15.25,0,false);box(19.4,21.8,15,15.5);
  /* BREAK ROOM */
  B(1.2,.05,.8,M(0xd8d0b8),26.5,.72,17.3);Cy(.05,.06,.72,steel,26.5,0,17.3,6,false);box(25.9,27.1,16.9,17.7);
  for(const [sx,sz,ry] of[[25.6,17.3,Math.PI/2],[27.4,17.3,-Math.PI/2],[26.5,16.5,0],[26.5,18.1,Math.PI]]){B(.4,.05,.4,M(0xc8321e),sx,.44,sz,0,false);const bk=B(.4,.42,.05,M(0xc8321e),sx,.47,sz,ry,false);bk.position.x+=Math.sin(ry)*-.18;bk.position.z+=Math.cos(ry)*-.18}
@@ -4299,7 +4299,7 @@ function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
  {const c2=makeCar(0x6a6a70);c2.position.set(3.6,2.1,18.6);c2.rotation.y=Math.PI/2;props.add(c2);for(const x of[1.3,5.9]){B(.3,3.4,.3,yel,x,0,18.6,0,false);box(x-.15,x+.15,18.45,18.75)}}
  for(const [x,z,n] of[[11.2,25.5,4],[10.6,26.6,3]])for(let i=0;i<n;i++)Cy(.34,.34,.24,M(0x151515),x,i*.25,z,10,i==0);
  for(const [x,z] of[[11.5,20.2],[11.5,21]])Cy(.3,.3,.9,M(0x2a4a8a),x,0,z,10);
- B(2.2,.9,.6,LM({map:T.wood}),3.6,0,26.95,0,true);Pl(2,.8,signM(192,72,'#1a1a1a',[['LIFT BAY',24,22,'#e7c25a'],['WATCH YOUR HEAD',50,14,'#fff']]),6.5,2.2,17.03,0).userData.keep=true;
+ B(2.2,.9,.6,LM({map:T.wood}),3.6,0,26.95,0,true);Pl(2,.8,signM(192,72,'#1a1a1a',[['LIFT BAY',24,22,'#e7c25a'],['WATCH YOUR HEAD',50,14,'#fff']]),4.0,2.2,17.03,0).userData.keep=true;
  lamp(6.5,20,3.6,0xfff0d8,1.0,11,'flick');lamp(6.5,25.5,3.6,0xfff0d8,.9,11,'');
  /* parts warehouse */
  for(const z of[30.6,33.4])for(const x0 of[2.5,8.5]){B(5,.06,.8,steel,x0+2,1.2,z,0,false);B(5,.06,.8,steel,x0+2,2.3,z,0,false);for(const x of[x0,x0+4])B(.06,2.8,.8,steel,x,0,z,0,false);
@@ -4668,7 +4668,7 @@ function towYardObstacles(){if(LV.id!=='shop')return;const cols=[0x8a2a1a,0x2a4a
 {const _pb2=postBuild;postBuild=function(){_pb2();towYardObstacles()}}
 /* birthday candles: one on every level (office, school and the film lot never had theirs), shop's moved where the toilet guy can't hide it */
 function extraCandles(){const crate=(x,z,s=.5)=>{B(s,s,s,MT(T.box),x,0,z);return s};
- if(LV.id=='shop'){B(.2,.04,.4,LM({color:0xd8d8d0}),3.88,1.12,11.45,0,false);candle(3.86,1.14,11.45)}
+ if(LV.id=='shop'){candle(53.3,(elevAt(53.3,20.45)||0)+.82,20.45)}
  else if(LV.id=='office'){const h=crate(1.5,19.55);candle(1.5,h,19.55)}
  else if(LV.id=='school'){const h=crate(24.6,31.6);candle(24.6,h,31.6)}
  else if(LV.id=='film'){candle(8.3,.76,26.75)}}
@@ -5233,9 +5233,9 @@ const FUSE_SVG='<svg viewBox="0 0 16 16"><rect x="5" y="1.5" width="6" height="1
  "PPPPPPPPPPP#OOOOO#TTT#",
  "PPPPPPPPPPP#OOOOO#TTT#",
  "PPPPPPPPPPP#OOOOO#TTT#",
- "PPPPPPPPPPP#OOOOO#TTT#",
- "PPPPPPPPPPP#OOOOO#TTT#",
  "PPPPPPPPPPP###d####d##",
+ "PPPPPPPPPPP#UUUUUUUUU#",
+ "PPPPPPPPPPP#UUUUUUUUU#",
  "#####dd#####UUUUUUUUU#",
  "BBBBBBBBBBB#UU###d####",
  "BBBBBBBBBBB#ss#RRRRRR#",
@@ -5261,23 +5261,24 @@ const FUSE_SVG='<svg viewBox="0 0 16 16"><rect x="5" y="1.5" width="6" height="1
  L.ceil=Object.assign({},L.ceil,{B:'deck'});
  L.high=(L.high||'.pk')+'B';L.hmap=Object.assign({},L.hmap,{P:3.2});
  L.roofH=6.8;L.up=[[48,56,1,9],[51,56,10,22]];L.upH=3.6;L.stairs=[{c0:48,c1:49,r0:10,r1:17,dir:'n'}];L.stairMat='dplate';
- L.doorNames={'35,9':'Body Shop','41,8':'Paint Booth','47,19':'Breaker Room','50,7':"Luke's Office",'55,7':'Storage','53,9':'Employee Lounge','53,16':'Loft'};
- L.lockDoors={'50,7':{open:()=>!!S.powerOn,msg:'Keypad lock. The screen is dead: no power next door.'}};
+ L.doorNames={'35,9':'Body Shop','41,8':'Paint Booth','47,19':'Breaker Room','50,5':"Luke's Office",'55,5':'Storage','53,9':'Employee Lounge','53,16':'Loft'};
+ L.lockDoors={'50,5':{open:()=>!!(S.powerOn&&S.code),get msg(){return !S.powerOn?'Keypad lock. The screen is dead: no power next door.':'Keypad lock: ENTER CODE. You need the 4-digit code.'}}};
  L.tool=Object.assign({},L.tool,{x:49.2,z:1.62,ry:0,desc:"The handle for the floor jack in the lift bay. Locked in Luke's office, upstairs in the body shop."});
  L.zombies=[...L.zombies,[38.2,3,'w'],[44.5,5.6,'d'],[39,12.2,'w'],[43.6,19.6,'r'],[37.4,18.6,'d'],[45.2,10.6,'w'],[48.9,21.6,'d'],
   [54.5,8.5,'w'],[51.6,4.4,'d'],[55.2,3.2,'w'],[52.6,12.6,'w'],[55.6,14.6,'d'],[52.2,20.2,'r'],[55.4,18.6,'w']];
- L.meds=[...(L.meds||[]),[46.4,9.6],[55.9,10.7]];
- const o=L.obj;L.obj=[o[0],o[1],'Find a spare fuse in the paint booth next door','Get the power back on in the breaker room',"Get the floor jack handle from Luke's office upstairs",...o.slice(3)];
- L.objF=[OBJF[0],OBJF[1],()=>!!S.fuse,()=>!!S.powerOn,...OBJF.slice(2)];
+ L.meds=[...(L.meds||[]),[46.4,9.6]];
+ const o=L.obj;L.obj=[o[0],o[1],'Find a spare fuse in the paint booth next door','Get the power back on in the breaker room',"Find the code for Luke's office keypad","Get the floor jack handle from Luke's office upstairs",...o.slice(3)];
+ L.objF=[OBJF[0],OBJF[1],()=>!!S.fuse,()=>!!S.powerOn,()=>!!S.code,...OBJF.slice(2)];
  L.brief=["Agent James. It's your birthday, and the town has gone full undead. A car came off the lift and pinned Luke in his own shop. The floor jack handle is locked in his office, upstairs in the body shop next door, and the power over there is out."];
  L.startMsg="Find a way onto the shop floor. The manager's key is out back in the parts warehouse, by the forklift. Shove them back with V or right-click. (F = flashlight)";
  L.par=540;
  const ln=Object.assign({},L.lines,{wave:"Power's out again! They're at the bay doors!",metTool:"You got the handle! Pump that jack, man!"});
  Object.defineProperty(ln,'need',{configurable:true,enumerable:true,get(){
   if(!S.doorOpen)return "I'm pinned, James! The jack handle's in my office, upstairs in the body shop next door. Get the manager's key and get onto the shop floor first.";
-  if(!S.powerOn&&!S.fuse)return "My office door's on a keypad and the power's out next door. Breaker room's behind the body shop. If the main fuse blew, spares are in the paint booth.";
+  if(!S.powerOn&&!S.fuse)return "My office door's on a keypad and the power's out next door. Breaker room's behind the body shop. If the main fuse blew, spares are in the paint booth. Code's on the lounge fridge.";
   if(!S.powerOn)return "You got a fuse? Breaker room's at the back of the body shop. Throw the main and hang on while it comes up.";
-  return "Power's on! The keypad works now. My office is upstairs next door. The handle's in the chest."}});
+  if(!S.code)return "Power's on! The keypad wants the code. The guys wrote it on a sticky note on the lounge fridge, upstairs next door. I know. I KNOW.";
+  return "You've got power and the code. My office is upstairs next door. The handle's in the chest."}});
  L.lines=ln;
  const P0=L.props;L.props=function(){P0.call(this);shopAnnex()};
 }
@@ -5304,13 +5305,13 @@ function shopAnnex(){ANNEX_L=[];
   fuse.position.set(36.62,1.58,2.2);fuse.rotation.y=Math.PI/2;props.add(fuse);const gl=new THREE.PointLight(0xffe7a0,.35,1.4,2);gl.position.set(36.9,1.7,2.2);props.add(gl);
   DECO.push(()=>{fuse.visible=gl.visible=!S.fuse;if(!S.fuse)fuse.rotation.x+=.02});
   inter.push({x:36.9,z:2.2,r:1.5,label:()=>S.fuse?null:'[E] Take a spare main fuse',act:()=>{if(S.fuse)return;S.fuse=true;itemGet(FUSE_SVG,'Spare Main Fuse','100 amp. The breaker room is at the back of the body shop.')}})}
- sgn(1.6,.5,'#c8201a',[['PAINT BOOTH',22,22,'#fff'],['RESPIRATOR REQUIRED',46,12,'#fff']],41.5,2.6,8.04,Math.PI);
+ sgn(1.3,.5,'#c8201a',[['RESPIRATOR',22,16,'#fff'],['REQUIRED',44,14,'#fff']],44.6,2.0,9.04,0);
  for(const x of[38.6,44.4])annexLamp(x,4.5,3.1,0xf4f8ff,.9,10,'');
  /* ---------------- body shop ---------------- */
  {B(5.4,.32,2.6,M(0x3a5a8a),41.4,0,16);for(const [x,z] of[[38.6,14.5],[44.2,14.5],[38.6,17.5],[44.2,17.5]]){B(.2,1.5,.2,M(0x3a5a8a),x,0,z,0,false)}
   const car=makeCar(0x6a1a14);car.position.set(41.4,.32,16);car.rotation.set(0,Math.PI/2,.02);props.add(car);box(38.5,44.3,14.4,17.6);
   for(const [x0,z0,x1,z1] of[[38.6,14.5,39.6,15.3],[44.2,17.5,43.2,16.7]]){const d=Math.hypot(x1-x0,z1-z0),ch2=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,Math.hypot(d,.9),4),M(0x5a5a5a));ch2.position.set((x0+x1)/2,1.1,(z0+z1)/2);ch2.lookAt(x1,.7,z1);ch2.rotateX(Math.PI/2);props.add(ch2)}
-  sgn(1.8,.7,'#1a1a1a',[['FRAME MACHINE',24,20,'#e7c25a'],['DO NOT STAND IN LINE OF CHAIN',50,11,'#fff']],41.4,2.6,9.04,0)}
+  sgn(1.8,.7,'#1a1a1a',[['FRAME MACHINE',24,20,'#e7c25a'],['DO NOT STAND IN LINE OF CHAIN',50,11,'#fff']],38.2,2.6,9.04,0)}
  {B(1.5,1.05,.6,red,39.4,0,9.7);for(let i=0;i<5;i++)B(1.36,.02,.02,M(0x8a1010),39.4,.18+i*.18,10.01,0,false);B(1.2,.5,.55,red,39.4,1.05,9.7,0,false)}
  {const hoist=new THREE.Group(),yy=M(0xe8a020);const a=(w,h,d,mm,x,y,z)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);me.position.set(x,y,z);hoist.add(me);return me};
   a(.12,2.2,.12,yy,0,1.1,0);a(1.6,.12,.12,yy,.7,2.2,0);a(.1,.1,1.4,yy,0,.06,0);a(1.4,.1,.1,yy,.6,.06,.6);a(1.4,.1,.1,yy,.6,.06,-.6);
@@ -5333,23 +5334,23 @@ function shopAnnex(){ANNEX_L=[];
  lamp(49,22.3,2.6,0xff3020,.55,6,'pulse');annexLamp(49,19.6,2.75,0xf4f8ff,.7,8,'');
  /* ---------------- stairs + upstairs hall ---------------- */
  annexLamp(49,13,2.75,0xf4f8ff,.6,8,'');
-  for(const x of[50,54.5])annexLamp(x,8.5,2.75,0xfff4e0,.6,9,'');
- sgn(.7,.9,'#f2ece0',[['EMPLOYEE',18,11,'#3a2a1a'],['OF THE MONTH',32,10,'#3a2a1a'],['LUKE',72,20,'#c8201a'],['(every month)',100,9,'#333']],51.5,1.7,8.04,0);
- {Cy(.17,.17,1.0,M(0xe8e8e2),55.9,0,8.5,10);const jug=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.4,10),LM({color:0x5a9ad8,transparent:true,opacity:.6}));jug.position.set(55.9,1.2,8.5);props.add(jug)}
+  for(const x of[50,54.5])annexLamp(x,7.4,2.75,0xfff4e0,.6,9,'');
+ sgn(.7,.9,'#f2ece0',[['EMPLOYEE',18,11,'#3a2a1a'],['OF THE MONTH',32,10,'#3a2a1a'],['LUKE',72,20,'#c8201a'],['(every month)',100,9,'#333']],52.6,1.7,6.04,0);
+ {Cy(.17,.17,1.0,M(0xe8e8e2),56.6,0,6.5,10);const jug=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.4,10),LM({color:0x5a9ad8,transparent:true,opacity:.6}));jug.position.set(56.6,1.2,6.5);props.add(jug)}
  /* ---------------- Luke's office ---------------- */
- deskP(51.3,4.3,0,true);chairP(51.3,5.1,0x2a2a2e);B(.5,1.3,.6,M(0x7a7e84),52.6,0,1.4);
- sgn(.9,.7,'#fff',[['DECEMBER',16,12,'#c8201a'],['18: JAMES BDAY',38,13,'#111'],['get cake',58,11,'#333'],['(not the cheap one)',76,9,'#333']],48.04,1.7,4.2,Math.PI/2);
+ deskP(51.4,2.7,0,true);chairP(51.4,3.5,0x2a2a2e);B(.5,1.3,.6,M(0x7a7e84),52.6,0,1.4);
+ sgn(.9,.7,'#fff',[['DECEMBER',16,12,'#c8201a'],['18: JAMES BDAY',38,13,'#111'],['get cake',58,11,'#333'],['(not the cheap one)',76,9,'#333']],48.04,1.7,2.9,Math.PI/2);
  {const fr=B(.55,.42,.03,M(0x5a3a20),50.2,1.45,1.02,0,false);sgn(.48,.34,'#2a3a4a',[['THE CREW',16,10,'#e7c25a'],['(2019)',30,9,'#fff']],50.2,1.66,1.05,0)}
- B(.6,.8,.55,M(0x2a2a2e),48.5,0,6.2);annexLamp(50.5,3.5,2.75,0xfff4e0,.75,9,'');
+ B(.55,.8,.55,M(0x2a2a2e),48.4,0,4.4);annexLamp(50.5,2.8,2.75,0xfff4e0,.75,9,'');
  /* ---------------- storage ---------------- */
- for(const [x,z,n] of[[54.6,2,5],[55.8,2,4],[54.6,4.4,3]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),x,i*.25,z,10,i==0);
- rackP(56.5,3.6,6.6,.6);annexLamp(55.5,4,2.75,0xf4f8ff,.5,8,'');
+ for(const [x,z,n] of[[54.6,1.6,5],[55.6,1.6,4],[54.6,3.4,3]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),x,i*.25,z,10,i==0);
+ rackP(56.55,2.6,4.8,.6);annexLamp(55.5,2.8,2.75,0xf4f8ff,.5,8,'');
  /* ---------------- employee lounge ---------------- */
- {B(2.2,.45,.9,M(0x6a3a2a),54,0,15.3);B(2.2,.5,.2,M(0x5a2a1a),54,.45,15.7,0,false);for(const s of[-1,1])B(.2,.65,.9,M(0x5a2a1a),54+s*1.1,0,15.3,0,false)}
- {B(1.2,.5,.4,dk,54,0,10.25);const tv=Pl(1.0,.6,MB(T.tv),54,.85,10.47);brk(tv,'screen');B(1.1,.66,.06,dk,54,.52,10.44,0,false)}
- {B(.8,1.8,.7,M(0xe8e8e2),56.5,0,11);B(.8,1.9,.75,MT(T.vend),56.45,0,13.2);B(1.2,.9,.6,MT(T.counter),51.6,0,11);B(.45,.28,.32,M(0x2a2a2a),51.6,.9,10.95,0,false)}
+ {B(2.0,.45,.9,M(0x6a3a2a),55.8,0,15.3);B(2.0,.5,.2,M(0x5a2a1a),55.8,.45,15.7,0,false);for(const s of[-1,1])B(.2,.65,.9,M(0x5a2a1a),55.8+s*1.0,0,15.3,0,false)}
+ {B(1.2,.5,.4,dk,55.4,0,10.25);const tv=Pl(1.0,.6,MB(T.tv),55.4,.85,10.47);brk(tv,'screen');B(1.1,.66,.06,dk,55.4,.52,10.44,0,false)}
+ {B(.8,1.8,.7,M(0xe8e8e2),56.5,0,11.6);annexNote(56.08,1.35,11.6);B(.8,1.9,.75,MT(T.vend),56.45,0,13.4);annexVend(56.45,13.4);B(1.2,.9,.6,MT(T.counter),51.6,0,11);B(.45,.28,.32,M(0x2a2a2a),51.6,.9,10.95,0,false)}
  {const db=mk(64,(g,s)=>{const cs=['#1a1a1a','#e8d8a8','#c8201a','#2a6a3a'];for(let r=6;r>0;r--){g.fillStyle=cs[r%4];g.beginPath();g.arc(32,32,r*5,0,7);g.fill()}});const d=new THREE.Mesh(new THREE.CircleGeometry(.24,16),LM({map:db}));d.position.set(51.03,1.6,14.2);d.rotation.y=Math.PI/2;props.add(d)}
- sgn(1.4,.5,'#fff',[['DAYS WITHOUT AN',18,11,'#111'],['INCIDENT:  0',42,16,'#c8201a']],54,1.9,15.96,Math.PI);
+ sgn(1.4,.5,'#fff',[['DAYS WITHOUT AN',18,11,'#111'],['INCIDENT:  0',42,16,'#c8201a']],55.6,1.9,15.96,Math.PI);
  for(const [x,z] of[[53,12.5],[55.5,13.5]])annexLamp(x,z,2.75,0xfff2d8,.6,9,'');
  /* ---------------- loft ---------------- */
  {const felt=M(0x1f6a3a);B(2.4,.78,1.3,M(0x5a3a20),54,0,20);B(2.2,.04,1.1,felt,54,.78,20,0,false);const cols=[0xe8c020,0x2a4aca,0xc8201a,0x6a2a8a,0xe86a10,0x2a8a3a,0x7a1a1a,0x111111,0xf2f2ea];
@@ -5359,6 +5360,12 @@ function shopAnnex(){ANNEX_L=[];
  sgn(1.3,.5,'#2a1a10',[["LUKE'S LOFT",22,16,'#e7c25a'],['no customers. no zombies.',42,10,'#fff']],54,1.8,22.96,Math.PI);
  for(const [x,z] of[[53,19],[55.5,21]])annexLamp(x,z,2.75,0xfff2d8,.55,9,'');
 }
+function annexNote(x,y,z){const nt=mk(64,(g,w)=>{g.fillStyle='#fff15a';g.fillRect(0,0,w,w);g.fillStyle='#333';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('OFFICE CODE',32,14);g.font='bold 15px monospace';g.fillText('7714',32,34);g.font='7px sans-serif';g.fillText('DO NOT WRITE THE',32,48);g.fillText('CODE ON THE FRIDGE',32,57)});
+ const n=Pl(.24,.24,LM({map:nt}),x,y,z,-Math.PI/2);n.userData.keep=true;const gl=new THREE.PointLight(0xffe060,.35,1.5,2);gl.position.set(x-.3,y+.2,z);props.add(gl);
+ DECO.push(()=>{n.visible=gl.visible=!S.code});
+ inter.push({x:x-.5,z,r:1.4,label:()=>S.code?null:'[E] Grab the sticky note on the fridge',act:()=>{if(S.code)return;S.code=true;itemGet(ICONS_X.NOTE,'Office Keypad Code','7 - 7 - 1 - 4. "Do not write the code on the fridge." Written on the fridge.')}})}
+function annexVend(x,z){let used=false;
+ inter.push({x:x-.55,z,r:1.4,label:()=>used?null:S.powerOn?'[E] Hit the vending machine':'Vending machine: no power.',act:()=>{if(used||!S.powerOn)return;used=true;sfx.thud&&sfx.thud({x,z,y:1});medkit(x-.75,z);say("Something heavy drops out. A first aid kit? Luke stocks this thing weird.",3.5)}})}
 /* ---------------- throwing the main breaker: hold out while the power comes back ---------------- */
 function annexHoldStart(){S.hold=true;S.holdT=0;S.loud=Math.max(S.loud||0,2);sfx.alarm&&sfx.alarm();
  say('The main breaker clunks over. The old panel needs 30 seconds to come up, and everything on the block just heard it. Hold out!',5);
@@ -5377,6 +5384,13 @@ function annexTick(dt){if(!LV||LV.id!=='shop')return;
   say("Power's back on next door. Somewhere upstairs, a keypad beeps.",4)}}
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='shop')DECO.push(annexTick)}}
 {const _ui=updItems;updItems=function(){_ui();if(LV&&LV.id==='shop'&&S.fuse&&!S.powerOn)$('items').innerHTML+=FUSE_SVG}}
+/* every boss: if he can see you, is close, and hasn't gained ground for 3 s, he shoves through whatever is in the way */
+{const _be=bossExtra;bossExtra=function(z,dt){_be(z,dt);if(!z||z.dead)return;const dP=Math.hypot(P.x-z.x,P.z-z.z),R=z.rch||(z.rch={t:0,best:dP});
+ if(dP>6||dP<1.3||z.selfStun>0||z.wait>0||z.chg>0||!los(z.x,z.z,P.x,P.z)){R.t=0;R.best=dP}
+ else if(dP<R.best-.4){R.best=dP;R.t=0}else R.t+=dt;
+ if(R.t>3&&!(z.ghost>0)){z.ghost=1;R.t=0;R.best=dP;S.shake=Math.max(S.shake||0,.2);try{sfx.thud({x:z.x,z:z.z,y:1})}catch(e){}
+  const nm=(LV.boss&&LV.boss.short)||'He';say(nm[0].toUpperCase()+nm.slice(1)+' shoves the junk out of the way!',2)}
+ if(z.ghost>0){z.ghost-=dt;if(z.ghost<=0&&blocked(z.x,z.z,z.r||.35))z.ghost=.15}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
