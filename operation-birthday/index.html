@@ -2728,7 +2728,7 @@ function build(){musicStop();navDirty=true;NAV=null;
  for(const [px,pz] of[[cx0,cz0],[cx1,cz0],[cx0,cz1],[cx1,cz1]]){const p=B(.06,2.45,.06,steel,px,0,pz,0,false);cage.push({m:p,vx:(px-ccx)*2,vz:(pz-ccz)*2,vy:3,spin:2})}
  for(const [bx,bz] of[[cx0,cz0+.4],[cx0,cz1-.4],[cx0+.4,cz0]]){const b=B(.08,.08,.08,M(0xd8b21e),bx,1.1,bz,0,false);cage.push({m:b,vx:(bx-ccx)*4,vz:(bz-ccz)*4,vy:5,spin:8})}
  Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,ccx,1.7,cz0-.02,Math.PI);if(CG.sides.includes('e'))Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,cx1+.02,1.7,ccz,Math.PI/2);}
- box(cx0-.05,cx1,cz0-.05,cz1);const cageBox=boxes[boxes.length-1];
+ box(cx0-.05,cx1,cz0-.05,cz1);const cageBox=boxes[boxes.length-1];cageBox.cage=true;
  /* the friend */
  const lc=LV.friendChar();meds=[];for(const [mx,mz] of(LV.meds||[]))medkit(mx,mz);
  const lg=makeAllyWeapon(LV.weapon||'wrench');lc.armR.userData.el.add(lg);
@@ -3969,7 +3969,7 @@ function officePlant(x,z,kind){const pot=Cy(.2,.15,.42,M([0x6a4a30,0x2a2a2e,0xc8
   for(let i=0;i<9;i++){const a=i*2.4,y=.75+i*.1,l=new THREE.Mesh(new THREE.SphereGeometry(.15,6,4),lf);l.scale.set(1,.35,1.4);l.position.set(x+Math.cos(a)*.18,y,z+Math.sin(a)*.18);l.rotation.set(.5,a,0);props.add(l)}}
  else if(kind%3==1){for(let i=0;i<8;i++){const a=i*.8,b=new THREE.Mesh(new THREE.BoxGeometry(.06,.7+Math.random()*.35,.015),lf);b.position.set(x+Math.cos(a)*.07,.42+.4,z+Math.sin(a)*.07);b.rotation.set(Math.sin(a)*.18,a,Math.cos(a)*.18);props.add(b)}}
  else{for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.28,0),lf);b.position.set(x+(i%2-.5)*.16,.75+Math.floor(i/2)*.22,z+(i<2?-.08:.08));props.add(b)}}}
-function officePlants(){const P=[[5.5,1.4,0],[12.6,1.5,1],[41.4,1.5,2],[41.4,14.3,0],[12.6,14.3,2],[27.2,1.4,1],[7.9,28.3,0],[1.6,28.3,1],[15.5,19.6,2],[18.6,19.6,1],[28.4,19.6,0],[18.6,28.4,2],[28.4,28.4,1],[14.6,40.4,0],[34.4,38.4,1],[9.6,7.6,2]];
+function officePlants(){const P=[[5.5,1.4,0],[12.6,1.5,1],[41.4,1.5,2],[42.55,14.6,0],[12.6,14.3,2],[27.2,1.4,1],[7.9,28.3,0],[1.6,28.3,1],[15.5,19.6,2],[18.6,19.6,1],[28.4,19.6,0],[18.6,28.4,2],[28.4,28.4,1],[14.6,40.4,0],[34.4,38.4,1],[9.6,7.6,2]];
  for(const [x,z,k] of P)officePlant(x,z,k)}
 function officeFakeHall(){hallBarricade(3.05,3.95,16.05,17.95,'NO ENTRY',Math.PI/2);lamp(1.6,17,2.75,0x8090a0,.25,5,'flick');lamp(1.6,20.4,2.75,0x8090a0,.2,5,'');
  Pl(1.4,.3,signM(128,32,'#1a2a3a',[['STAIRWELL A  v',16,14,'#fff']]),1.9,2.4,16.03,0).userData.keep=true}
@@ -5701,6 +5701,19 @@ function officeVaultStart(){sfx.click();S.loud=Math.max(S.loud||0,1);lukeSay("It
 {const L=LEVELS.find(l=>l.id=='cons');if(L.boss)L.boss.minY=3.55}
 {const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(LV&&LV.id==='cons')setTimeout(()=>{if(S.wave==1&&mode=='play')lukeSay("They're coming out of the woodwork!",3.5)},5400)}}
 {const _bl=bossLockIn;bossLockIn=function(){_bl.apply(this,arguments);if(LV&&LV.id==='cons'&&ALLIES.some(a=>a.k=='joe'&&!a.down))setTimeout(()=>{if(S.bossOn&&!S.bossDead)lukeSay("He's huge! He's the fiveman!",2.6)},500)}}
+/* round 42: the old "NO ENTRY" barricade at the east end of Mason's hallway is gone (the fire stairs are there now) */
+{const _hb=hallBarricade;hallBarricade=function(x0){if(LV&&LV.id==='office'&&Math.abs(x0-42.05)<.01)return;return _hb.apply(this,arguments)}}
+/* any zombie: if it's right next to you, can see you, and hasn't gained ground for 2.5 s, it shoves past the furniture */
+/* never through a closed door, the Foreman's barricade, or a cage */
+function unstickBlocked(ax,az,bx,bz){const keep=boxes.filter(b=>b.door||(typeof CONS_GATE!=='undefined'&&CONS_GATE&&b===CONS_GATE.b)||b.cage);
+ for(const d of (typeof DOORS!=='undefined'?DOORS:[]))if(d.state==='closed'){const c=d.c,along=d.ax;const t0=along?(c-az)/(bz-az):(c-ax)/(bx-ax);if(t0>0&&t0<1){const p=along?ax+(bx-ax)*t0:az+(bz-az)*t0;if(p>d.a0-.2&&p<d.a1+.2)return true}}
+ for(let i=1;i<10;i++){const t=i/10,x=ax+(bx-ax)*t,z=az+(bz-az)*t;for(const b of keep)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return true}return false}
+function zombieUnstickTick(dt){if(mode!=='play')return;for(const z of zombies){if(z.dead||z.boss||z.dorm||!(z.aggro||z.ignT>0||z.ust2))continue;const dP=Math.hypot(P.x-z.x,P.z-z.z),R=z.ust2||(z.ust2={t:0,best:dP});
+ if(z.ghost>0){z.ghost-=dt;const k=Math.min(dP-.7,1.3*dt);if(k>0){z.x+=(P.x-z.x)/dP*k;z.z+=(P.z-z.z)/dP*k}z.aggro=true;z.np=0;z.ignT=0;if(z.ghost<=0&&blocked(z.x,z.z,.25))z.ghost=.12;continue}
+ if(dP>2.6||dP<1.05||z.stag>0||z.trip>0||Math.abs((elevAt(P.x,P.z)||0)-(elevAt(z.x,z.z)||0))>1||!los(z.x,z.z,P.x,P.z)||unstickBlocked(z.x,z.z,P.x,P.z)){R.t=0;R.best=dP;continue}
+ if(dP<R.best-.25){R.best=dP;R.t=0}else R.t+=dt;
+ if(R.t>2.5){z.ghost=.9;R.t=0;R.best=dP;z.aggro=true;z.ignT=0}}}
+{const _pb=postBuild;postBuild=function(){_pb();DECO.push(zombieUnstickTick)}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
