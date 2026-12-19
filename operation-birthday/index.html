@@ -97,7 +97,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6612}
 <img class="mug" id="lukeMug" alt="Luke">
 <p id="bText"></p>
 <ol id="bList"></ol>
-<p>Equipment: silenced 9mm pistol. Aim for the head.</p><div id="party" class="bx"></div><div id="diffSel" class="bx"></div>
+<p id="bEquip">Equipment: silenced 9mm pistol. Aim for the head.</p><div id="party" class="bx"></div><div id="diffSel" class="bx"></div>
 </div>
 <p><button id="bGo">Begin mission</button></p>
 </div>
@@ -4882,6 +4882,22 @@ function openCard(k){const C=CCARD[k],nm=CHARS.find(c=>c[0]==k)[1];$('ccName').t
   piv.rotation.y+=dt*1.1;piv.rotation.x=Math.sin(t*.8)*.25;cardR.render(sc,cam);cardW.render(ws,wcam);if(!$('ccard').hidden)cardRaf=requestAnimationFrame(loop)})(last)}
 renderChars=function(){$('charGrid').innerHTML=CHARS.map(([k,n,w])=>{const u=unlocked(k);return `<button class="ch ${u?'':'lock'} ${PLAYER==k&&u?'sel':''}" data-k="${k}"><img src="${u?headSrc(k):silSrc(k)}" alt=""><b>${u?n:'???'}</b><span>${u?w:'Locked'}</span></button>`}).join('');
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!unlocked(k))return;PLAYER=k;try{localStorage.setItem('opbday_player',k)}catch(e){}sfx.click();document.querySelectorAll('.ch').forEach(x=>x.classList.toggle('sel',x===b));openCard(k)})};
+
+/* James's head: spread the face texture around the front of the head so it doesn't look narrow and stretched.
+   To undo, drop jamesface.js from the list in patch24.py. 1.0 = original mapping. */
+MODELS.james.parts.head.uwarp=1.25;
+
+/* briefing: the Equipment line matches whoever you're playing as */
+const BRIEF_EQUIP={
+ james:'silenced 9mm pistol. Aim for the head.',
+ luke:"Luke's torque wrench. Get close and swing.",
+ joe:"Joe's framing nailer. Short bursts at head height.",
+ mason:"Mason's calculator laser. Watch the heat.",
+ sam:"Sam's history books. Aim a little high.",
+ phil:"Phil's sedative syringes. Make every shot count.",
+ jack:"Jack's camera and fists. Flash first, then swing."};
+const _renderBriefExtras=renderBriefExtras;renderBriefExtras=function(){_renderBriefExtras();const e=$('bEquip');if(!e)return;
+ e.textContent='Equipment: '+(LV&&LV.finale?"James's silenced 9mm, plus your camera and fists (Y or 1/2 to swap).":(BRIEF_EQUIP[curChar()]||BRIEF_EQUIP.james))};
 
 /* round 26: St. Francis Knights - rolled wrestling mat in the gym, a suit of armor in the lobby, a crest at center court */
 function rolledMat(x,z){
