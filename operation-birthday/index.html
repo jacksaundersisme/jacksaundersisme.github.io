@@ -4692,7 +4692,7 @@ function consStairGate(on){if(CONS_GATE){const i=boxes.indexOf(CONS_GATE.b);if(i
 var CONS_GATE_WAIT=false;const inStairs=(x,z)=>x>25.5&&x<28.5&&z<16.7&&z>8.5;
 {const _bli=bossLockIn;bossLockIn=function(){const r=_bli.apply(this,arguments);if(LV&&LV.id==='cons')CONS_GATE_WAIT=true;return r}}
 /* drop the barricade only once the player is up on the deck; anyone still on the stairs is moved up past it */
-function consGateTick(){if(!CONS_GATE_WAIT||!LV||LV.id!=='cons')return;if(!S.bossOn||S.bossDead){CONS_GATE_WAIT=false;return}if(inStairs(P.x,P.z))return;
+function consGateTick(){if(CONS_GATE&&(S.bossDead||!S.bossOn)){consStairGate(false);return}if(!CONS_GATE_WAIT||!LV||LV.id!=='cons')return;if(!S.bossOn||S.bossDead){CONS_GATE_WAIT=false;return}if(inStairs(P.x,P.z))return;
   CONS_GATE_WAIT=false;for(const A of ALLIES)if(inStairs(A.x,A.z)){A.x=27+(Math.random()-.5)*1.4;A.z=17.1}for(const q of zombies)if(!q.dead&&inStairs(q.x,q.z)){q.x=27+(Math.random()-.5)*1.4;q.z=17.2}consStairGate(true)}
 {const _bcp=bossCheckpoint;bossCheckpoint=function(){CONS_GATE_WAIT=false;consStairGate(false);return _bcp.apply(this,arguments)}}
 {const _pb=postBuild;postBuild=function(){CONS_GATE=null;CONS_GATE_WAIT=false;_pb();DECO.push(consGateTick)}}
