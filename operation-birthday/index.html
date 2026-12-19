@@ -5003,10 +5003,11 @@ function aimAssist(dt,lookMag){if(!zombies||!zombies.length)return;const fx=-Mat
   if(!best)return;const want=Math.atan2(-best.dx,-best.dz);let da=want-P.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));
   const k=(lookMag>.05||PAD.moving?2.2:.9)*dt;P.yaw+=da*Math.min(1,k);
   const hy=(best.z.boss?1.9:1.45)-1.6,wp=Math.atan2(hy,best.d);P.pitch+=(wp-P.pitch)*Math.min(1,k*.6);PAD.sticky=true}
-function padPoll(){const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];if(!gps.length){if(PAD.tmSet){tm.x=tm.y=0;PAD.tmSet=false}return null}
+var PAD_BLOCKED=false;function padList(){if(PAD_BLOCKED||!navigator.getGamepads)return[];try{return[...navigator.getGamepads()].filter(Boolean)}catch(e){PAD_BLOCKED=true;return[]}}
+function padPoll(){const gps=padList();if(!gps.length){if(PAD.tmSet){tm.x=tm.y=0;PAD.tmSet=false}return null}
   const g=gps.find(x=>x.mapping==='standard')||gps[0];return g}
 let padT=performance.now();
-(function padLoop(){requestAnimationFrame(padLoop);const now=performance.now(),dt=Math.min(.05,(now-padT)/1000);padT=now;
+(function padLoop(){if(PAD_BLOCKED)return;requestAnimationFrame(padLoop);const now=performance.now(),dt=Math.min(.05,(now-padT)/1000);padT=now;
   const g=padPoll();if(!g)return;
   const B=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),V=i=>g.buttons[i]?g.buttons[i].value:0;
   const btn=[];for(let i=0;i<17;i++)btn[i]=B(i);const down=i=>btn[i]&&!PAD.prev[i],up=i=>!btn[i]&&PAD.prev[i];
@@ -5076,7 +5077,7 @@ var PADCFG_INIT=false;function padCfgInit(){if(PADCFG_INIT||!$('settings')||!$('
  #pcList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;width:min(100%,760px)}#padcfg .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:clamp(13px,1.8vw,17px)}#padcfg .row button{min-width:8.5em;padding:4px 8px;font-size:clamp(12px,1.6vw,15px)}#padcfg h2{margin:0 0 4px}#padcfg .row button.listen{background:#e04a2a;color:#fff}
  #pcSvg [data-b]{fill:#3a342a;stroke:#8a7a5a;stroke-width:2;transition:fill .05s}#pcSvg [data-b].on{fill:#ffd34d;stroke:#fff}#pcSvg .sb{fill:#1a1712}#pcSvg .dot{fill:#c8b890;pointer-events:none}`;document.head.appendChild(css)}
 function padCfgDraw(g,btn,V){const st=$('pcStat');if(!st)return;
-  if(!g){const gp=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean)[0]:null;if(!gp){st.textContent='No controller found. Connect one and press any button.';return}g=gp}
+  if(!g){const gp=padList()[0];if(!gp){st.textContent=PAD_BLOCKED?'Controllers are blocked in this preview. Open the game from jacksaunders.net/operation-birthday or the downloaded file to use one.':'No controller found. Connect one and press any button.';return}g=gp}
   st.innerHTML=`${(g.id||'Controller').replace(/\(.*?\)/g,'').trim().slice(0,48)} · ${g.mapping==='standard'?'<span style="color:#7fd06a">standard layout ✓</span>':'<span style="color:#e08a4a">non-standard layout: remap below if buttons are wrong</span>'}`;
   document.querySelectorAll('#pcSvg [data-b]').forEach(el=>{const i=+el.dataset.b,b=g.buttons[i];el.classList.toggle('on',!!(b&&(b.pressed||b.value>.35)))});
   const ax=g.axes||[];const L=$('pcL'),R=$('pcR');if(L){L.setAttribute('cx',105+(ax[0]||0)*16);L.setAttribute('cy',95+(ax[1]||0)*16)}if(R){R.setAttribute('cx',245+(ax[2]||0)*16);R.setAttribute('cy',150+(ax[3]||0)*16)}
