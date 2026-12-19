@@ -4976,7 +4976,7 @@ var TITLE_CAST=true,TITLE_BUILT=true;
    Sight range depends on difficulty and always needs a clear line: walls, closed doors and tall furniture (shelves, partitions,
    stacks taller than about chest height) block it; desks and counters don't. When a zombie notices you or gets hit, the zombies
    that can see it nearby join in (they don't pass it on further). Every zombie turns to face you for a beat when it notices. */
-const SIGHT={rookie:6.1,survivor:7.9,nightmare:10};const ALERT={rookie:4,survivor:7,nightmare:11};
+const SIGHT={rookie:11.6,survivor:13.1,nightmare:15.2};const ALERT={rookie:4,survivor:7,nightmare:11};
 function sightR(){return SIGHT[DIFF]||7.9}
 let TALL=null,TALLN=0;
 {const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);TALL=new Uint8Array(NW*NH);for(const b of boxes){if(b.door||!(b.top>=1.15))continue;
