@@ -4150,7 +4150,7 @@ function postBuild(){
  const s=LV.start,B=LV.boss,locked=k=>'#KLEQX'.includes(k);
  const open=[];for(let r=1;r<MH-1;r++)for(let c=1;c<MW-1;c++){const k=ch(c,r);if(locked(k))continue;const x=c+.5,z=r+.5;
   if(B&&!B.noLock&&inArea(B.area,x,z))continue;if(blocked(x,z,.4))continue;if(navDirty||!NAV)buildNav();let nb=false;for(const [ox,oz] of[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]]){if(NAV[Math.floor((x+ox)*4)+Math.floor((z+oz)*4)*NW])nb=true}if(nb)continue;const d=Math.hypot(x-s[0],z-s[1]);if(d>16&&d<45)open.push([x,z])}
- for(const z of zombies){if(z.boss||z.dead)continue;if(z.sit){z.aggro=false;continue}const d=Math.hypot(z.x-s[0],z.z-s[1]);
+ for(const z of zombies){if(z.boss||z.dead)continue;if(z.sit){z.aggro=false;continue}if(LV.keepZ&&LV.keepZ.some(k=>Math.hypot(k[0]-z.x,k[1]-z.z)<.3)){z.aggro=false;continue}const d=Math.hypot(z.x-s[0],z.z-s[1]);
   if(d<13||(d<20&&los(s[0],s[1],z.x,z.z))){const p=open.length?open[Math.random()*open.length|0]:null;if(p){z.x=p[0];z.z=p[1];z.c.g.position.set(z.x,elevAt(z.x,z.z),z.z)}}
   z.aggro=false}
  S.grace=5;clearDoorways()}
@@ -4698,6 +4698,8 @@ function consGateTick(){if(!CONS_GATE_WAIT||!LV||LV.id!=='cons')return;if(!S.bos
 {const _pb=postBuild;postBuild=function(){CONS_GATE=null;CONS_GATE_WAIT=false;_pb();DECO.push(consGateTick)}}
 /* the Party Crasher has 25% more health now that the whole crew fights him */
 {const L=LEVELS.find(l=>l.id=='ranch');if(L&&L.boss&&L.boss.onSpawn){const o=L.boss.onSpawn;L.boss.onSpawn=function(z){const r=o.apply(this,arguments);if(z&&z.max){z.max=Math.round(z.max*1.25);z.hp=z.max}return r}}}
+/* construction: a few more zombies in the framed-out unit by the site office */
+{const L=LEVELS.find(l=>l.id=='cons');if(L){const K=[[3.5,15.6,'w'],[7.6,16.8,'w'],[9.4,14.6,'r'],[9.2,9.7,'w'],[6,10.5,'w']];L.zombies.push(...K.slice(0,4));L.keepZ=K.map(k=>[k[0],k[1]])}}
 
 /* ---- round 25: real doors. E to open/close, zombies bash through (and break them), friends open them,
    signs above every door, sounds behind closed doors are muffled, layout changes every playthrough ---- */
