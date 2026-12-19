@@ -2171,7 +2171,7 @@ function consDeck(){const ply=MT(T.ply),lum=MT(T.lumber),orange=M(0xe86a10),Y=3.
  /* second-storey framing: open stud walls with window and door gaps, top plates */
  const stud=(x0,z0,x1,z1,gaps)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/.6);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,u=t*L;if(gaps.some(([g0,g1])=>u>g0&&u<g1))continue;D(.05,2.4,.1,lum,x,0,z)}
   const ry=Math.atan2(x1-x0,z1-z0);D(.1,.05,L,lum,(x0+x1)/2,2.4,(z0+z1)/2,ry);D(.1,.05,L,lum,(x0+x1)/2,0,(z0+z1)/2,ry)};
- stud(18,11,25,11,[[1.8,3.6]]);stud(18,11,18,17,[[2.0,3.8]]);stud(25,11,25,15,[[.8,2.4]]);stud(20.5,17,25,17,[[1.2,3.0]]);deckStudBoxes([[18,11,25,11,[[1.8,3.6]]],[18,11,18,17,[[2.0,3.8]]],[25,11,25,15,[[.8,2.4]]],[20.5,17,25,17,[[1.2,3.0]]]]);
+ stud(12,9.35,16.5,9.35,[[1.6,2.6]]);stud(29,9.35,33.5,9.35,[[1.4,2.4]]);
  /* deck clutter: lumber stacks, a nail gun, sawhorses, a cooler */
  for(let i=0;i<4;i++)D(2.4,.09,.14,lum,15.5,i*.09,19.3+i*.02);D(.9,.35,.5,M(0x2a6ac8),28.8,0,17.6);
  for(const [x,z] of[[19.5,13.5],[23.5,15.5]]){D(1.2,.08,.12,lum,x,.75,z);for(const s of[-.5,.5])D(.06,.75,.5,lum,x+s,0,z)}
@@ -2772,7 +2772,7 @@ function spawnZombie(x,z,i,aggro,type='w'){
  c.g.traverse(o=>{o.userData.zb=zb;if(o.isMesh){o.castShadow=!o.userData.contact;o.receiveShadow=true}});
  zombies.push(zb);return zb;
 }
-function steer(e,tx,tz){let gx=tx,gz=tz;if(!losFat(e.x,e.z,tx,tz)){const t=flowTarget(e.x,e.z);if(t){gx=t[0];gz=t[1]}else return null}const dx=gx-e.x,dz=gz-e.z,d=Math.hypot(dx,dz)||1;return [dx/d,dz/d]}
+function steer(e,tx,tz){let gx=tx,gz=tz;const lf=losFat(e.x,e.z,tx,tz);if(!lf||!losNav(e.x,e.z,tx,tz)){const t=flowTarget(e.x,e.z);if(t){gx=t[0];gz=t[1]}else if(!lf)return null}const dx=gx-e.x,dz=gz-e.z,d=Math.hypot(dx,dz)||1;return [dx/d,dz/d]}
 
 /* gun viewmodel: hand + sleeve + silenced pistol */
 let gun,slide,muzzle;
@@ -4677,6 +4677,21 @@ function extraCandles(){const crate=(x,z,s=.5)=>{B(s,s,s,MT(T.box),x,0,z);return
 function vaultReach(){if(LV.id!=='office')return;const it=inter.find(i=>i.label&&String(i.label).includes('txt.cage'));if(!it)return;const KX=38.6,KZ=23.95,lab=it.label;
  it.x=KX;it.z=KZ-.1;it.r=2.2;it.label=()=>{const dx=KX-P.x,dz=KZ-P.z,dd=Math.hypot(dx,dz);if(dd>.9){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if((dx*fx+dz*fz)/dd<.78)return null}return lab()}}
 {const _pb4=postBuild;postBuild=function(){_pb4();vaultReach()}}
+/* construction: the Foreman starts in the open middle of the deck */
+{const L=LEVELS.find(l=>l.id=='cons');if(L&&L.boss)L.boss.spawn=[22.6,13.2]}
+/* clear-path check that also sees props (plants, crates, rails), using the nav grid */
+function losNav(ax,az,bx,bz){if(!NAV||navDirty)return true;const d=Math.hypot(bx-ax,bz-az);if(d<.9)return true;const n=Math.ceil(d/.2);for(let i=1;i<n;i++){const t=i/n,u=t*d;if(u<.45||d-u<.45)continue;if(navB(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+/* construction: plywood barricade over the top of the stairs while the Foreman fight is on, so nobody wanders down into the stairwell */
+var CONS_GATE=null;
+function consStairGate(on){if(CONS_GATE){const i=boxes.indexOf(CONS_GATE.b);if(i>=0)boxes.splice(i,1);if(CONS_GATE.g.parent)CONS_GATE.g.parent.remove(CONS_GATE.g);CONS_GATE=null;navDirty=true}
+  if(!on||!LV||LV.id!=='cons')return;const g=new THREE.Group(),Y=3.6;
+  const ply=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.05,.05),LM({map:T.ply||null,color:T.ply?0xffffff:0xc8a070}));ply.position.set(0,.6,0);g.add(ply);
+  for(const s of[-1,1]){const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.06),LM({color:0xe86a10}));st.position.set(s*.55,.75,.035);g.add(st)}
+  for(const s of[-1,1]){const lg=new THREE.Mesh(new THREE.BoxGeometry(.06,1.1,.4),LM({color:0x8a6a48}));lg.position.set(s*1.0,.55,-.15);g.add(lg)}
+  g.position.set(27,Y,16.05);world.add(g);const b={x0:25.85,x1:28.15,z0:15.9,z1:16.2};boxes.push(b);CONS_GATE={g,b};navDirty=true}
+{const _bli=bossLockIn;bossLockIn=function(){const r=_bli.apply(this,arguments);if(LV&&LV.id==='cons')consStairGate(true);return r}}
+{const _bcp=bossCheckpoint;bossCheckpoint=function(){consStairGate(false);return _bcp.apply(this,arguments)}}
+{const _pb=postBuild;postBuild=function(){CONS_GATE=null;_pb()}}
 
 /* ---- round 25: real doors. E to open/close, zombies bash through (and break them), friends open them,
    signs above every door, sounds behind closed doors are muffled, layout changes every playthrough ---- */
