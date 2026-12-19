@@ -1581,7 +1581,7 @@ function decorShop(){const dark=M(0x222222),wood=MT(T.wood),steel=M(0x7a8088);
  B(.9,.06,.45,M(0x7a2a1a),18.75,.08,4.6,0,false);for(const s of[-1,1])for(const t of[-1,1])Cy(.03,.03,.04,dark,18.75+s*.38,0,4.6+t*.18,6,false);
  const ov=M(0x2a3a6a);B(.75,.14,.15,ov,19.0,.16,4.48,0,false);B(.75,.14,.15,ov,19.05,.16,4.74,.08,false);B(.14,.2,.12,M(0x2a1a10),19.45,.14,4.48,0,false);B(.14,.2,.12,M(0x2a1a10),19.5,.14,4.76,0,false);Fl(1.1,.9,LM({map:T2.pool,transparent:true,depthWrite:false}),19.2,5.2,.01);
  /* job board */
- Pl(1.7,1.05,signM(256,160,'#f2f2ea',[['JOB BOARD',18,16,'#c8201a'],['BAY 1  Forester - brakes (LUKE)',44,11,'#1a3a8a'],['BAY 2  ???? - DO NOT LOWER LIFT',62,11,'#1a3a8a'],['BAY 3  Fender - primer only',80,11,'#1a3a8a'],["JAMES' TRUCK - still making",104,12,'#111'],['that noise. (no it isnt) (yes it is)',120,10,'#111'],['Lunch: whenever Luke says',144,10,'#2f7a3a']]),23.6,1.75,13.97,Math.PI);
+ Pl(1.7,1.05,signM(256,160,'#f2f2ea',[['JOB BOARD',18,16,'#c8201a'],['BAY 1  Forester - brakes (LUKE)',44,11,'#1a3a8a'],['BAY 2  ???? - DO NOT LOWER LIFT',62,11,'#1a3a8a'],['BAY 3  Fender - primer only',80,11,'#1a3a8a'],["JAMES' TRUCK - transmission",104,12,'#111'],['shot AGAIN. (no comment)',120,10,'#111'],['Lunch: whenever Luke says',144,10,'#2f7a3a']]),23.6,1.75,13.97,Math.PI);
  B(1.8,.04,.08,dark,23.6,1.2,13.95,0,false);
  /* coffee station: out of order */
  B(1.0,.85,.5,wood,7.4,0,6.7);B(1.02,.04,.52,M(0xd8d0c0),7.4,.85,6.7,0,false);B(.3,.42,.3,dark,7.15,.89,6.72,0,false);
@@ -5391,6 +5391,28 @@ function annexTick(dt){if(!LV||LV.id!=='shop')return;
  if(R.t>3&&!(z.ghost>0)){z.ghost=1;R.t=0;R.best=dP;S.shake=Math.max(S.shake||0,.2);try{sfx.thud({x:z.x,z:z.z,y:1})}catch(e){}
   const nm=(LV.boss&&LV.boss.short)||'He';say(nm[0].toUpperCase()+nm.slice(1)+' shoves the junk out of the way!',2)}
  if(z.ghost>0){z.ghost-=dt;if(z.ghost<=0&&blocked(z.x,z.z,z.r||.35))z.ghost=.15}}}
+/* ---------- round 38: James's truck splits the shop floor; zombies there come in two groups ---------- */
+{const L=LEVELS.find(l=>l.id=='shop');
+ L.zombies=L.zombies.filter(([x,z])=>!(x>14&&x<35&&z>1&&z<14));
+ L.zombies.push([16.8,11.2,'w'],[19.8,11.4,'d'],[20.6,6.6,'r'],[19.4,8.8,'w'],[19.6,2.2,'w'],
+  [27,8.4,'d'],[30.6,7.6,'w'],[33,3,'r'],[26.2,2.6,'d'],[31.6,12.4,'w']);
+ const P0=L.props;L.props=function(){P0.call(this);shopTrucks()}}
+function shopTrucks(){
+ const sightBox=(x0,x1,z0,z1,top)=>boxes.push({x0,x1,z0,z1,top});
+ /* James's lifted pickup in bay 2, hood up, transmission on the floor */
+ {const g=makeCar(0x8a2a1a,'lifted',{plate:'JAMES'});g.position.set(23.5,0,6.2);g.rotation.y=Math.PI;props.add(g);sightBox(22.45,24.55,3.4,9.0,2.3);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,1.2),M(0x8a2a1a));hood.position.set(23.5,2.05,3.75);hood.rotation.x=-1.05;props.add(hood);
+  const tr=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.8,10),M(0x6a6e74));a.rotation.z=Math.PI/2;tr.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.35,.4),M(0x5a5e64));b.position.set(-.5,-.02,0);tr.add(b);tr.position.set(21.0,.3,7.6);tr.rotation.y=.4;props.add(tr);box(20.4,21.6,7.3,7.9);
+  Fl(1.2,.9,LM({color:0x6a1a10,transparent:true,opacity:.7,depthWrite:false}),23.3,6.8,.012);
+  const sg=Pl(1.5,.62,signM(192,80,'#f2ece0',[["JAMES' TRUCK",26,20,'#c8201a'],['transmission',50,14,'#222'],['shot AGAIN',70,14,'#222']]),22.4,1.55,7.6,-Math.PI/2);sg.userData.keep=true}
+ /* customer SUV parked crosswise south of it */
+ {const g=makeCar(0x2e3e34,'suv');g.position.set(24.6,0,11.3);g.rotation.y=Math.PI/2;props.add(g);sightBox(22.3,26.9,10.35,12.25,1.9)}
+ navDirty=true}
+/* doors: zombies bashing a closed door stay a little back from it, so they don't poke through before it breaks */
+function doorPushTick(){for(const d of DOORS){if(d.state!=='closed')continue;for(const z of zombies){if(z.dead||z.boss)continue;
+ const along=d.ax?z.x:z.z,perp=(d.ax?z.z:z.x)-d.c;if(along<d.a0-.25||along>d.a1+.25||Math.abs(perp)>=.55)continue;
+ const s=Math.sign(perp)||1;if(d.ax)z.z=d.c+s*.55;else z.x=d.c+s*.55;if(z.c&&z.c.g){z.c.g.position.x=z.x;z.c.g.position.z=z.z}}}}
+{const _u=update;update=function(dt){_u(dt);if(typeof DOORS!=='undefined'&&DOORS.length)doorPushTick()}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
