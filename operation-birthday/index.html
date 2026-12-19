@@ -2823,7 +2823,7 @@ function sever(zb,arm,dir){arm.visible=false;const p=new THREE.Vector3();arm.get
 /* ---------- the outside world ---------- */
 let outZ=[],outFx={};
 function buildFacade(O){
- const G={},geo=k=>G[k]||(G[k]=new Geo()),FH=Math.max(4.8,(LV.highH||4.2)+.6);
+ const G={},geo=k=>G[k]||(G[k]=new Geo()),FH=Math.max(4.8,(LV.highH||4.2)+.6,LV.roofH||0);
  const col=(gk,bl,br,n,rt,ranges,tw,th)=>{const ua=(bl[0]*rt[0]+bl[1]*rt[2])/tw,ub=(br[0]*rt[0]+br[1]*rt[2])/tw;for(const [a,b] of ranges)if(b>a)geo(gk).q([bl[0],a,bl[1]],[br[0],a,br[1]],[br[0],b,br[1]],[bl[0],b,bl[1]],n,ua,ub,a/th,b/th)};
  for(let c=0;c<MW;c++){const o=OPEN[c];const rg=o?[[0,o[0]],[o[1],FH]]:[[0,FH]];col(LV.facade(c),[c+1,0],[c,0],[0,0,-1],[-1,0,0],rg,2,2);
   const so=ch(c,MH-1)=='E'?[[LV.exit.h,FH]]:[[0,FH]];col('brick',[c,MH],[c+1,MH],[0,0,1],[1,0,0],so,2,1.2)}
@@ -3200,7 +3200,7 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
   if(o.fx=='sway'){const sx=Math.sin(S.t*1.1)*.28,sz=Math.cos(S.t*.8)*.12;o.l.position.set(o.x+sx,o.y,o.z+sz);if(o.bulb){o.bulb.position.copy(o.l.position);const cl=o.cl||(o.cl=Math.max(.3,hOf(ch(Math.floor(o.x),Math.floor(o.z)))-o.y));o.cord.scale.y=cl;o.cord.position.set(o.x+sx/2,o.y+cl/2,o.z+sz/2);o.cord.rotation.set(Math.atan2(sz,cl),0,-Math.atan2(sx,cl))}}
   if(o.fx=='fire'||o.fx=='cake')k=.78+Math.random()*.22+Math.sin(t*13)*.08;
   if(S.power===false&&o.fx!='pulse'&&o.fx!='wave'&&o.fx!='fire'&&o.fx!='cake')k=0;if(S.flickT>0&&o.fx!='pulse'&&o.fx!='wave')k*=Math.random()<.5?0:1;
-  o.l.intensity=o.base*k;if(o.m&&!o.m.userData.brk?.done)o.m.material.color.copy(o.col).multiplyScalar(.12+.88*k)}
+  o.l.intensity=o.base*k;if(o.m&&!o.m.userData.brk?.done)o.m.material.color.copy(o.col).multiplyScalar(.12+.88*k*(o.off?0:1))}
  if(S.hp<=2){S.hb=(S.hb||0)-dt;if(S.hb<=0){tone(58,.12,'sine',.3);tone(52,.12,'sine',.24,.17);S.hb=.85}}
  S.scare=(S.scare??6)-dt;if(S.scare<=0){S.scare=9+Math.random()*12;const r=Math.random();if(r<.35)noise(.35,.12,280);else if(r<.65)sfx.scream(18+Math.random()*10);else sfx.groan(10+Math.random()*8)}
  updObj();
@@ -4722,7 +4722,7 @@ function doorBetween(ax,az,bx,bz){for(const d of DOORS)if(doorCross(d,ax,az,bx,b
 function doorSet(d,closed){const b=d.bx;if(closed){Object.assign(b,d.home)}else{b.x0=b.x1=b.z0=b.z1=-99}}
 function doorClearOf(d){const pad=.32,h=d.home;const hit=e=>e.x+pad>h.x0&&e.x-pad<h.x1&&e.z+pad>h.z0&&e.z-pad<h.z1;
  if(hit(P))return 'you';for(const z of zombies)if(!z.dead&&hit(z))return 'z';for(const A of ALLIES)if(hit(A)&&A.c.g.visible)return 'a';return null}
-function doorOpen(d,from,quiet){if(d.state!=='closed')return;d.state='open';d.sign=from;doorSet(d,false);if(!quiet)noise(.32,.1,420)}
+function doorOpen(d,from,quiet){if(d.state!=='closed')return;if(d.lock&&!d.lock.open())return;d.state='open';d.sign=from;doorSet(d,false);if(!quiet)noise(.32,.1,420)}
 function doorClose(d){if(d.state!=='open')return false;const w=doorClearOf(d);if(w){say(w=='you'?'Step out of the doorway first.':'Something is in the way.',1.6);return false}
  d.state='closed';doorSet(d,true);noise(.14,.25,160);
  const side=s=>d.ax?Math.sign(s.z-d.c):Math.sign(s.x-d.c),ps=side(P);let n=0;
@@ -4746,16 +4746,17 @@ function buildDoors(){DOORS=[];if(!LV||LV.finale)return;const runs=[],seen=new S
   const n=R.cells.length,lw=(a1-a0)/n;
   for(let i=0;i<n;i++){const leaf=makeDoorLeaf(lw-.004,wood,frameM);const hingeA=i==0?a0:a1;const dir=i==0?1:-1;leaf.userData={hingeA,dir};
    if(ax){leaf.position.set(hingeA,ey,cl);leaf.rotation.y=dir>0?0:Math.PI}else{leaf.position.set(cl,ey,hingeA);leaf.rotation.y=dir>0?-Math.PI/2:Math.PI/2}leaf.userData.base=leaf.rotation.y;props.add(leaf);d.leaves.push(leaf)}
-  const nm=names.length?names[ni++%names.length]:null;
+  const nm=(LV.doorNames&&LV.doorNames[c0+','+r0])||(names.length?names[ni++%names.length]:null);
   if(nm){const tex=signM(256,56,'#e8e2cc',[[nm,32,nm.length>18?13:nm.length>12?17:22,'#2a2018']]);for(const s of[-1,1]){const off=s*.512;
     if(ax)Pl(Math.min(1.6,.5+nm.length*.06),.3,tex,cx,2.42+ey,cl+off,s>0?0:Math.PI);else Pl(Math.min(1.6,.5+nm.length*.06),.3,tex,cl+off,2.42+ey,cz,s>0?Math.PI/2:-Math.PI/2)}}
   const forced=Math.hypot(cx-LV.start[0],cz-LV.start[1])<7||(cage&&Math.hypot(cx-cage[0],cz-cage[1])<5);
   if(forced||Math.random()<.25){d.state='open';d.k=1;d.sign=Math.random()<.5?1:-1;doorSet(d,false)}
-  inter.push({x:cx,z:cz,r:2.2,label:()=>{if(d.state==='broken')return null;const dx=cx-P.x,dz=cz-P.z,dd=Math.hypot(dx,dz);if(dd>.9){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if((dx*fx+dz*fz)/dd<.8)return null}return d.state==='open'?'[E] Close door':'[E] Open door'},act:()=>{if(d.state==='open')doorClose(d);else if(d.state==='closed'){const s=d.ax?Math.sign(d.c-P.z):Math.sign(d.c-P.x);doorOpen(d,s||1)}}});
+  if(LV.lockDoors&&LV.lockDoors[c0+','+r0]){d.lock=LV.lockDoors[c0+','+r0];d.state='closed';d.k=0;doorSet(d,true)}
+  inter.push({x:cx,z:cz,r:2.2,label:()=>{if(d.state==='broken')return null;if(d.lock&&!d.lock.open()&&d.state==='closed'){const dx=cx-P.x,dz=cz-P.z,dd=Math.hypot(dx,dz);if(dd>.9){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if((dx*fx+dz*fz)/dd<.8)return null}return d.lock.msg}const dx=cx-P.x,dz=cz-P.z,dd=Math.hypot(dx,dz);if(dd>.9){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if((dx*fx+dz*fz)/dd<.8)return null}return d.state==='open'?'[E] Close door':'[E] Open door'},act:()=>{if(d.lock&&!d.lock.open()&&d.state==='closed'){sfx.click();return}if(d.state==='open')doorClose(d);else if(d.state==='closed'){const s=d.ax?Math.sign(d.c-P.z):Math.sign(d.c-P.x);doorOpen(d,s||1)}}});
   DOORS.push(d)}
  navDirty=true;DECO.push(doorTick)}
 function doorTick(dt){for(const d of DOORS){
-  if(d.state==='closed'){let basher=null;for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
+  if(d.state==='closed'&&!(d.lock&&!d.lock.open())){let basher=null;for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
    if(basher){d.bash+=dt*(basher.boss?6:1);basher.vx=basher.vz=0;d.bashS-=dt;if(d.bashS<=0){d.bashS=.3;noise(.12,.32,150+Math.random()*60);S.shake=Math.max(S.shake||0,Math.hypot(P.x-d.cx,P.z-d.cz)<6?.06:0)}
     d.shake=(Math.random()-.5)*.08;if(d.bash>=1)doorBreak(d,basher)}
    else{d.bash=Math.max(0,d.bash-dt*.5);d.shake=0}
@@ -5218,6 +5219,164 @@ function adLog(s){const t=((performance.now()-ADIAG.t0)/1000).toFixed(1);ADIAG.e
   L.push('focus:        page '+(document.hasFocus()?'focused':'NOT focused')+'   '+(document.hidden?'HIDDEN':'visible'));
   L.push('');L.push('recent events:');for(const e of ADIAG.ev)L.push('  '+e);
   el.textContent=L.join('\n')},250)})();
+
+/* ===================== round 36: Luke's level gets bigger =====================
+   A two-story body shop next door. Paint booth (fumes, dark), body shop, breaker room,
+   stairs up to Luke's real office, a lounge, storage and a loft. New steps:
+   spare fuse in the paint booth -> throw the main breaker and hold out for 30 s while the
+   power comes back -> keypad on Luke's office opens -> floor jack handle -> jack the car off Luke. */
+const FUSE_SVG='<svg viewBox="0 0 16 16"><rect x="5" y="1.5" width="6" height="13" rx="1" fill="#d8d0b0" stroke="#555"/><rect x="5" y="1.5" width="6" height="2.6" fill="#b8bcc2" stroke="#555"/><rect x="5" y="11.9" width="6" height="2.6" fill="#b8bcc2" stroke="#555"/><text x="8" y="10" font-size="4" text-anchor="middle" fill="#c8201a" font-family="monospace">100A</text></svg>';
+{const L=LEVELS.find(l=>l.id=='shop');
+ const AX=[
+ "######################",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP#OOOOO#TTT#",
+ "PPPPPPPPPPP###d####d##",
+ "#####dd#####UUUUUUUUU#",
+ "BBBBBBBBBBB#UU###d####",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss#RRRRRR#",
+ "BBBBBBBBBBB#ss###d####",
+ "BBBBBBBBBBB#ss#AAAAAA#",
+ "BBBBBBBBBBB#ee#AAAAAA#",
+ "BBBBBBBBBBBdee#AAAAAA#",
+ "BBBBBBBBBBBdee#AAAAAA#",
+ "BBBBBBBBBBB#ee#AAAAAA#",
+ "BBBBBBBBBBB#ee#AAAAAA#",
+ "######################"];
+ const W=58,m=L.map.map(r=>r.padEnd(W,'#').split(''));
+ AX.forEach((row,r)=>{for(let i=0;i<row.length;i++)m[r][36+i]=row[i]});
+ m[9][35]='d';m[10][35]='d';
+ L.map=m.map(r=>r.join(''));
+ L.walls=Object.assign({},L.walls,{P:'cold',B:'shop',e:'rawc',s:'rawc',U:'wpanel',O:'wpanel',R:'brk',T:'ply',A:'ply'});
+ L.floors=Object.assign({},L.floors,{P:'dplate',B:'conc',e:'conc',U:'vinyl',O:'carpet',R:'lino',T:'ply',A:'ply'});
+ L.ceil=Object.assign({},L.ceil,{B:'deck'});
+ L.high=(L.high||'.pk')+'B';L.hmap=Object.assign({},L.hmap,{P:3.2});
+ L.roofH=6.8;L.up=[[48,56,1,9],[51,56,10,22]];L.upH=3.6;L.stairs=[{c0:48,c1:49,r0:10,r1:17,dir:'n'}];L.stairMat='dplate';
+ L.doorNames={'35,9':'Body Shop','41,8':'Paint Booth','47,19':'Breaker Room','50,7':"Luke's Office",'55,7':'Storage','53,9':'Employee Lounge','53,16':'Loft'};
+ L.lockDoors={'50,7':{open:()=>!!S.powerOn,msg:'Keypad lock. The screen is dead: no power next door.'}};
+ L.tool=Object.assign({},L.tool,{x:49.2,z:1.62,ry:0,desc:"The handle for the floor jack in the lift bay. Locked in Luke's office, upstairs in the body shop."});
+ L.zombies=[...L.zombies,[38.2,3,'w'],[44.5,5.6,'d'],[39,12.2,'w'],[43.6,19.6,'r'],[37.4,18.6,'d'],[45.2,10.6,'w'],[48.9,21.6,'d'],
+  [54.5,8.5,'w'],[51.6,4.4,'d'],[55.2,3.2,'w'],[52.6,12.6,'w'],[55.6,14.6,'d'],[52.2,20.2,'r'],[55.4,18.6,'w']];
+ L.meds=[...(L.meds||[]),[46.4,9.6],[55.9,10.7]];
+ const o=L.obj;L.obj=[o[0],o[1],'Find a spare fuse in the paint booth next door','Get the power back on in the breaker room',"Get the floor jack handle from Luke's office upstairs",...o.slice(3)];
+ L.objF=[OBJF[0],OBJF[1],()=>!!S.fuse,()=>!!S.powerOn,...OBJF.slice(2)];
+ L.brief=["Agent James. It's your birthday, and the town has gone full undead. A car came off the lift and pinned Luke in his own shop. The floor jack handle is locked in his office, upstairs in the body shop next door, and the power over there is out."];
+ L.startMsg="Find a way onto the shop floor. The manager's key is out back in the parts warehouse, by the forklift. Shove them back with V or right-click. (F = flashlight)";
+ L.par=540;
+ const ln=Object.assign({},L.lines,{wave:"Power's out again! They're at the bay doors!",metTool:"You got the handle! Pump that jack, man!"});
+ Object.defineProperty(ln,'need',{configurable:true,enumerable:true,get(){
+  if(!S.doorOpen)return "I'm pinned, James! The jack handle's in my office, upstairs in the body shop next door. Get the manager's key and get onto the shop floor first.";
+  if(!S.powerOn&&!S.fuse)return "My office door's on a keypad and the power's out next door. Breaker room's behind the body shop. If the main fuse blew, spares are in the paint booth.";
+  if(!S.powerOn)return "You got a fuse? Breaker room's at the back of the body shop. Throw the main and hang on while it comes up.";
+  return "Power's on! The keypad works now. My office is upstairs next door. The handle's in the chest."}});
+ L.lines=ln;
+ const P0=L.props;L.props=function(){P0.call(this);shopAnnex()};
+}
+/* door names by position, and doors that stay locked until something happens */
+var ANNEX_L=[];
+function annexLamp(x,z,y,col,i,dist,fx){const o=lamp(x,z,y,col,i,dist,fx||'');o.on=i;o.base=0;o.off=true;ANNEX_L.push(o);return o}
+function shopAnnex(){ANNEX_L=[];
+ const steel=M(0x7a8088),dk=M(0x222222),red=M(0xc8201a),yel=M(0xe8c020),wood=MT(T.wood),boxM=MT(T.box);
+ const sgn=(w,h,bg,lines,x,y,z,ry)=>{const p=Pl(w,h,signM(Math.round(w*128),Math.round(h*128),bg,lines),x,y,z,ry);p.userData.keep=true;return p};
+ /* ---------------- paint booth ---------------- */
+ {const car=makeCar(0x8a8e94);car.position.set(41.6,0,4.5);car.rotation.y=Math.PI/2;props.add(car);box(39.3,43.9,3.6,5.4);
+  const paper=LM({color:0xd8c8a0,side:THREE.DoubleSide});for(const [x,w] of[[40.6,1.3],[42.4,1.1]])Pl(w,.42,paper,x,1.28,3.58);
+  for(let i=0;i<2;i++){const tape=Pl(.9,.05,LM({color:0x2a6aca}),41.5,.93,3.58);tape.position.y=.93+i*.05}}
+ {const filt=mk(128,(g,s)=>{g.fillStyle='#e4e2da';g.fillRect(0,0,s,s);g.strokeStyle='#b8b4a8';g.lineWidth=2;for(let i=0;i<=s;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(s,i);g.stroke()}for(let i=0;i<60;i++){g.fillStyle=`rgba(${[180,40,40][i%3]},${[60,90,160][i%3]},${[60,160,60][i%3]},.12)`;g.fillRect(Math.random()*s,Math.random()*s,10,6)}});
+  for(const x of[38,41.5,45])Pl(2.8,2.2,LM({map:filt}),x,1.6,1.02)}
+ {const fan=new THREE.Group();const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.08,8),dk);hub.rotation.z=Math.PI/2;fan.add(hub);for(let i=0;i<5;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.02,.5,.14),M(0x8a9098));bl.position.y=.28;const a=new THREE.Group();a.rotation.x=i*1.2566;a.add(bl);fan.add(a)}
+  fan.position.set(46.9,2.2,4.5);props.add(fan);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.05,6,18),dk);ring.rotation.y=Math.PI/2;ring.position.set(46.92,2.2,4.5);props.add(ring);
+  DECO.push(dt=>{fan.rotation.x+=dt*(S.powerOn?11:.4)})}
+ for(const [x,z,c] of[[37,6.6,0x2a6aca],[37.3,6.8,0xc8201a],[37.1,7.1,0xe8e8e8],[45.6,1.7,0xe8c020],[45.9,1.6,0x1a1a1a]])Cy(.12,.12,.3,M(c),x,0,z,10,false);
+ B(.9,.85,.5,steel,45.6,0,7.3);{const gun=new THREE.Mesh(new THREE.BoxGeometry(.06,.2,.22),M(0x5a5e64));gun.position.set(45.4,.95,7.3);props.add(gun);Cy(.07,.07,.14,M(0xe8e8e8),45.4,.98,7.2,8,false)}
+ /* the spare fuse, in the electrical spares locker */
+ {const lk=B(.5,1.5,.4,M(0x5a6a5a),36.3,0,2.2);sgn(.46,.36,'#f0c818',[['ELECTRICAL',18,11,'#111'],['SPARES',38,12,'#111']],36.53,1.25,2.2,Math.PI/2);
+  const fuse=new THREE.Group();const bd=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.22,10),M(0xd8d0b0));bd.rotation.z=Math.PI/2;fuse.add(bd);for(const s of[-1,1]){const cp=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,10),M(0xb8bcc2));cp.rotation.z=Math.PI/2;cp.position.x=s*.12;fuse.add(cp)}
+  fuse.position.set(36.62,1.58,2.2);fuse.rotation.y=Math.PI/2;props.add(fuse);const gl=new THREE.PointLight(0xffe7a0,.35,1.4,2);gl.position.set(36.9,1.7,2.2);props.add(gl);
+  DECO.push(()=>{fuse.visible=gl.visible=!S.fuse;if(!S.fuse)fuse.rotation.x+=.02});
+  inter.push({x:36.9,z:2.2,r:1.5,label:()=>S.fuse?null:'[E] Take a spare main fuse',act:()=>{if(S.fuse)return;S.fuse=true;itemGet(FUSE_SVG,'Spare Main Fuse','100 amp. The breaker room is at the back of the body shop.')}})}
+ sgn(1.6,.5,'#c8201a',[['PAINT BOOTH',22,22,'#fff'],['RESPIRATOR REQUIRED',46,12,'#fff']],41.5,2.6,8.04,Math.PI);
+ for(const x of[38.6,44.4])annexLamp(x,4.5,3.1,0xf4f8ff,.9,10,'');
+ /* ---------------- body shop ---------------- */
+ {B(5.4,.32,2.6,M(0x3a5a8a),41.4,0,16);for(const [x,z] of[[38.6,14.5],[44.2,14.5],[38.6,17.5],[44.2,17.5]]){B(.2,1.5,.2,M(0x3a5a8a),x,0,z,0,false)}
+  const car=makeCar(0x6a1a14);car.position.set(41.4,.32,16);car.rotation.set(0,Math.PI/2,.02);props.add(car);box(38.5,44.3,14.4,17.6);
+  for(const [x0,z0,x1,z1] of[[38.6,14.5,39.6,15.3],[44.2,17.5,43.2,16.7]]){const d=Math.hypot(x1-x0,z1-z0),ch2=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,Math.hypot(d,.9),4),M(0x5a5a5a));ch2.position.set((x0+x1)/2,1.1,(z0+z1)/2);ch2.lookAt(x1,.7,z1);ch2.rotateX(Math.PI/2);props.add(ch2)}
+  sgn(1.8,.7,'#1a1a1a',[['FRAME MACHINE',24,20,'#e7c25a'],['DO NOT STAND IN LINE OF CHAIN',50,11,'#fff']],41.4,2.6,9.04,0)}
+ {B(1.5,1.05,.6,red,39.4,0,9.7);for(let i=0;i<5;i++)B(1.36,.02,.02,M(0x8a1010),39.4,.18+i*.18,10.01,0,false);B(1.2,.5,.55,red,39.4,1.05,9.7,0,false)}
+ {const hoist=new THREE.Group(),yy=M(0xe8a020);const a=(w,h,d,mm,x,y,z)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);me.position.set(x,y,z);hoist.add(me);return me};
+  a(.12,2.2,.12,yy,0,1.1,0);a(1.6,.12,.12,yy,.7,2.2,0);a(.1,.1,1.4,yy,0,.06,0);a(1.4,.1,.1,yy,.6,.06,.6);a(1.4,.1,.1,yy,.6,.06,-.6);
+  const chn=a(.02,.7,.02,M(0x5a5a5a),1.4,1.85,0);const eng=a(.7,.55,.55,M(0x4a4e54),1.4,1.25,0);a(.5,.2,.4,M(0x6a3a20),1.4,1.6,0);
+  hoist.position.set(44.2,0,11.6);props.add(hoist);box(43.9,45.9,10.8,12.4)}
+ rackP(36.45,18.8,22.6,.7,[0x8a6a48,0x2a2a2a,0xc8201a,0x5a6068]);
+ for(const [x,z,r] of[[46.55,13.3,0],[46.55,14.6,.06]]){const p=B(.06,1.1,1.1,M(0x6a1a14),x,0,z,r,false);p.rotation.z=-.12}box(46.3,46.9,12.6,15.3);
+ {const tank=Cy(.38,.38,1.3,M(0xc8201a),46.2,0,21.9,12);tank.rotation.z=Math.PI/2;tank.position.y=.45;B(.5,.4,.4,dk,46.3,.85,21.9,0,false);DECO.push(dt=>{tank.position.x=46.2+(S.powerOn?(Math.random()-.5)*.012:0)})}
+ {const cart=B(.6,.8,.5,M(0x3a3a3e),43.4,0,21.7);Cy(.18,.18,.6,M(0x2a6a3a),43.2,.8,21.7,8,false);let st=2;
+  DECO.push(dt=>{if(!S.powerOn)return;st-=dt;if(st<=0){st=1.5+Math.random()*3;try{sparks(new THREE.Vector3(43.5,1.05,21.4))}catch(e){}}})}
+ sgn(2.2,.66,'#f2f2ea',[['BODY SHOP',22,22,'#c8201a'],['ALL WORK GUARANTEED*',44,12,'#1a3a8a'],['*not against zombies',58,9,'#333']],36.04,2.4,13.5,Math.PI/2);
+ sgn(1.5,.56,'#1a1a1a',[['BREAKER ROOM',22,16,'#e7c25a'],['STAIRS UP  ->',46,14,'#fff']],46.96,2.4,17.6,-Math.PI/2);
+ for(const [x,z] of[[39,11.5],[44,11.5],[39,19.5],[44,19.5]])annexLamp(x,z,4.1,0xffe9c8,1.0,12,'');
+ /* ---------------- breaker room ---------------- */
+ {B(.18,1.3,1.0,M(0x7a8088),49.88,.6,21.2);const face=Pl(.9,1.2,signM(96,128,'#8a9098',[['MAIN',18,12,'#111'],['=== ===',38,12,'#333'],['=== ===',54,12,'#333'],['=== ===',70,12,'#333'],['=== ===',86,12,'#333'],['400A',112,12,'#c8201a']]),49.78,1.25,21.2,-Math.PI/2);face.userData.keep=true;
+  const lever=new THREE.Mesh(new THREE.BoxGeometry(.06,.36,.08),red);lever.position.set(49.68,1.35,21.75);props.add(lever);
+  DECO.push(()=>{lever.rotation.z=S.hold||S.powerOn?.9:-.9});
+  inter.push({x:49.3,z:21.2,r:1.6,label:()=>S.powerOn?null:S.hold?`Power coming back... hold on! ${Math.max(0,Math.ceil(30-S.holdT))}s`:S.fuse?'[E] Swap in the fuse and throw the main breaker':"The main fuse is blown. There are spares in the paint booth.",act:()=>{if(S.fuse&&!S.hold&&!S.powerOn)annexHoldStart()}})}
+ {B(.6,.04,.3,M(0x6a4a2a),48.6,1.25,22.8,0,false);B(.5,.3,.22,M(0x6a4a2a),48.6,1.29,22.8,0,false);sgn(.6,.3,'#fff',[['ROCK 101.9',24,16,'#c8201a']],48.6,1.95,22.96,Math.PI)}
+ lamp(49,22.3,2.6,0xff3020,.55,6,'pulse');annexLamp(49,19.6,2.75,0xf4f8ff,.7,8,'');
+ /* ---------------- stairs + upstairs hall ---------------- */
+ annexLamp(49,13,2.75,0xf4f8ff,.6,8,'');
+  for(const x of[50,54.5])annexLamp(x,8.5,2.75,0xfff4e0,.6,9,'');
+ sgn(.7,.9,'#f2ece0',[['EMPLOYEE',18,11,'#3a2a1a'],['OF THE MONTH',32,10,'#3a2a1a'],['LUKE',72,20,'#c8201a'],['(every month)',100,9,'#333']],51.5,1.7,8.04,0);
+ {Cy(.17,.17,1.0,M(0xe8e8e2),55.9,0,8.5,10);const jug=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.4,10),LM({color:0x5a9ad8,transparent:true,opacity:.6}));jug.position.set(55.9,1.2,8.5);props.add(jug)}
+ /* ---------------- Luke's office ---------------- */
+ deskP(51.3,4.3,0,true);chairP(51.3,5.1,0x2a2a2e);B(.5,1.3,.6,M(0x7a7e84),52.6,0,1.4);
+ sgn(.9,.7,'#fff',[['DECEMBER',16,12,'#c8201a'],['18: JAMES BDAY',38,13,'#111'],['get cake',58,11,'#333'],['(not the cheap one)',76,9,'#333']],48.04,1.7,4.2,Math.PI/2);
+ {const fr=B(.55,.42,.03,M(0x5a3a20),50.2,1.45,1.02,0,false);sgn(.48,.34,'#2a3a4a',[['THE CREW',16,10,'#e7c25a'],['(2019)',30,9,'#fff']],50.2,1.66,1.05,0)}
+ B(.6,.8,.55,M(0x2a2a2e),48.5,0,6.2);annexLamp(50.5,3.5,2.75,0xfff4e0,.75,9,'');
+ /* ---------------- storage ---------------- */
+ for(const [x,z,n] of[[54.6,2,5],[55.8,2,4],[54.6,4.4,3]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),x,i*.25,z,10,i==0);
+ rackP(56.5,3.6,6.6,.6);annexLamp(55.5,4,2.75,0xf4f8ff,.5,8,'');
+ /* ---------------- employee lounge ---------------- */
+ {B(2.2,.45,.9,M(0x6a3a2a),54,0,15.3);B(2.2,.5,.2,M(0x5a2a1a),54,.45,15.7,0,false);for(const s of[-1,1])B(.2,.65,.9,M(0x5a2a1a),54+s*1.1,0,15.3,0,false)}
+ {B(1.2,.5,.4,dk,54,0,10.25);const tv=Pl(1.0,.6,MB(T.tv),54,.85,10.47);brk(tv,'screen');B(1.1,.66,.06,dk,54,.52,10.44,0,false)}
+ {B(.8,1.8,.7,M(0xe8e8e2),56.5,0,11);B(.8,1.9,.75,MT(T.vend),56.45,0,13.2);B(1.2,.9,.6,MT(T.counter),51.6,0,11);B(.45,.28,.32,M(0x2a2a2a),51.6,.9,10.95,0,false)}
+ {const db=mk(64,(g,s)=>{const cs=['#1a1a1a','#e8d8a8','#c8201a','#2a6a3a'];for(let r=6;r>0;r--){g.fillStyle=cs[r%4];g.beginPath();g.arc(32,32,r*5,0,7);g.fill()}});const d=new THREE.Mesh(new THREE.CircleGeometry(.24,16),LM({map:db}));d.position.set(51.03,1.6,14.2);d.rotation.y=Math.PI/2;props.add(d)}
+ sgn(1.4,.5,'#fff',[['DAYS WITHOUT AN',18,11,'#111'],['INCIDENT:  0',42,16,'#c8201a']],54,1.9,15.96,Math.PI);
+ for(const [x,z] of[[53,12.5],[55.5,13.5]])annexLamp(x,z,2.75,0xfff2d8,.6,9,'');
+ /* ---------------- loft ---------------- */
+ {const felt=M(0x1f6a3a);B(2.4,.78,1.3,M(0x5a3a20),54,0,20);B(2.2,.04,1.1,felt,54,.78,20,0,false);const cols=[0xe8c020,0x2a4aca,0xc8201a,0x6a2a8a,0xe86a10,0x2a8a3a,0x7a1a1a,0x111111,0xf2f2ea];
+  cols.forEach((c,i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),M(c));b.position.set(53.3+(i%4)*.35+(i>7?.5:0),.86,19.7+(i>>2)*.25);props.add(b)});B(1.4,.03,.03,M(0xc8a060),54.4,.84,20.5,.3,false)}
+ for(const [x,z,n] of[[51.6,17.6,4],[51.6,18.4,3],[56.3,22.3,5]])for(let i=0;i<n;i++)Cy(.36,.36,.24,M(0x151515),x,i*.25,z,10,i==0);
+ {B(.5,.12,.9,M(0x3a3a3e),56.4,0,18.2);const blk=B(.5,.45,.5,M(0x4a4e54),56.4,.3,18.2,0,false)}
+ sgn(1.3,.5,'#2a1a10',[["LUKE'S LOFT",22,16,'#e7c25a'],['no customers. no zombies.',42,10,'#fff']],54,1.8,22.96,Math.PI);
+ for(const [x,z] of[[53,19],[55.5,21]])annexLamp(x,z,2.75,0xfff2d8,.55,9,'');
+}
+/* ---------------- throwing the main breaker: hold out while the power comes back ---------------- */
+function annexHoldStart(){S.hold=true;S.holdT=0;S.loud=Math.max(S.loud||0,2);sfx.alarm&&sfx.alarm();
+ say('The main breaker clunks over. The old panel needs 30 seconds to come up, and everything on the block just heard it. Hold out!',5);
+ const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[37.4,21.8],[37.6,2.2],[33.6,11.5],[49,8.6],[45.8,9.6],[44.5,22.2]];
+ S.holdQ=[];for(let i=0;i<n;i++)S.holdQ.push({t:2+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%4==1?'r':'w'});
+ for(const z of zombies)if(!z.dead&&z.x>35.5&&!elevAt(z.x,z.z)&&Math.hypot(z.x-P.x,z.z-P.z)<11){z.dorm=false;z.aggro=true}}
+function annexTick(dt){if(!LV||LV.id!=='shop')return;
+ /* fumes in the paint booth */
+ const inB=ch(Math.floor(P.x),Math.floor(P.z))==='P',look=looks[LV.id],tf=inB?6.5:look[1],tn=inB?.6:2.9,k=Math.min(1,dt*2.5);
+ if(mode==='play'&&!S.party){scene.fog.far+=(tf-scene.fog.far)*k;scene.fog.near+=(tn-scene.fog.near)*k}
+ if(!S.hold)return;
+ S.holdT+=dt;$('wave').textContent=S.powerOn?'':`POWER: ${Math.max(0,Math.ceil(30-S.holdT))}s`;
+ while(S.holdQ.length&&S.holdQ[0].t<=S.holdT){const q=S.holdQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}
+ if(S.holdT>=30&&!S.powerOn){S.powerOn=true;S.hold=false;$('wave').textContent='';sfx.door();
+  ANNEX_L.forEach((o,i)=>setTimeout(()=>{if(!o.off||(o.m&&o.m.userData.brk&&o.m.userData.brk.done))return;o.off=false;o.base=o.on},150+i*140+Math.random()*200));
+  say("Power's back on next door. Somewhere upstairs, a keypad beeps.",4)}}
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='shop')DECO.push(annexTick)}}
+{const _ui=updItems;updItems=function(){_ui();if(LV&&LV.id==='shop'&&S.fuse&&!S.powerOn)$('items').innerHTML+=FUSE_SVG}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
