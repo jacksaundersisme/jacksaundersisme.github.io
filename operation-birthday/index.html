@@ -5490,7 +5490,7 @@ function consExpand(){const dk=M(0x222222),yel=M(0xe8c020),orange=M(0xe86a10),st
   for(let i=0;i<6;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.4,.2,.2),M(0x9a9a94));bl.position.set(-.3+(i%3)*.3,-2.12,-.25+(i>>1&1)*.3);hk.add(bl)}
   hk.position.set(31,6.45,3.4);props.add(hk);DECO.push(dt=>{const t=performance.now()*.001;hk.rotation.z=Math.sin(t*.6)*.05;hk.rotation.x=Math.cos(t*.45)*.04})}
  sgn(1.6,.7,'#e8c020',[['CRANE ZONE',24,22,'#111'],['HARD HATS REQUIRED',46,13,'#111'],['(safety third)',62,10,'#111']],42.97,2.2,10.5,-Math.PI/2);
- sgn(1.2,.5,'#1a3a6a',[['SCAFFOLD',22,18,'#fff'],['UP TO CRANE CAB',42,11,'#fff']],47.6,1.9,15.03,0);
+ sgn(1.2,.5,'#1a3a6a',[['SCAFFOLD',22,18,'#fff'],['UP TO CRANE CAB',42,11,'#fff']],48.93,1.7,13.6,-Math.PI/2);
  {B(1.1,2.3,1.1,M(0x2a6ac8),44.8,0,17.4);sgn(.6,.3,'#fff',[['OCCUPIED',22,16,'#c8201a']],45.36,1.7,17.4,Math.PI/2)}
  for(const [x,z] of[[47.2,18.6],[44.9,8.6]]){B(1.2,.14,1.0,wood,x,0,z);for(let i=0;i<4;i++)B(.4,.2,.95,M(0x9a9a94),x+(i%2?.25:-.25),.14+Math.floor(i/2)*.2,z,0,false)}
  for(const [x,z] of[[46,10.5],[47,17]])lamp(x,z,5.8,0xfff0d0,.85,12,Math.random()<.4?'flick':'');
@@ -5520,14 +5520,14 @@ function consExpand(){const dk=M(0x222222),yel=M(0xe8c020),orange=M(0xe86a10),st
  {const gen=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(1.3,.8,.8),M(0xc8201a));bd.position.y=.55;gen.add(bd);const fr=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.9),dk);fr.position.y=.12;gen.add(fr);
   for(const [x,z] of[[-.6,-.4],[.6,-.4],[-.6,.4],[.6,.4]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,8),dk);w.rotation.x=Math.PI/2;w.position.set(x,.12,z);gen.add(w)}
   const eng=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.5),M(0x3a3a3e));eng.position.set(.3,1.1,0);gen.add(eng);gen.position.set(20,3.6,44.5);gen.userData.lifted=true;props.add(gen);box(19.3,20.7,44.05,44.95);
-  sgn(.9,.4,'#e8c020',[['GENERATOR',22,16,'#111'],['pull hard',40,11,'#111']],20,1.4,43.98,Math.PI);
+  sgn(.8,.32,'#e8c020',[['GENERATOR',20,15,'#111'],['pull hard',34,10,'#111']],19.75,.62,44.08,Math.PI);
   let pulls=0;
   inter.push({x:20,z:43.5,r:1.5,label:()=>S.genOn?null:pulls?'[E] Pull the cord again':'[E] Pull the generator cord',act:()=>{if(S.genOn)return;pulls++;sfx.click();
    if(pulls<3){say(pulls==1?'It coughs and dies.':'Almost... come on...',2);noise(.5,.2,180)}else consHoistStart()}});
   DECO.push(()=>{if(S.genOn&&!S.party){gen.position.x=20+(Math.random()-.5)*.02}})}
  for(const [x,z] of[[24.5,45],[19,36.5]]){for(let i=0;i<5;i++)B(2.4,.025,1.2,M(0xd8d4cc),x,i*.025,z,0,false);box(x-1.2,x+1.2,z-.6,z+.6)}
  for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,4,5),M(0x6a3a20));r.rotation.z=Math.PI/2;r.position.set(23.8,.16+(i>>2)*.04,42.3+(i%4)*.08);r.userData.lifted=false;props.add(r)}
- sgn(1.3,.5,'#c8201a',[['FLOOR 2',22,18,'#fff'],['NO RAILINGS YET (lol)',42,10,'#fff']],22.9,2.0,45.5,-Math.PI/2);
+ sgn(1.3,.5,'#c8201a',[['FLOOR 2',22,18,'#fff'],['NO RAILINGS YET (lol)',42,10,'#fff']],23.6,2.0,46.97,Math.PI);
  for(const [x,z] of[[19.5,38],[19.5,44],[24.5,43.5]])lamp(x,z,3.75,0xfff0d0,.7,10,Math.random()<.35?'flick':'');
 }
 /* ---------------- the material hoist and the gang box ---------------- */
@@ -5557,6 +5557,27 @@ function consTick(dt){if(!LV||LV.id!=='cons'||!CONS_HOIST)return;const H=CONS_HO
   while(S.hoistQ&&S.hoistQ.length&&S.hoistQ[0].t<=S.hoistT){const q=S.hoistQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}
   if(k>=1){S.hoistDown=true;$('wave').textContent='';sfx.thud&&sfx.thud({x:15.9,z:38.5,y:.5});say("The hoist clanks down to the ground floor. The gang box is right there.",3.5)}}}
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='cons')DECO.push(consTick)}}
+
+/* round 40: menus fit inside the 4:3 screen at any window size.
+   Text on the character card is sized to the game screen (cqw), not the browser width,
+   and Back / Continue stay pinned to the bottom of the card. Tall menus scroll. */
+{const css=document.createElement('style');css.textContent=`
+#ccard .box{max-height:calc(75cqw*.94)}
+#ccard .info{max-height:calc(75cqw*.94 - 6px);padding:1.6cqw 2cqw 0;gap:1cqw}
+#ccard h3{font-size:clamp(8px,1.8cqw,14px)}
+#ccard .blurb{font-size:clamp(11px,2.3cqw,18px)}
+#ccard .wrow{gap:1.2cqw;padding:.8cqw}
+#ccard .wrow canvas{width:clamp(48px,10cqw,88px);height:clamp(48px,10cqw,88px)}
+#ccard .wrow b{font-size:clamp(10px,2.1cqw,16px)}
+#ccard .wrow span{font-size:clamp(10px,2cqw,16px)}
+#ccard .how{font-size:clamp(10px,2cqw,16px)}
+#ccard .how kbd{font-size:clamp(8px,1.5cqw,12px)}
+#ccard .stats{font-size:clamp(8px,1.5cqw,12px)}
+#ccard .bar i{height:clamp(6px,1.1cqw,9px)}
+#ccard .btns{position:sticky;bottom:0;margin-top:auto;padding:1cqw 0 1.4cqw;background:linear-gradient(#0d0a0700,#0d0a07 30%)}
+#ccard .btns button{font-size:clamp(10px,2cqw,18px);padding:.9cqw 2.6cqw;min-height:32px}
+#chars,#settings,#achs{overflow:auto;justify-content:safe center}
+#chars>*,#settings>*,#achs>*{flex-shrink:0}`;document.head.appendChild(css)}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
