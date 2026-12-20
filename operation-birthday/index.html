@@ -2737,7 +2737,7 @@ function build(){musicStop();navDirty=true;NAV=null;
  const tracer=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xfff2a0}));tracer.visible=false;world.add(tracer);
  luke={k:LV.friend,name:LV.name,weapon:LV.weapon||'wrench',lines:LV.lines,c:lc,x:ccx+.3,z:ccz+.3,t:0,cool:0,gun:lg,tracer,trT:0,free:false,stuck:0,lx:0,lz:0,hp:10,down:false,rev:0,noHit:0};
  ALLIES=[luke];addAllyInter(luke);if(LV.trap){LV.trap.busy=false;LV.trap.build(CG,luke);if(!LV.trap.keepCage&&LV.id!='shop'){cageBox.x0=cageBox.x1=cageBox.z0=cageBox.z1=-99;navDirty=true}}
- inter.push({x:ccx,z:ccz,r:Math.max(2.1,(cx1-cx0)/2+1.2),label:()=>S.luke?null:S.wrench?LV.txt.cage:`${LV.name.toUpperCase()}: "${LV.lines.need}${LV.friend=='luke'?LUKE_TAG:''}"`,act:()=>{if(S.wrench&&!S.luke){if(LV.trap){if(!LV.trap.busy){LV.trap.busy=true;LV.trap.free(()=>freeLuke(cageBox))}}else freeLuke(cageBox)}}});}
+ inter.push({x:ccx,z:ccz,r:Math.max(2.1,(cx1-cx0)/2+1.2),label:()=>S.luke||Math.abs((elevAt(P.x,P.z)||0)-(elevAt(ccx,ccz)||0))>1.5?null:S.wrench?LV.txt.cage:`${LV.name.toUpperCase()}: "${LV.lines.need}${LV.friend=='luke'?LUKE_TAG:''}"`,act:()=>{if(S.wrench&&!S.luke){if(LV.trap){if(!LV.trap.busy){LV.trap.busy=true;LV.trap.free(()=>freeLuke(cageBox))}}else freeLuke(cageBox)}}});}
  if(LV.up||LV.stairs){const lift=o=>{if(o.userData.char||o.userData.lifted)return;const e=elevAt(o.position.x,o.position.z);if(e>0){o.position.y+=e;o.userData.lifted=true}};
   for(const o of world.children.slice()){if(o===props){for(const p of props.children.slice())lift(p)}else lift(o)}
   for(const o of lights){const e=elevAt(o.x,o.z);if(e>0&&!o.lifted){o.y+=e;o.lifted=true}}}
@@ -3172,7 +3172,7 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
  for(let i=0;i<zombies.length;i++){const a=zombies[i];if(a.dead)continue;for(let j=i+1;j<zombies.length;j++){const b=zombies[j];if(b.dead||b.dorm||a.dorm)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),md=(a.boss||b.boss)?((a.boss?a:b).r||.55)+.5:.55;if(d<md&&d>1e-4){const p=(md-d)/2;if(!a.boss)move(a,a.x-dx/d*p*(b.boss?2:1),a.z-dz/d*p*(b.boss?2:1),a.r||.25);if(!b.boss)move(b,b.x+dx/d*p*(a.boss?2:1),b.z+dz/d*p*(a.boss?2:1),b.r||.25)}}}
  // Luke
  const L=luke,lc=L.c;L.t+=dt;
- if(!S.luke&&LV.trap){LV.trap.pose(L,dt);if(!S.met&&Math.hypot(P.x-L.x,P.z-L.z)<6){S.met=true;lukeSay(S.wrench?LV.lines.metTool:LV.lines.met,7)}}
+ if(!S.luke&&LV.trap){LV.trap.pose(L,dt);if(!S.met&&Math.hypot(P.x-L.x,P.z-L.z)<6&&Math.abs((elevAt(P.x,P.z)||0)-(elevAt(L.x,L.z)||0))<1.5&&los(P.x,P.z,L.x,L.z)){S.met=true;lukeSay(S.wrench?LV.lines.metTool:LV.lines.met,7)}}
  else if(!S.luke){
   lc.armL.rotation.x=-2.7+Math.sin(L.t*6)*.4;lc.armR.rotation.x=-2.7-Math.sin(L.t*6)*.4;lc.g.position.y=Math.abs(Math.sin(L.t*3))*.06;lc.g.rotation.y=Math.atan2(P.x-L.x,P.z-L.z);
   if(!S.met&&Math.hypot(P.x-L.x,P.z-L.z)<6&&los(P.x,P.z,L.x,L.z)){S.met=true;lukeSay(S.wrench?LV.lines.metTool:LV.lines.met,7)}
@@ -4672,7 +4672,7 @@ function extraCandles(){const crate=(x,z,s=.5)=>{B(s,s,s,MT(T.box),x,0,z);return
  if(LV.id=='shop'){candle(53.3,(elevAt(53.3,20.45)||0)+.82,20.45)}
  else if(LV.id=='office'){officeCandle25()}
  else if(LV.id=='school'){const h=crate(24.6,31.6);candle(24.6,h,31.6)}
- else if(LV.id=='film'){candle(8.3,.76,26.75)}}
+ else if(LV.id=='film'){candle(6.0,.79,39.6)}}
 {const _pb3=postBuild;postBuild=function(){_pb3();extraCandles()}}
 /* office vault: enter the code from about 2.2 m, as long as you're looking at the keypad */
 function vaultReach(){if(LV.id!=='office')return;const it=inter.find(i=>i.label&&String(i.label).includes('txt.cage'));if(!it)return;const KX=38.6,KZ=23.95,lab=it.label;
@@ -6011,7 +6011,7 @@ function hospTick(dt){if(!LV||LV.id!=='hosp'||!HSP)return;const t=S.t;
   [54,20,'d'],[56,25.5,'w'],[50,26,'w'],
   [63,21.5,'b'],[61,26,'w'],[72,19,'d'],[72,23,'d'],[71.5,26,'w'],[68.5,25,'r'],
   [44,31,'w'],[50,37,'r'],[58,31,'w'],[63,39,'w'],[70,33,'r'],[66,36,'d'],[46,39.5,'w']];
- L.meds=[...(L.meds||[]),[73.6,1.6],[57.5,26.6],[40.8,40.6]];
+ L.meds=[...(L.meds||[]),[73.6,1.6],[57.5,26.6],[42.8,39.4]];
  L.dirSpawns=[...(L.dirSpawns||[]),[60,6],[72,30],[68.5,20]];
  const o=L.obj,F0=L.objF||OBJF;
  L.obj=[o[0],'Start the generator truck in the backlot','Find the code to the grid (miniatures shop)','Reboot the LED wall in the volume (hold out)','Release the winch brake up on the grid',...o.slice(1)];
@@ -6023,7 +6023,7 @@ function hospTick(dt){if(!LV||LV.id!=='hosp'||!HSP)return;const t=S.t;
  Object.defineProperty(ln,'need',{configurable:true,enumerable:true,get(){
   if(!S.powerOn)return "James, talk to me! I'm upside down! The winch brake is locked and the lot's got no power. Generator truck's out on the backlot!";
   if(!S.code)return "The brake release is up on the grid. Riggers keep the keypad code in the miniatures shop. They're weird like that.";
-  if(!S.ledOn)return "The LED wall in the volume is hogging the whole circuit. Reboot it so the grid gets juice. It's gonna draw a crowd.";
+  if(!S.ledOn)return "The grid's power runs through the LED volume's distro, and it tripped when the wall crashed. Reboot the LED wall. It's gonna draw a crowd.";
   if(!S.brake)return "Grid's got power! Get up there and release the winch brake!";
   return "Brake's off! There's a winch crank in wardrobe! Lower me down!"}});
  L.lines=ln;
@@ -6132,11 +6132,11 @@ function filmExpand(){const dk=M(0x1a1a1a),steel=M(0x7a8088),wd=LM({color:0x8a6a
   B(.35,.35,.45,dk,x,2.1,z,0,false);B(.02,.6,.02,dk,x,2.45,z,0,false);const lens=Pl(.26,.26,new THREE.MeshBasicMaterial({color:0x3a3020}),x,2.15,z+.23);lens.rotation.x=.4;FLM.gL.push({lensM:lens.material})}
  for(const z of[17.5,20.5,23.4])B(6.8,.08,.3,M(0x5a5e64),55.5,2.7,z,0,false);
  for(let i=0;i<5;i++){B(.4,.15,.25,M(0x7a5a2a),48.6+i*.45,0,26.8,0,false)}box(48.3,50.8,26.6,27);
- {const lad=new THREE.Group();for(const s of[-.2,.2]){const r=new THREE.Mesh(new THREE.BoxGeometry(.04,2.6,.04),M(0xc8a020));r.position.set(s,1.3,0);lad.add(r)}for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.4,.03,.03),M(0xc8a020));r.position.set(0,.2+i*.32,0);lad.add(r)}lad.position.set(58.9,0,25.5);lad.rotation.z=-.15;props.add(lad)}
+ {const lad=new THREE.Group();for(const s of[-.2,.2]){const r=new THREE.Mesh(new THREE.BoxGeometry(.04,2.6,.04),M(0xc8a020));r.position.set(s,1.3,0);lad.add(r)}for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.4,.03,.03),M(0xc8a020));r.position.set(0,.2+i*.32,0);lad.add(r)}lad.position.set(58.5,0,25.5);lad.rotation.z=-.1;props.add(lad)}
  {B(.8,1.2,.5,M(0xc8a020),57.6,0,17.4);B(.6,.4,.06,dk,57.6,1.0,17.67,0,false);const lev=B(.08,.45,.08,M(0xc8201a),57.9,1.25,17.7,0,false);FLM.brakeLever=lev;
   sgn(.6,.2,'#111',[['WINCH BRAKE',8,8,'#ffd27a']],57.6,1.45,17.68,0);
   sgn(1.2,.5,'#e8c020',[['THE GRID',12,12,'#111'],['STAGE 3  ·  HARD HATS',28,7,'#111'],['DO NOT DROP THINGS',40,7,'#c8201a']],52.03,1.8,20,Math.PI/2);
-  inter.push({x:57.6,z:18.3,r:1.4,label:()=>{if(S.brake)return null;if(!S.ledOn)return 'Winch brake panel: dead. The LED wall is eating all the power.';return '[E] Release the winch brake'},
+  inter.push({x:57.6,z:18.3,r:1.4,label:()=>{if(S.brake)return null;if(!S.powerOn)return 'Winch brake panel: dead. No power on the lot. The generator truck is out on the backlot.';if(!S.ledOn)return 'Winch brake panel: dead. The grid runs through the LED volume, and that circuit tripped when the wall crashed. Reboot the LED wall.';return '[E] Release the winch brake'},
    act:()=>{if(S.brake||!S.ledOn)return;S.brake=true;sfx.click();noise(.5,.3,600);tone(140,.4,'sawtooth',.05);say("CLUNK. The brake lets go. Somewhere below, Jack yells.",3.5);setTimeout(()=>{if(mode=='play'&&!S.luke)lukeSay("WHOA! Okay! Okay! Now get the crank from wardrobe and lower me SLOWLY!",4.5)},1800)}})}
 
  /* ================= miniatures shop ================= */
@@ -6194,12 +6194,17 @@ function filmExpand(){const dk=M(0x1a1a1a),steel=M(0x7a8088),wd=LM({color:0x8a6a
  /* golf cart, dumpster, porta-john */
  {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,2.2),M(0xe8e8e2));b.position.y=.55;g.add(b);const rf=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,1.6),M(0x1a1a1a));rf.position.set(0,1.9,.1);g.add(rf);for(const sz of[-.6,.8])for(const sx of[-.55,.55]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.4,4),steel);p.position.set(sx,1.2,sz);g.add(p)}
   for(const [sx,sz] of[[-.6,-.75],[.6,-.75],[-.6,.75],[.6,.75]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.12,10),dk);w.rotation.z=Math.PI/2;w.position.set(sx,.2,sz);g.add(w)}g.position.set(62,0,30.6);g.rotation.y=Math.PI/2;props.add(g);box(60.9,63.1,30,31.2)}
- B(1.8,1.3,1.1,M(0x2a5a3a),73.6,0,30.4);box(72.7,74.5,29.8,31);porta(41.2,40.7,true);
+ B(1.8,1.3,1.1,M(0x2a5a3a),73.6,0,30.4);box(72.7,74.5,29.8,31);{const g=new THREE.Group(),bl=M(0x2a5ab0),dkb=M(0x1e4690);const bd=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.3,1.1),bl);bd.position.y=1.15;g.add(bd);
+  const rf=new THREE.Mesh(new THREE.BoxGeometry(1.2,.1,1.2),M(0xe8e8e8));rf.position.y=2.35;g.add(rf);const dr=new THREE.Mesh(new THREE.BoxGeometry(.85,2.0,.04),dkb);dr.position.set(0,1.05,-.57);g.add(dr);
+  const hd=new THREE.Mesh(new THREE.BoxGeometry(.05,.18,.05),M(0xd8d8d8));hd.position.set(.3,1.1,-.6);g.add(hd);
+  const tg=new THREE.Mesh(new THREE.PlaneGeometry(.3,.1),new THREE.MeshBasicMaterial({map:signM(64,24,'#2a8a3a',[['VACANT',12,12,'#fff']]).map}));tg.position.set(.3,1.3,-.595);tg.rotation.y=Math.PI;g.add(tg);
+  const vt=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.3,8),M(0xe8e8e8));vt.position.set(-.35,2.5,.3);g.add(vt);
+  g.position.set(41.4,0,40.8);props.add(g);box(40.85,41.95,40.25,41.35)}
  sgn(2,.5,'#1a1a1a',[['BACKLOT',16,16,'#e7c25a'],['NEW YORK STREET  ·  GENNY  ·  WATER TOWER',36,7,'#fff']],68.5,3.2,29.03,0);
 }
 
 function filmLedStart(){S.ledT=0;S.loud=Math.max(S.loud||0,1);sfx.click();noise(.8,.3,200);
- say("The LED wall starts booting. It's lighting up the whole stage, and every extra on the lot can see it.",4.5);
+ say("The LED wall starts booting and the volume's circuit resets. It's lighting up the whole stage, and every extra on the lot can see it.",4.5);
  const n=Math.round(8*DF.count),sp=[[14,6],[30,11.5],[44,9],[72,6],[20,3],[38,12]];
  S.ledQ=[];for(let i=0;i<n;i++)S.ledQ.push({t:1.5+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}
 
@@ -6218,7 +6223,7 @@ function filmTick(dt){if(!LV||LV.id!=='film'||!FLM)return;const t=S.t;
   while(S.ledQ&&S.ledQ.length&&S.ledQ[0].t<=S.ledT){const q=S.ledQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.4,zombies.length,true,q.type);if(zb){if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}}
   if(S.ledT>=30){S.ledOn=true;$('wave').textContent='';lm.color.setHex(0xffffff);lm2.color.setHex(0xffffff);lm.map.offset.x=0;sfx.door();
    for(const o of FLM.gL){if(o.lensM)o.lensM.color.setHex(0xfff0c8);else{o.base=o.p0;o.off=false}}
-   say("The LED wall comes up: Mars, in all its glory. The grid lights kick on.",4)}}
+   say("The LED wall comes up: Mars, in all its glory. The circuit's back, and the grid lights kick on.",4)}}
  else if(S.ledOn){lm.color.setScalar(.92+Math.sin(t*7)*.02);lm2.color.copy(lm.color)}}
 
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='film'){S.powerOn=false;S.code=false;S.ledOn=false;S.ledT=null;S.brake=false;DECO.push(filmTick)}}}
