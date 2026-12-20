@@ -1489,13 +1489,13 @@ const LEVELS=[
  brief:["Agent James. Joe was framing a new build when his crew turned. He locked himself in the tool crib behind the fence, and now it won't unlock. Classic Joe. The foreman's gate key is somewhere in the framed-out unit by the office."],
  startMsg:"You're in the site office. Find the foreman's gate key in the framed unit next door. Medkits restore health. (V = shove, F = flashlight)",
  stats:[['Nail gun',85],['Fire rate',95],['Safety',15]],tag:'"Safety third."',
- next:'Ally rescued: Joe. Next up: Dungeon 5, Mercy General Hospital. (Dungeons 3 and 4 are still under construction. Joe says two weeks.)',
+ next:'Ally rescued: Joe. Next up: Dungeon 5, Northside Hospital. (Dungeons 3 and 4 are still under construction. Joe says two weeks.)',
  txt:{locked:'HARD HAT AREA: gate locked. The foreman keeps a key.',unlock:'[E] Unlock the gate',opened:'Gate unlocked. Something is moving between the studs...',exit:'The back gate is padlocked.',cage:'[E] Cut the padlock'},
  lines:{met:"James! Happy birthday, bud. Sorry about the mess. Bolt cutters are in the gang box in the back garage.",metTool:"You found the bolt cutters! Cut me loose, I'll build you a deck.",need:"Gang box in the back garage, James. Bolt cutters!",freed:"Safety third. Let's go.",wave:"Generator's dead! They're ripping through the tarps!",cleared:"That's the punch list done. Back gate's open!",kills:["Nailed it.","Measure twice, shoot once.","Demo day!","That's not up to code.","Torn down."]},
  friendChar(){const c=makeChar({face:faceTex(F.joe.img),hair:F.joe.hair,skin:F.joe.skin,arm:0x22283c,short:true,shoe:0x4a2c1a,glove:0x8a6a3a,wrap:wrapOf('joe',0xd86a1a,0x9a7e52)});accHat(c,0xe8c020);holdL(c,makeHammer());return c},
  props:null},
 
-{id:'hosp',dungeon:5,place:'Mercy General Hospital',friend:'phil',weapon:'syringe',name:'Phil',role:'Doctor',map:["################################################", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,dnnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,dnnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#######d#############d###############dd#########", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#######dd#############dd##########d#######d#####", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrrd;;drrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#######;;########nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn##################", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnnLiiiiiiiiiiiiiiii#", "#rrrrrd;;drrrrrr###############iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#######;;########mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmmdiiiiiiiiiiiiiiii#", "#rrrrrd;;drrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "######################EE########################"],high:'.',
+{id:'hosp',dungeon:5,place:'Northside Hospital',friend:'phil',weapon:'syringe',name:'Phil',role:'Doctor',map:["################################################", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,dnnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,dnnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#,,,,,,,,,,,,,#nnnnnnnnnnnnnn#.................#", "#######d#############d###############dd#########", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#######dd#############dd##########d#######d#####", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrrd;;drrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#######;;########nnnnnnnnnnnnn#rrrrrrr#oooooooo#", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnn##################", "#rrrrr#;;#rrrrrr#nnnnnnnnnnnnnLiiiiiiiiiiiiiiii#", "#rrrrrd;;drrrrrr###############iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#######;;########mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmmdiiiiiiiiiiiiiiii#", "#rrrrrd;;drrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "#rrrrr#;;#rrrrrr#mmmmmmmmmmmmm#iiiiiiiiiiiiiiii#", "######################EE########################"],high:'.',
  walls:{',':'hosp',';':'hosp',r:'hosp',n:'hosp',o:'otile',i:'hosp',m:'cold','.':'shop'},floors:{',':'vinyl',';':'vinyl',r:'vinyl',n:'vinyl',o:'small',i:'vinyl',m:'small','.':'conc'},
  open:[[2,4,.9,2.1,'trim'],[6,7,0,2.3,'trim'],[9,11,.9,2.1,'trim'],[33,35,0,3.4,'shop'],[40,42,0,3.4,'shop']],
  start:[8.5,5,Math.PI],attract:[7,1.6,7.6,2,0],
@@ -1641,7 +1641,7 @@ function decorHosp(){const dark=M(0x222222),steel=M(0x9aa0a8),wood=MT(T.wood);
  /* phones off the hook at the nurses hub */
  for(const [x,z] of[[22.4,16.4],[25.1,19.6]]){B(.18,.06,.22,dark,x,1.05,z,0,false);const h=B(.06,.2,.05,dark,x+.12,.85,z+(z<18?-.33:.33),0,false);h.rotation.x=.3;B(.01,.25,.01,dark,x+.1,.9,z+(z<18?-.2:.2),0,false)}
  /* Phil's diploma and nameplate */
- Pl(.7,.5,MB(mk(128,(c,w,h)=>{c.fillStyle='#3a2410';c.fillRect(0,0,w,h);c.fillStyle='#f2e8cc';c.fillRect(8,8,w-16,h-16);c.fillStyle='#2a1a08';c.textAlign='center';c.font='bold 11px serif';c.fillText('MERCY GENERAL',w/2,24);c.font='9px serif';c.fillText('this certifies that',w/2,40);c.font='bold 16px serif';c.fillText('PHIL',w/2,60);c.font='9px serif';c.fillText('is a real doctor',w/2,76);c.fillText('(probably)',w/2,88);c.fillStyle='#c8201a';c.beginPath();c.arc(w-26,h-24,8,0,7);c.fill()},92)),17.03,1.75,20.2,Math.PI/2);
+ Pl(.7,.5,MB(mk(128,(c,w,h)=>{c.fillStyle='#3a2410';c.fillRect(0,0,w,h);c.fillStyle='#f2e8cc';c.fillRect(8,8,w-16,h-16);c.fillStyle='#2a1a08';c.textAlign='center';c.font='bold 11px serif';c.fillText('NORTHSIDE HOSPITAL',w/2,24,w-10);c.font='9px serif';c.fillText('this certifies that',w/2,40);c.font='bold 16px serif';c.fillText('PHIL',w/2,60);c.font='9px serif';c.fillText('is a real doctor',w/2,76);c.fillText('(probably)',w/2,88);c.fillStyle='#c8201a';c.beginPath();c.arc(w-26,h-24,8,0,7);c.fill()},92)),17.03,1.75,20.2,Math.PI/2);
  {const np=B(.5,.12,.06,M(0x3a2a1a),24.1,1.05,19.25,0,false);Pl(.48,.1,signM(192,40,'#d8b85a',[["DR. PHIL",14,12,'#1a1208'],["WORLD'S OKAYEST DOCTOR",30,10,'#1a1208']]),24.1,1.11,19.215,Math.PI);Cy(.045,.04,.1,M(0xe8e8e8),23.5,1.05,19.3,8,false)}
  /* wash your hands */
  Pl(.5,.65,signM(100,130,'#ffffff',[['WASH',22,16,'#1f5aa8'],['YOUR',42,16,'#1f5aa8'],['HANDS',62,16,'#1f5aa8'],['(they bite)',90,10,'#c8201a'],['- Mgmt',112,9,'#333']]),18.5,1.5,11.02);
@@ -1663,7 +1663,7 @@ function paPlay(i){if(!AC)return;paLoad();const t=AC.currentTime,d=out(undefined
  osc(d,t,.5,'sine',660,null,.07,.01);osc(d,t+.42,.8,'sine',523,null,.07,.01);nz(d,t,.25,'bandpass',1800,1.5,.05);
  const buf=PA_BUF[i];if(!buf)return;const s=AC.createBufferSource();s.buffer=buf;const g=AC.createGain();g.gain.value=.9;s.connect(g).connect(d);s.start(t+1.25);
  for(let k=0;k<6;k++)nz(d,t+1.2+Math.random()*buf.duration,.04,'highpass',3000,1,.03)}
-const PA_LINES=["Code blue. Emergency room. Code blue.","Doctor Phil to isolation. Doctor Phil, to isolation.","Visiting hours are... over.","Attention all staff. Please do not let the patients bite you.","Will the owner of a black pickup truck, please... run.","Reminder. Hand sanitizer does not work on this.","Happy birthday, James. From everyone at Mercy General."];
+const PA_LINES=["Code blue. Emergency room. Code blue.","Doctor Phil to isolation. Doctor Phil, to isolation.","Visiting hours are... over.","Attention all staff. Please do not let the patients bite you.","Will the owner of a black pickup truck, please... run.","Reminder. Hand sanitizer does not work on this.","Happy birthday, James. From everyone at Northside Hospital."];
 function paTick(dt){if(LV.id!='hosp'||S.wave==1||S.bossOn)return;if(S.t<1)paLoad();S.paT=(S.paT??18)-dt;if(S.paT>0)return;S.paT=55+Math.random()*40;const i=S.paI=(S.paI??-1)+1,k=i%PA_LINES.length;
  paPlay(k);setTimeout(()=>{if(mode=='play')say('PA: "'+PA_LINES[k]+'"',4.5)},1200)}
 
@@ -1937,7 +1937,7 @@ const dark=M(0x222222),steel=M(0x9aa0a8),white=M(0xe8eef0),red=M(0xc8201a);
  for(const [x,z] of[[5,12.85],[25,11.15],[40,12.85]]){Cy(.08,.08,.5,red,x,.55,z,8,false);B(.2,.05,.05,dark,x,1.05,z,0,false)}
  for(const [x,z,ry] of[[6.4,11.03,0],[20.4,11.03,0],[36.4,11.03,0],[13.97,4.4,-Math.PI/2]]){const d=Pl(.14,.22,M(0xf2f2f2),x,1.3,z,ry);B(.12,.02,.04,dark,x,1.17,z+(ry?0:.03),0,false)}
  for(const [x,z,ry] of[[7.5,9.97,Math.PI],[23,34.97,Math.PI],[37.5,9.97,Math.PI]])Pl(.5,.18,signM(64,24,'#0a5a2a',[['EXIT',12,14,'#9affb0']]),x===23?21.57:x,2.55,z,ry);
- Pl(.6,.8,signM(96,128,'#f2f2ea',[['FLU SHOTS',20,13,'#1f5aa8'],['TODAY',38,13,'#1f5aa8'],['(too late)',70,12,'#c8201a'],['Mercy General',110,9,'#333']]),33,1.5,11.02);
+ Pl(.6,.8,signM(96,128,'#f2f2ea',[['FLU SHOTS',20,13,'#1f5aa8'],['TODAY',38,13,'#1f5aa8'],['(too late)',70,12,'#c8201a'],['Northside Hospital',110,9,'#333']]),33,1.5,11.02);
  Pl(.6,.8,signM(96,128,'#fff4d8',[['SMILE!',24,16,'#c8201a'],['You are on',52,11,'#111'],['camera.',68,11,'#111'],['(it is off)',96,10,'#666']]),14.5,1.5,12.98,Math.PI);
  for(let i=0;i<8;i++){const x=26+i*.9;Fl(.5,.25,LM({map:T2.pool,transparent:true,depthWrite:false}),x,12.4-i*.08,.0095)}
  /* triage: gurney, linen cart */
@@ -2013,7 +2013,7 @@ function boardP(x,y,z,ry,w,h,lines,bg='#2a3a2e',fg='#e8e8d8'){
  return Pl(w,h,signM(W,H,bg,rows),x,y,z,ry)
 }
 
-LEVELS.push(NL('office',{dungeon:3,place:'Hartley & Finch Accounting',friend:'mason',weapon:'laser',name:'Mason',role:'Accountant',map:["############################################", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#lllllllllldccccccccccccccccccccccccccccccc#", "#lllllllllldccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "############ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrrdccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#####d##############dd#############d########", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "####d########d########dd########d######L####", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#######################KK###################", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "#######################EE###################"],
+LEVELS.push(NL('office',{dungeon:3,place:'Mercer Advisors',friend:'mason',weapon:'laser',name:'Mason',role:'Accountant',map:["############################################", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#lllllllllldccccccccccccccccccccccccccccccc#", "#lllllllllldccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "#llllllllll#ccccccccccccccccccccccccccccccc#", "############ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrrdccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#rrrrrrrrrr#ccccccccccccccccccccccccccccccc#", "#####d##############dd#############d########", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;#", "####d########d########dd########d######L####", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#bbbbbbbb#ppppppp#fffffffffff#ssssss#mmmmmm#", "#######################KK###################", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "##############xxxxxxxxxxxxxxxxxxxxx#########", "#######################EE###################"],
  walls:{l:'lobby',c:'office',r:'rest',';':'office',b:'brk',p:'office',f:'wpanel',s:'trim',m:'cold',x:'wpanel'},floors:{l:'tile',c:'carpet',r:'small',';':'carpet',b:'lino',p:'lino',f:'carpet',s:'tile',m:'conc',x:'carpet'},
  open:[[3,7,0,2.4,'trim'],[15,18,.9,2.1,'trim'],[22,25,.9,2.1,'trim'],[29,32,.9,2.1,'trim'],[36,39,.9,2.1,'trim']],
  start:[6.5,2.5,Math.PI],attract:[6,1.6,6.5,1.4,0],
@@ -2029,7 +2029,7 @@ LEVELS.push(NL('office',{dungeon:3,place:'Hartley & Finch Accounting',friend:'ma
  keyScare:{x:16.5,z:2,glass:[1],msg:'A window just shattered in the cubicle farm...'},facade:()=>'panel',skins:'office',
  obj:['Find the partner key card','Open the records vault','Get bolt cutters from the copy room','Free Mason','Survive the horde with Mason',"Open the boardroom with Mason's key card",'Take down the Auditor','Escape through the executive exit'],
  brief:["Agent James. Mason was closing out the quarter when accounting turned. He locked himself in the records vault, and the vault locked him in. The partner key card is in the break room."],
- startMsg:"Hartley & Finch Accounting. The partner key card is somewhere in the break room. (V = shove, F = flashlight)",
+ startMsg:"Mercer Advisors. The partner key card is somewhere in the break room. (V = shove, F = flashlight)",
  stats:[['Calculator laser',90],['Accuracy',99],['Fun',12]],tag:'"It all adds up."',
  next:"Ally rescued: Mason. Next up: Dungeon 4, St. Francis High.",
  txt:{locked:'RECORDS VAULT: key card required. Try the break room.',unlock:'[E] Swipe the key card',opened:'The vault door hisses open. Something is filing in the dark...',exit:'The executive exit is locked.',cage:'[E] Cut the padlock'},
@@ -2044,7 +2044,7 @@ function propBriefcase(c){const el=c.armL.userData.el;const b=new THREE.Mesh(new
 function propsOffice(){const dk=M(0x222222),wd=LM({color:0x6a4a30}),wh=M(0xe8e8e2);
  /* lobby */
  B(3.2,1.05,.7,MT(T.counter),5.5,0,6.6);B(3.3,.05,.8,M(0x2a2a2e),5.5,1.05,6.6,0,false);deskP(5.5,7.4,Math.PI,true);
- Pl(4,.7,signM(256,48,'#1a2a3a',[['HARTLEY & FINCH',18,18,'#e7c25a'],['ACCOUNTING  -  EST. 1987',38,10,'#d8d8d8']]),5.5,2.1,8.98,Math.PI);
+ Pl(4,.7,signM(256,48,'#1a2a3a',[['MERCER ADVISORS',18,18,'#e7c25a'],['WEALTH MANAGEMENT  -  20TH FLOOR',38,10,'#d8d8d8']]),5.5,2.1,8.98,Math.PI);
  chairRow(8.0,3,2.2,0x3a5a7a,false);B(1.2,.4,.6,wd,8.6,0,3.5);plantP(1.5,8.4);plantP(10.4,1.5);
  B(.4,1.2,.4,M(0xdfe6ea),10.4,0,8.4);Cy(.14,.14,.4,LM({color:0x7ab8e8,transparent:true,opacity:.7}),10.4,1.2,8.4,10,false);
  lamp(3,7.2,2.75,0xfff4e0,.8,9,'');lamp(8,4.5,2.75,0xfff4e0,.8,9,'flick');
@@ -2101,7 +2101,7 @@ LEVELS.push(NL('school',{dungeon:4,place:'St. Francis High School',friend:'sam',
  brief:["Agent James. Sam was grading pop quizzes when the school turned. He barricaded himself in his history classroom and locked himself in the supply cage. The principal's master key is in the band room."],
  startMsg:"St. Francis High. The principal's master key is in the band room, through the cafeteria. (V = shove, F = flashlight)",
  stats:[['History books',85],['Knowledge',100],['Throwing arm',60]],tag:'"Those who don\'t learn history are doomed to get bitten."',
- next:"Ally rescued: Sam. Next up: Dungeon 5, Mercy General Hospital.",
+ next:"Ally rescued: Sam. Next up: Dungeon 5, Northside Hospital.",
  txt:{locked:"HISTORY ROOM: locked. The principal's master key opens it.",unlock:'[E] Use the master key',opened:'The door creaks open. Something is shuffling between the desks...',exit:'The gym doors are chained.',cage:'[E] Cut the padlock'},
  lines:{met:"James! Happy birthday! Pop quiz: who's stuck in a cage? Me. Bolt cutters are in the janitor's closet.",metTool:"Bolt cutters! A plus. Gold star.",need:"Janitor's closet, James. Past the cafeteria.",freed:"Class is in session.",wave:"That's the bell! They're coming through the front doors!",cleared:"Class dismissed. Let's go.",kills:["History.","That's one for the textbooks.","Detention.","See me after class.","Expelled.","F minus."],down:"I'm down! Somebody take attendance!",revived:"Thanks. Extra credit for you."},
  friendChar(){return makeChar2('sam')},
@@ -2181,7 +2181,7 @@ function consDeck(){const ply=MT(T.ply),lum=MT(T.lumber),orange=M(0xe86a10),Y=3.
  Pl(1.6,.5,signM(192,56,'#1a1a1a',[['MODEL HOME',22,18,'#e7c25a'],['UPSTAIRS: KEEP OUT',44,11,'#fff']]),24.9,2.2,8.97,Math.PI).userData.keep=true;
 }
 
-/* ================= Hartley & Finch, 20th floor ================= */
+/* ================= Mercer Advisors, 20th floor ================= */
 T.citywin=mk(512,(g,w,h)=>{
  g.fillStyle='#2a2d33';g.fillRect(0,0,w,h);
  const gy0=Math.round(h*(1-2.6/2.8)),gy1=Math.round(h*(1-.75/2.8));
@@ -2199,7 +2199,7 @@ WT.citywin=[12,2.8];
  L.map=m.map(r=>r.join(''));L.edgeWall='citywin';L.open=[];L.start=[2.4,4.6,-Math.PI/2];
  L.waveSpawns=[[1.6,3.2],[1.6,6.2],[16.5,1.6],[30.5,1.6],[40.5,16.6],[2,16.6]];L.dirSpawns=[[1.6,3.2],[16.5,1.6],[30.5,1.6],[40.5,16.6],[2,16.6],[14,23]];
  L.keyScare=Object.assign({},L.keyScare||{},{msg:'The elevator just dinged. Something got off...',x:2.2,z:6.2,glass:[]});
- L.startMsg="Hartley & Finch, 20th floor. The elevators are dead behind you. Mason is locked in the records vault. (V = shove, F = flashlight)";
+ L.startMsg="Mercer Advisors, 20th floor. The elevators are dead behind you. Mason is locked in the records vault. (V = shove, F = flashlight)";
  const P0=L.props;L.props=function(){P0.call(this);office20()}}
 function office20(){const dk=M(0x222222),steel=M(0x9aa0a8),brushed=LM({map:mk(64,(g,s)=>{grain(g,s,s,150,154,160,10);for(let y=0;y<s;y+=2){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(0,y,s,1)}})});
  /* fake hallway past the barricade */
@@ -2835,7 +2835,7 @@ function buildFacade(O){
  const cap=new THREE.Mesh(new THREE.BoxGeometry(MW+.4,.25,.4),LM({color:0x5a5650}));cap.position.set(MW/2,FH+.12,0);O.add(cap);
 }
 const FSIGN={shop:signTex,
- hosp:mk(256,(g,w,h)=>{g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);g.fillStyle='#1f5aa8';g.fillRect(14,14,36,36);g.fillStyle='#fff';g.fillRect(28,18,8,28);g.fillRect(18,28,28,8);text(g,'MERCY GENERAL',150,32,24,'#1f5aa8')},48),
+ hosp:mk(256,(g,w,h)=>{g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);g.fillStyle='#1f5aa8';g.fillRect(14,14,36,36);g.fillStyle='#fff';g.fillRect(28,18,8,28);g.fillRect(18,28,28,8);text(g,'NORTHSIDE HOSPITAL',150,32,17,'#1f5aa8')},48),
  er:mk(128,(g,w,h)=>{g.fillStyle='#c8201a';g.fillRect(0,0,w,h);text(g,'EMERGENCY',64,16,20,'#fff')},32),
  cons:mk(256,(g,w,h)=>{g.fillStyle='#16418a';g.fillRect(0,0,w,h);g.fillStyle='#e8c020';g.fillRect(0,0,w,6);g.fillRect(0,h-6,w,6);text(g,"JOE'S BUILD CO.",128,22,22,'#fff');text(g,'COMING SOON: LUXURY CONDOS',128,42,11,'#e8c020')},52)};
 function buildOutside(){if(LV.outside)return LV.outside();sceneOut.fog.color.setHex(0x0a0e18);sceneOut.fog.near=14;sceneOut.fog.far=85;
@@ -3764,7 +3764,7 @@ function buildCredits(){
  ${row('sam','Sam','History teacher','"Those who don\'t learn history are doomed to get bitten."')}${row('phil','Phil','Doctor','"I\'m a doctor, not a zombie hunter. Today I\'m both."')}${row('jack','Jack','Videographer','"We\'ll fix it in post."')}
  
  <h3>Also featuring</h3><p class="cl">The Tow Driver · The Foreman · The Auditor · Mark · The Chief Surgeon · Julian · The Party Crasher<br>and a lot of extras who stopped acting</p>
- <h3>Filmed on location</h3><p class="cl">Luke's Auto Repair · Joe's Build Site · The 20th floor · The high school · Mercy General · Midnight Studios · The Ranch</p>
+ <h3>Filmed on location</h3><p class="cl">Luke's Auto Repair · Joe's Build Site · The 20th floor · The high school · Northside Hospital · Midnight Studios · The Ranch</p>
  <p class="big">Happy 34th birthday, James.</p><p class="cs">12 · 18 · 1992</p><p class="cs">Made with love by Jack and the whole squad.</p>`;
  const roll=$('crRoll');roll.style.animation='none';void roll.offsetWidth;roll.style.animation=''}
 
@@ -3894,7 +3894,7 @@ function bossCheckpoint(){const B=LV.boss;
  B.lockMsg='Chains rattle at the bottom of the stairs. Nobody leaves until the Foreman does.';B.cpMsg='Back at the bottom of the stairs. Unchain them when the crew is ready.';
  L.selectFix=1}
 
-/* ===================== Mercy General: the morgue (boss room) ===================== */
+/* ===================== Northside Hospital: the morgue (boss room) ===================== */
 {const L=LEVELS.find(l=>l.id=='hosp');L.walls=Object.assign({},L.walls,{q:'cold'});L.floors=Object.assign({},L.floors,{q:'small'});L.ceil=Object.assign({},L.ceil||{},{q:'drop'});
  const B=L.boss;Object.assign(B,{title:'Malpractice is her specialty.',o1:"Open the morgue with Phil's keycard",o3:'Escape through the morgue loading dock',locked:'MORGUE: keycard required. Authorized staff only.',
   key:"This keycard opens the morgue. The Chief of Surgery went down there an hour ago. She's been screaming ever since.",win:"She's lost her license. Permanently. Loading dock's open!",
@@ -3951,7 +3951,7 @@ let OEL=null;
  R(1,18,2,21,';');R(3,18,3,22,'#');R(1,22,2,22,'#');
  L.map=m.map(r=>r.join(''));
  L.walls=Object.assign({},L.walls,{v:'elev',Q:'elev'});L.floors=Object.assign({},L.floors,{v:'dplate',K:'dplate',Q:'dplate'});L.hmap=Object.assign({},L.hmap||{},{K:2.4,Q:2.4,v:2.6});
- L.edgeKeys='lcbx';L.startMsg="Hartley & Finch, 20th floor. The freight elevator behind you needs a key card. Mason is locked in the records vault. (V = shove, F = flashlight)";L.start=[6.8,6.5,-Math.PI/2];
+ L.edgeKeys='lcbx';L.startMsg="Mercer Advisors, 20th floor. The freight elevator behind you needs a key card. Mason is locked in the records vault. (V = shove, F = flashlight)";L.start=[6.8,6.5,-Math.PI/2];
  const fixSp=p=>p[0]<4&&p[1]<5.5?[6.5,1.6]:(p[0]<3.2&&p[1]>15.5&&p[1]<18.5)?[4.6,16.6]:p;L.waveSpawns=L.waveSpawns.map(fixSp);L.dirSpawns=L.dirSpawns.map(fixSp);
  const B=L.boss;Object.assign(B,{noDoor:true,door:{x:-20,z:-20,w:1,h:1},exit:{x:-20,z:-20,w:1,h:1},area:[14.2,35,30,41],ready:()=>S.E&&S.E.arrived,
   o1:'Take the freight elevator up to 34',o2:B.o2||'Take down the Auditor',o3:'Ride the elevator out',key:"The Auditor's up on 34. The partners' floor. Freight elevator by the lobby, here's my key card.",
@@ -4127,7 +4127,7 @@ document.addEventListener('click',e=>{const id=e.target.id;if(id=='setG'){$('qua
   PLAYER='james';PARTYSEL.length=0;e.target.textContent='Data reset';RST=0;renderRoster();sfx.click()}});
 
 /* ---- achievements ---- */
-const DIFF_N=['rookie','survivor','nightmare'],LVN={shop:"Luke's Garage",cons:"Joe's Site",office:'The 20th Floor',school:'St. Francis High',hosp:'Mercy General',film:'Midnight Studios',ranch:'The Ranch'};
+const DIFF_N=['rookie','survivor','nightmare'],LVN={shop:"Luke's Garage",cons:"Joe's Site",office:'The 20th Floor',school:'St. Francis High',hosp:'Northside Hospital',film:'Midnight Studios',ranch:'The Ranch'};
 const ACH=[];for(const id of Object.keys(LVN))for(const d of DIFF_N)ACH.push({id:id+'_'+d,n:`${LVN[id]}: ${DIFFS[d].n}`,d:`Beat ${LVN[id]} on ${DIFFS[d].n}.`});
 ACH.push({id:'happy34',n:'Happy 34th',d:'Throw James the party of his life.'},{id:'candles',n:'Every Wish Counts Double',d:'Find all six birthday candles.'},{id:'untouch',n:'Untouchable',d:'Beat a boss without taking a hit.'},
  {id:'lone',n:'Lone Wolf',d:'Beat a level on Nightmare with no backup.'},{id:'full',n:'Full House',d:'Beat a level with all five backup friends.'},{id:'lastcall',n:'Last Call',d:'Finish the Party Crasher within a minute of his whiskey.'},
@@ -4341,7 +4341,7 @@ function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
    const wheel=new THREE.Group();wheel.position.set(1.05,1.15,-.24);hinge.add(wheel);const wr=new THREE.Mesh(new THREE.TorusGeometry(.3,.03,6,18),M(0xb8902a));wheel.add(wr);for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.66,.04,.04),M(0xb8902a));s.rotation.z=i*Math.PI/3;wheel.add(s)}
    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.08,10),M(0xb8902a));hub.rotation.x=Math.PI/2;wheel.add(hub);
    const kp=Pl(.22,.3,signM(32,44,'#1a1c20',[['1 2 3',12,8,'#8f8'],['4 5 6',22,8,'#8f8'],['7 8 9',32,8,'#8f8']]),38.6,1.35,23.95,Math.PI);kp.userData.keep=true;
-   Pl(1.4,.32,signM(160,36,'#2a2e34',[['HARTLEY & FINCH TRUST',20,16,'#d8b030']]),40.5,2.62,23.95,Math.PI).userData.keep=true;
+   Pl(1.4,.32,signM(160,36,'#2a2e34',[['MERCER ADVISORS TRUST',20,16,'#d8b030']]),40.5,2.62,23.95,Math.PI).userData.keep=true;
    placeFriend(F,40.5,26.6);this.F=F;this.hinge=hinge;this.wheel=wheel;this.doorBox=box(39.45,41.55,23.85,24.15),this.db=boxes[boxes.length-1]},
   pose(F,dt){if(this.busy)return;const c=F.c;F.t+=dt;c.g.position.set(F.x,0,F.z);c.g.rotation.y=Math.PI;c.armL.rotation.x=c.armR.rotation.x=-.4+Math.sin(F.t*2)*.1},
   free(done){const T0=this,F=this.F,c=F.c;
@@ -4787,14 +4787,14 @@ function locSrc(id){if(LOCART[id])return LOCART[id];const S2=256,c=document.crea
   g.strokeStyle='#bbb';for(let x=0;x<S2;x+=8){g.beginPath();g.moveTo(x,206);g.lineTo(x+8,226);g.moveTo(x+8,206);g.lineTo(x,226);g.stroke()}R(0,204,S2,2,'#888');
   R(176,170,50,26,'#e8c020');R(186,154,22,18,'#1a1a1a');text('HARD HAT AREA',196,240,11,'#e86a10');}
  else if(id=='office'){sky('#060a1c','#1a1e3a');moon(40,36,10);for(let i=0;i<7;i++){const h=60+rnd()*90,x=i*40-10;R(x,256-h,36,h,'#141826');wins(x,256-h,36,h,4,Math.floor(h/12),.25,'#c8b070')}
-  R(84,18,96,238,'#22283a');R(84,18,96,6,'#3a4260');wins(84,30,96,220,6,18,.45,'#ffe08a');R(124,226,16,30,'#ffe9b0');text('HARTLEY & FINCH',132,14,10,'#e7c25a');}
+  R(84,18,96,238,'#22283a');R(84,18,96,6,'#3a4260');wins(84,30,96,220,6,18,.45,'#ffe08a');R(124,226,16,30,'#ffe9b0');text('MERCER ADVISORS',132,14,10,'#e7c25a');}
  else if(id=='school'){sky('#0c1838','#3a3050');moon(220,40,12);ground(200,'#22301e');
   R(20,100,216,100,'#7a2e24');for(let y=102;y<200;y+=8)for(let x=20+((y/8)%2)*6;x<236;x+=12)R(x,y,11,1,'#5a2018');R(14,92,228,10,'#cfc6b0');
   R(100,60,56,40,'#7a2e24');R(96,54,64,8,'#cfc6b0');R(120,70,16,16,'#f4ecd0');R(127,72,2,8,'#222');R(127,78,6,2,'#222');
   wins(28,112,64,60,4,2,.5);wins(164,112,64,60,4,2,.5);R(112,150,32,50,'#3a2818');R(126,150,4,50,'#1a1008');R(124,36,2,20,'#ccc');R(126,36,14,9,'#2a4a9a');text('ST. FRANCIS HIGH',128,240,13,'#e8d8b0');}
  else if(id=='hosp'){sky('#08122a','#202a48');moon(36,40,11);ground(206,'#1c1e22');
   R(40,56,176,150,'#c8ccd0');R(40,50,176,8,'#8a9098');wins(48,70,160,110,8,6,.55,'#d8f0ff');R(108,170,40,36,'#9ab8c8');R(100,164,56,8,'#c8201a');
-  R(116,24,24,24,'#fff');R(124,28,8,16,'#c8201a');R(120,32,16,8,'#c8201a');text('MERCY GENERAL',128,244,13,'#e0e8ee');R(180,196,40,12,'#e8e8e8');R(186,190,26,8,'#c8201a');}
+  R(116,24,24,24,'#fff');R(124,28,8,16,'#c8201a');R(120,32,16,8,'#c8201a');text('NORTHSIDE HOSPITAL',128,244,12,'#e0e8ee');R(180,196,40,12,'#e8e8e8');R(186,190,26,8,'#c8201a');}
  else if(id=='film'){sky('#0c0c22','#2a1a30');for(let i=0;i<3;i++){g.fillStyle='rgba(255,240,200,.07)';g.beginPath();g.moveTo(60+i*70,256);g.lineTo(30+i*90,0);g.lineTo(80+i*90,0);g.fill()}ground(206,'#1a1818');
   R(30,96,196,110,'#d8cfb8');g.fillStyle='#d8cfb8';g.beginPath();g.moveTo(30,96);g.quadraticCurveTo(128,40,226,96);g.fill();R(96,140,64,66,'#3a3a40');text('STAGE 6',128,126,22,'#2a1a1a');
   R(20,40,6,166,'#555');R(14,34,18,10,'#222');R(238,60,4,146,'#555');text('MIDNIGHT STUDIOS',128,244,13,'#e7c25a');}
@@ -5603,7 +5603,7 @@ function consTick(dt){if(!LV||LV.id!=='cons'||!CONS_HOIST)return;const H=CONS_HO
  L.meds=[...(L.meds||[]),[57.5,26.6],[67.4,15.2]];
  L.obj=[...L.obj];L.obj[0]="Find Mr. Hartley upstairs and take his key card";L.obj[3]='Open the bank vault (hold out through the time lock)';
  L.brief=["Agent James. Mason was closing out the quarter when accounting turned. He locked himself in the bank vault, and the vault locked him in. Mr. Hartley, the managing partner, has the only key card to the records vault. He went upstairs to 21 and never came back down."];
- L.startMsg="Hartley & Finch, 20th floor. The partner key card is on Mr. Hartley's lanyard. Fire stairs to 21 are at the east end of the hall. (V = shove, F = flashlight)";
+ L.startMsg="Mercer Advisors, 20th floor. The partner key card is on Mr. Hartley's lanyard. Fire stairs to 21 are at the east end of the hall. (V = shove, F = flashlight)";
  L.par=540;
  L.lines=Object.assign({},L.lines,{need:"The vault code is on three sticky notes, James. Two down here, one upstairs in the mailroom. Hartley loves a scavenger hunt.",
   metTool:"You've got the code? Punch it in! 1-2-1-8! Oh no. There's a time lock. Thirty seconds!"});
