@@ -3962,7 +3962,7 @@ let OEL=null;
  L.objF=[...OBJF.slice(0,5),()=>S.E&&S.E.arrived||S.bossOn||S.bossDead,()=>S.bossDead,()=>S.won];
  const P0=L.props;L.props=function(){P0.call(this);officeElevator();officePlants();officeFakeHall();DECO.push(officeTick)}}
 
-function officePlant(x,z,kind){const pot=Cy(.2,.15,.42,M([0x6a4a30,0x2a2a2e,0xc8c0b0][kind%3]),x,0,z,10);
+function officePlant(x,z,kind){const pot=Cy(.2,.15,.42,M([0x6a4a30,0x2a2a2e,0xc8c0b0][kind%3]),x,0,z,10,false);
  const soil=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,10),M(0x2a1e14));soil.position.set(x,.42,z);props.add(soil);
  const lf=LM({color:[0x2f6a32,0x3a7a3a,0x2a5a2e][kind%3]});
  if(kind%3==0){const st=new THREE.Mesh(new THREE.CylinderGeometry(.02,.025,1.1,5),M(0x5a3a22));st.position.set(x,.95,z);props.add(st);
@@ -4669,7 +4669,7 @@ function towYardObstacles(){if(LV.id!=='shop')return;const cols=[0x8a2a1a,0x2a4a
 /* birthday candles: one on every level (office, school and the film lot never had theirs), shop's moved where the toilet guy can't hide it */
 function extraCandles(){const crate=(x,z,s=.5)=>{B(s,s,s,MT(T.box),x,0,z);return s};
  if(LV.id=='shop'){candle(53.3,(elevAt(53.3,20.45)||0)+.82,20.45)}
- else if(LV.id=='office'){const h=crate(1.5,19.55);candle(1.5,h,19.55)}
+ else if(LV.id=='office'){officeCandle25()}
  else if(LV.id=='school'){const h=crate(24.6,31.6);candle(24.6,h,31.6)}
  else if(LV.id=='film'){candle(8.3,.76,26.75)}}
 {const _pb3=postBuild;postBuild=function(){_pb3();extraCandles()}}
@@ -5637,7 +5637,7 @@ function officeExpand(){const dk=M(0x222222),wood=MT(T.wood);HARTLEY=null;
  for(const [x,z,ry] of[[57.03,6.5,-Math.PI/2],[58.97,19,Math.PI/2]]){B(.06,.2,.14,M(0xc8201a),x,1.3,z,ry,false)}
  /* ---------- IT / server room ---------- */
  {const led=mk(64,(g,s)=>{g.fillStyle='#14171c';g.fillRect(0,0,s,s);for(let y=4;y<s;y+=8){g.fillStyle='#2a2e36';g.fillRect(4,y,s-8,6);for(let x=8;x<s-8;x+=6){g.fillStyle=Math.random()<.5?'#3f6':'#2a4';g.fillRect(x,y+2,2,2)}}});
-  const lm=LM({map:led});const racks=[];for(const z of[6.4,9.2])for(let i=0;i<4;i++){const x=49.2+i*1.5;const r=B(.9,2.1,.9,M(0x1a1c20),x,0,z);const f=Pl(.85,2.0,lm,x,1.05,z+.46,0);racks.push(f)}
+  const lm=LM({map:led});const racks=[];for(const z of[6.4,9.2])for(let i=0;i<4;i++){const x=49.2+i*1.5;const r=B(.9,2.1,.9,M(0x1a1c20),x,0,z);const f=Pl(.85,2.0,lm,x,1.05,z+.46,0);racks.push(f);racks.push(Pl(.85,2.0,lm,x,1.05,z-.46,Math.PI))}
   DECO.push(()=>{led.offset.y=(performance.now()*.0004)%1});
   sgn(1.4,.5,'#f2f2ea',[['IT',22,18,'#1a3a6a'],['have you tried turning it off and on again?',42,7,'#333']],51.5,1.9,12.97,Math.PI);
   deskP(54.2,11.2,Math.PI,true);chairP(54.2,10.4,0x2a2a2e);
@@ -5679,11 +5679,11 @@ function officeHartley(){HARTLEY=null;if(S.key)return;const z=spawnZombie(52,2.2
  const lan=new THREE.Group();const card=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.01),new THREE.MeshBasicMaterial({color:0x7fe8ff}));card.position.set(0,1.12,.2);lan.add(card);
  const str=new THREE.Mesh(new THREE.BoxGeometry(.015,.32,.015),M(0xc8201a));str.position.set(0,1.32,.16);str.rotation.x=-.25;lan.add(str);
  const tie=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.02),M(0x7a1a14));tie.position.set(.05,1.3,.18);lan.add(tie);
- const gl=new THREE.PointLight(0x7fe8ff,.4,1.4,2);gl.position.set(0,1.15,.35);lan.add(gl);z.c.g.add(lan);
+ const gl=new THREE.PointLight(0x7fe8ff,.4,1.4,2);gl.position.set(0,1.15,.35);lan.add(gl);z.c.g.add(lan);z.lan=lan;
  HARTLEY={z,wp:[[47.5,2],[66.5,2],[57.5,2],[57.5,26],[57.5,2]],i:1,seen:false,dropped:false}}
-function officeTick(dt){if(!LV||LV.id!=='office')return;
+function officeTick25(dt){if(!LV||LV.id!=='office')return;
  const H=HARTLEY;if(H&&!H.dropped){const z=H.z;
-  if(z.dead){H.dropped=true;const x=z.x,zz=z.z,e=elevAt(x,zz)||0;const card=new THREE.Mesh(new THREE.BoxGeometry(.12,.01,.18),new THREE.MeshBasicMaterial({color:0x7fe8ff}));card.position.set(x,e+.02,zz);world.add(card);
+  if(z.dead){H.dropped=true;if(z.lan&&z.lan.parent)z.lan.parent.remove(z.lan);const x=z.x,zz=z.z,e=elevAt(x,zz)||0;const card=new THREE.Mesh(new THREE.BoxGeometry(.12,.01,.18),new THREE.MeshBasicMaterial({color:0x7fe8ff}));card.position.set(x,e+.02,zz);world.add(card);
    const gl=new THREE.PointLight(0x7fe8ff,.6,1.8,2);gl.position.set(x,e+.4,zz);world.add(gl);let got=false;
    DECO.push(()=>{card.rotation.y+=.03;card.visible=gl.visible=!got});
    inter.push({x,z:zz,r:1.4,label:()=>got?null:"[E] Take Mr. Hartley's key card",act:()=>{if(got)return;got=true;S.key=true;itemGet(CARD,LV.key.name,LV.key.desc)}});
@@ -5694,9 +5694,9 @@ function officeTick(dt){if(!LV||LV.id!=='office')return;
   while(S.vaultQ&&S.vaultQ.length&&S.vaultQ[0].t<=S.vaultT){const q=S.vaultQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}
   if(S.vaultT>=30){S.vaultOpen=true;$('wave').textContent='';sfx.door();say('The time lock clunks. The wheel starts turning.',3);if(S.vaultDone)S.vaultDone()}}}
 function officeVaultStart(){sfx.click();S.loud=Math.max(S.loud||0,1);lukeSay("It's a time lock! Thirty seconds! Hold them off, James!",4);
- const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[30,16.6],[10,16.6],[45.5,16.6],[24,16.6],[41,27],[36.5,16.6]];
+ const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[30,16.6],[10,16.6],[45.5,16.6],[24,16.6],[40,21.3],[36.5,16.6]];
  S.vaultQ=[];for(let i=0;i<n;i++)S.vaultQ.push({t:2+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%4==1?'r':'w'})}
-{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='office'){officeHartley();DECO.push(officeTick)}}}
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='office'){officeHartley();DECO.push(officeTick25)}}}
 /* ---------------- Joe: two new lines, and the Foreman waits for the top step ---------------- */
 {const L=LEVELS.find(l=>l.id=='cons');if(L.boss)L.boss.minY=3.55}
 {const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(LV&&LV.id==='cons')setTimeout(()=>{if(S.wave==1&&mode=='play')lukeSay("They're coming out of the woodwork!",3.5)},5400)}}
@@ -5714,6 +5714,10 @@ function zombieUnstickTick(dt){if(mode!=='play')return;for(const z of zombies){i
  if(dP<R.best-.25){R.best=dP;R.t=0}else R.t+=dt;
  if(R.t>2.5){z.ghost=.9;R.t=0;R.best=dP;z.aggro=true;z.ignT=0}}}
 {const _pb=postBuild;postBuild=function(){_pb();DECO.push(zombieUnstickTick)}}
+
+/* round 43: Mason's candle moves upstairs to Finch's office, on a side table by the aquarium */
+function officeCandle25(){const x=66.45,z=15.1,e=elevAt(x,z)||0;const t=B(.5,.62,.5,M(0x3a2414),x,e,z);if(t&&t.userData)t.userData.lifted=true;
+ const top=B(.56,.03,.56,M(0x5a3a20),x,e+.62,z,0,false);if(top&&top.userData)top.userData.lifted=true;candle(x,e+.65,z)}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
