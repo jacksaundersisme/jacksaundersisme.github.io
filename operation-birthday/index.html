@@ -1063,7 +1063,7 @@ function buildHull(D,col,o={}){
  const fem=mk(128,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#b8b090';c.fillRect(w*.03,h*.18,w*.17,h*.26);c.fillRect(w*.8,h*.18,w*.17,h*.26)},64);
  const fp=new THREE.Mesh(new THREE.PlaneGeometry(D.w*.94,fy1-fy0),new THREE.MeshLambertMaterial({map:ftex,emissive:0xffffff,emissiveMap:fem}));fp.position.set(0,(fy0+fy1)/2,fx);g.add(fp);
  const rx=Math.min(D.body[0][0],D.body[D.body.length-1][0])-.012,ry0=D.body[0][1]+.03,ry1=Math.min(D.body[D.body.length-1][1],D.belt+.1)-.03;
- const rtex=mk(128,(c,w,h)=>{c.fillStyle=shadeHex(col,.85);c.fillRect(0,0,w,h);c.fillStyle='#a8140c';c.fillRect(w*.03,h*.12,w*.16,h*.32);c.fillRect(w*.81,h*.12,w*.16,h*.32);c.fillStyle='#ff5a40';c.fillRect(w*.06,h*.16,w*.08,h*.12);c.fillRect(w*.86,h*.16,w*.08,h*.12);c.fillStyle='#3a3a3a';c.fillRect(0,h*.7,w,h*.3);c.fillStyle='#e8e8e0';c.fillRect(w*.33,h*.44,w*.34,h*.22);c.fillStyle='#1a3a8a';c.font='bold 13px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(o.plate||'N64 BDAY',w/2,h*.555)},64);
+ const rtex=mk(128,(c,w,h)=>{c.fillStyle=shadeHex(col,.85);c.fillRect(0,0,w,h);c.fillStyle='#a8140c';c.fillRect(w*.03,h*.12,w*.16,h*.32);c.fillRect(w*.81,h*.12,w*.16,h*.32);c.fillStyle='#ff5a40';c.fillRect(w*.06,h*.16,w*.08,h*.12);c.fillRect(w*.86,h*.16,w*.08,h*.12);c.fillStyle='#3a3a3a';c.fillRect(0,h*.7,w,h*.3);c.fillStyle='#e8e8e0';c.fillRect(w*.33,h*.44,w*.34,h*.22);c.fillStyle='#1a3a8a';const pt=o.plate==='IM GAY'?o.plate:['7KD 482','BXR 915','4TJ 207','HLM 336','9WQ 761','CVN 548','2PZ 093','KJT 614','5RM 270','GTE 851'][(window.__pn=((window.__pn||0)+1))%10];let fs=12;do{c.font='bold '+fs+'px monospace';fs--}while(c.measureText(pt).width>w*.31&&fs>6);c.textAlign='center';c.textBaseline='middle';c.fillText(pt,w/2,h*.555,w*.31)},64);
  const rem=mk(128,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#601008';c.fillRect(w*.03,h*.12,w*.16,h*.32);c.fillRect(w*.81,h*.12,w*.16,h*.32)},64);
  const rp=new THREE.Mesh(new THREE.PlaneGeometry(D.w*.94,ry1-ry0),new THREE.MeshLambertMaterial({map:rtex,emissive:0xffffff,emissiveMap:rem}));rp.position.set(0,(ry0+ry1)/2,rx);rp.rotation.y=Math.PI;g.add(rp);
  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.16),bodyM);const a=D.body[D.fw];m.position.set(s*(D.w/2+.04),a[1]+.06,a[0]-.12);g.add(m)}
@@ -1636,7 +1636,7 @@ function decorHosp(){const dark=M(0x222222),steel=M(0x9aa0a8),wood=MT(T.wood);
  /* snack machine */
  {const st=mk(64,(c,s)=>{c.fillStyle='#202028';c.fillRect(0,0,s,s);c.fillStyle='#8ab0c8';c.fillRect(6,6,38,52);for(let r=0;r<5;r++)for(let k=0;k<4;k++){c.fillStyle=['#e83a2a','#f0c818','#2a8ae8','#e88a2a','#2ab85a'][(r+k)%5];c.fillRect(8+k*9,8+r*10,7,7)}c.fillStyle='#111';c.fillRect(48,10,10,20);c.fillStyle='#c8201a';c.fillRect(48,40,10,8)});const vm=new THREE.Mesh(new THREE.BoxGeometry(.8,1.85,.9),[M(0x1a1a24),MB(st),M(0x1a1a24),M(0x1a1a24),M(0x1a1a24),M(0x1a1a24)]);vm.position.set(13.58,.925,3.2);props.add(vm);box(13.18,13.98,2.75,3.65);brk(vm,'screen')}
  /* barricade at the east end of the corridor */
- {const gu=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,1.9),M(0xe8eef0));top.position.y=.7;gu.add(top);const fr=new THREE.Mesh(new THREE.BoxGeometry(.6,.05,1.8),steel);fr.position.y=.35;gu.add(fr);gu.position.set(45.6,0,12);gu.rotation.set(0,.2,1.2);props.add(gu);box(44.9,46.2,11,13)}
+ {const gu=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,1.9),M(0xe8eef0));top.position.y=.7;gu.add(top);const fr=new THREE.Mesh(new THREE.BoxGeometry(.6,.05,1.8),steel);fr.position.y=.35;gu.add(fr);gu.position.set(45.6,0,12);gu.rotation.set(0,.2,1.2);}
  wheelchair(44.9,11.6,2.2,true);wheelchair(12.6,9.3,-.6);wheelchair(30,11.75,.4);
  /* phones off the hook at the nurses hub */
  for(const [x,z] of[[22.4,16.4],[25.1,19.6]]){B(.18,.06,.22,dark,x,1.05,z,0,false);const h=B(.06,.2,.05,dark,x+.12,.85,z+(z<18?-.33:.33),0,false);h.rotation.x=.3;B(.01,.25,.01,dark,x+.1,.9,z+(z<18?-.2:.2),0,false)}
@@ -1919,9 +1919,9 @@ function hospExtra(){hospRails();
 const dark=M(0x222222),steel=M(0x9aa0a8),white=M(0xe8eef0),red=M(0xc8201a);
  /* fake hallways beyond the barricades */
  lamp(48.6,11.9,2.8,0xe8fff4,.6,8,'flick');lamp(49.9,7.5,2.8,0xe8fff4,.5,7,'');lamp(49.9,16,2.8,0xe8fff4,.45,7,'strobe');lamp(8,36.5,2.8,0xe8fff4,.55,7,'flick');lamp(4,38.9,2.8,0xe8fff4,.45,7,'');lamp(12,38.9,2.8,0xe8fff4,.5,7,'flick');
- box(46.0,47.0,11,13);
- bed(8,35.4,Math.PI/2);box(7,9,34.95,35.85);ivStand(7.3,34.7);
- Pl(1.4,.3,signM(128,32,'#1f5aa8',[['EAST WING  >',16,14,'#fff']]),49.98,2.4,6.3,-Math.PI/2);Pl(1.4,.3,signM(128,32,'#1f5aa8',[['< RADIOLOGY',16,14,'#fff']]),2.6,2.4,39.98,Math.PI);
+ 
+ bed(3,38.55,Math.PI/2);box(2,4,38.05,39.05);ivStand(4.4,38.3);
+ Pl(1.4,.3,signM(128,32,'#1f5aa8',[['GIFT SHOP  ^',16,14,'#fff']]),49.03,2.4,6.3,Math.PI/2);Pl(1.4,.3,signM(128,32,'#1f5aa8',[['RADIOLOGY  ·  MRI',16,14,'#fff']]),5.3,2.4,39.98,Math.PI);
  for(let x=48;x<50;x+=.9)Fl(.7,.6,LM({map:T2.pool,transparent:true,depthWrite:false}),x,12+(Math.random()-.5)*.6,.009);
  /* complete the floating furniture */
  for(const [x,y,z] of[[10.6,1.05,8.35],[22,1.0,7.75],[22.6,1.05,16.65],[24.4,1.05,16.65]])stand(x,y,z);
@@ -2654,8 +2654,8 @@ LEVELS[0].props=function(){
   const lw=.08,ly=M(0xe0c020);Fl(3.4,lw,ly,bx,8.5);Fl(lw,7.4,ly,bx-1.7,4.8);Fl(lw,7.4,ly,bx+1.7,4.8)}
  const lift=(x,z,up)=>{for(const sx of[-1.6,1.6]){B(.28,3.3,.28,yellow,x+sx,0,z);B(.5,.04,.5,M(0x555555),x+sx,0,z,0,false);const ay=up?1.75:.12;B(.5,.07,.12,M(0x666666),x+sx*.72,ay,z-.8,0,false);B(.5,.07,.12,M(0x666666),x+sx*.72,ay,z+.8,0,false)}B(3.5,.14,.2,yellow,x,3.3,z,0,false)};
  const car=(x,z,col,y,ry=0,kind='sedan',o)=>{const g=makeCar(col,kind,o);g.position.set(x,y,z);g.rotation.y=ry;props.add(g);if(y<.5){const hl=g.userData.len/2,hw=g.userData.w/2;box(x-hw,x+hw,z-hl,z+hl)}};
- lift(17.5,4.6,false);car(17.5,4.6,0x2c4a3c,0,0,'suv',{plate:'IM GAY'});
- lift(23.5,4.6,true);car(23.5,4.6,0xb5442f,1.82);
+ lift(17.5,4.6,false);car(17.5,4.6,0x8ab8d8,0,0,'suv',{plate:'IM GAY'});
+ lift(23.5,4.6,false);
  lift(29.5,4.6,false);Fl(.9,.9,MT(T.stain),29.5,4.4);Cy(.35,.4,.12,M(0xc8321e),29.7,0,6.6);
  bayDoors[0].position.y=1.7+.95;bayDoors[1].userData.breach=bayDoors[2].userData.breach=true;
  for(const x of[20.5,26.5]){B(.76,1.1,.5,MT(T.tool),x,0,1.3);B(.78,.04,.52,dark,x,1.1,1.3,0,false)}
@@ -4505,7 +4505,7 @@ function whiskeyScene(z){S.R.whiskey=true;const c=z.c,bottle=makeBottle();bottle
 /* ===================== glue ===================== */
 const teamN=()=>LV&&LV.finale?6:(activeParty().length+(S.luke?1:0));
 const zHP=type=>{const b=type=='r'?3:type=='b'?10:4;return Math.round(b*(DF.zhp||1)*(1+.15*(LV&&LV.finale?5:activeParty().length))*10)/10};
-const hasKeys=()=>S.key&&(!LV.key2||S.key2);
+const hasKeys=()=>S.key&&(!LV.key2||S.key2)&&(!LV.lockExtra||LV.lockExtra());
 const selChar=()=>unlocked(PLAYER)?PLAYER:'james';
 /* per-boss speed and Julian's lines */
 {const sp={shop:3.4,cons:3.4,office:3.4,school:3.9,hosp:3.4,film:3.7,ranch:3.1};for(const L of LEVELS)if(L.boss)L.boss.speed=sp[L.id]||3.4;
@@ -5404,7 +5404,7 @@ function shopTrucks(){
   const hood=new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,1.2),M(0x8a2a1a));hood.position.set(23.5,2.05,3.75);hood.rotation.x=-1.05;props.add(hood);
   const tr=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.8,10),M(0x6a6e74));a.rotation.z=Math.PI/2;tr.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.35,.4),M(0x5a5e64));b.position.set(-.5,-.02,0);tr.add(b);tr.position.set(21.0,.3,7.6);tr.rotation.y=.4;props.add(tr);box(20.4,21.6,7.3,7.9);
   Fl(1.2,.9,LM({color:0x6a1a10,transparent:true,opacity:.7,depthWrite:false}),23.3,6.8,.012);
-  const sg=Pl(1.5,.62,signM(192,80,'#f2ece0',[["JAMES' TRUCK",26,20,'#c8201a'],['transmission',50,14,'#222'],['shot AGAIN',70,14,'#222']]),22.4,1.55,7.6,-Math.PI/2);sg.userData.keep=true}
+  }
  /* customer SUV parked crosswise south of it */
  {const g=makeCar(0x2e3e34,'suv');g.position.set(24.6,0,11.3);g.rotation.y=Math.PI/2;props.add(g);sightBox(22.3,26.9,10.35,12.25,1.9)}
  navDirty=true}
@@ -5718,6 +5718,262 @@ function zombieUnstickTick(dt){if(mode!=='play')return;for(const z of zombies){i
 /* round 43: Mason's candle moves upstairs to Finch's office, on a side table by the aquarium */
 function officeCandle25(){const x=66.45,z=15.1,e=elevAt(x,z)||0;const t=B(.5,.62,.5,M(0x3a2414),x,e,z);if(t&&t.userData)t.userData.lifted=true;
  const top=B(.56,.03,.56,M(0x5a3a20),x,e+.62,z,0,false);if(top&&top.userData)top.userData.lifted=true;candle(x,e+.65,z)}
+
+/* ===================== round 45: Northside Hospital gets bigger =====================
+   The hospital starts on red emergency power. The isolation ward lock needs main power AND a
+   reactivated keycard:
+   - Ward A: the nurse keycard (as before)
+   - Radiology, south-west: MRI suite, then the plant room (dark) with the generator. Starting it
+     is a 30 s hold; the MRI next door runs on the generator circuit and pulls zombies in.
+   - East wing stairs to the 2nd floor: cafeteria (Jell-O), ICU (monitors, the whiteboard with the
+     security override code 1218), staff lockers (Phil's locker), security office (reactivate the
+     card), OR 2 (surgical lights). A gurney rolls out at you when you reach the top.
+   - ER waiting room: Now Serving 34. East wing alcove: gift shop balloons. */
+
+/* Sam's rescue line */
+{const L=LEVELS.find(l=>l.id=='school');L.lines=Object.assign({},L.lines,{freed:"Damn, where's a school shooter when you need one?"})}
+
+{const L=LEVELS.find(l=>l.id=='hosp');
+ const W=76,H=58,m=L.map.map(r=>r.padEnd(W,'#').split(''));while(m.length<H)m.push('#'.repeat(W).split(''));
+ const R=(c0,r0,c1,r1,k)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)m[r][c]=k};
+ /* east wing: gift shop alcove, stairs up, landing */
+ R(52,1,52,20,'#');R(49,3,51,4,';');R(49,14,50,20,'y');R(51,20,52,20,'#');R(49,21,52,22,'u');
+ /* second floor */
+ R(53,1,74,22,'#');R(53,1,61,9,'f');R(53,11,61,19,'c');R(63,1,64,22,'u');R(53,21,74,22,'u');
+ R(66,1,74,4,'k');R(66,6,74,9,'x');R(66,11,74,19,'g');
+ for(const [c,r] of[[62,5],[62,15],[57,20],[65,2],[65,8],[65,15],[70,20]])m[r][c]='d';
+ /* radiology: MRI suite, plant room */
+ R(1,40,13,40,'#');m[40][7]='d';R(1,41,13,47,'a');R(1,48,13,48,'#');m[48][3]='d';R(1,49,13,56,'p');
+ L.map=m.map(r=>r.join(''));
+ L.up=[...(L.up||[]),[49,74,21,22],[53,74,1,20]];
+ L.stairs=[...(L.stairs||[]),{c0:49,c1:50,r0:14,r1:20,dir:'s'}];
+ L.roofH=7.2;
+ L.walls=Object.assign({},L.walls,{y:'hosp',u:'hosp',f:'hosp',c:'hosp',k:'hosp',x:'hosp',g:'otile',a:'hosp',p:'shop'});
+ L.floors=Object.assign({},L.floors,{y:'vinyl',u:'vinyl',f:'vinyl',c:'vinyl',k:'small',x:'vinyl',g:'small',a:'vinyl',p:'conc'});
+ L.doorNames=Object.assign({},L.doorNames,{'62,5':'Cafeteria','62,15':'ICU','57,20':'ICU','65,2':'Staff Lockers','65,8':'Security','65,15':'OR 2','70,20':'OR 2','7,40':'Radiology','3,48':'Plant Room'});
+ L.zombies=[...L.zombies,[50,8,'w'],
+  [55,15.5,'w'],[59.5,13.8,'d'],[58,18.4,'r'],[68,13,'w'],[72.5,17.5,'d'],[70.5,12.3,'w'],
+  [55,5.5,'w'],[59,7.5,'r'],[57.5,3.2,'d'],[72,3.3,'w'],[68.5,7.3,'w'],[70,21.6,'w'],[64,8,'r'],
+  [6,45.5,'w'],[11.5,46.6,'d'],[5,54,'d'],[11.5,50.5,'w']];
+ L.meds=[...(L.meds||[]),[73.6,12.4],[53.8,8.8],[2,56]];
+ L.dirSpawns=[...(L.dirSpawns||[]),[64,3],[73,21.6],[12.5,38.6]];
+ const o=L.obj,F0=L.objF||OBJF;
+ L.obj=[o[0],'Get the main power back on (plant room, past Radiology)','Find the security override code (2nd floor)','Reactivate the keycard in the security office',...o.slice(1)];
+ L.objF=[F0[0],()=>!!S.powerOn,()=>!!S.code,()=>!!S.cardOn,...F0.slice(1)];
+ L.brief=["Agent James. Phil was finishing a double shift when the ER turned. He sealed himself in the isolation ward, which was a great plan until the quarantine cage locked behind him. Northside is running on emergency power, and the ward lock won't take a deactivated keycard."];
+ L.startMsg="Northside Hospital is on emergency power. A nurse dropped her keycard in one of the Ward A patient rooms. (V = shove, F = flashlight)";
+ L.par=540;
+ const tx=Object.assign({},L.txt);const lockedTxt=tx.locked;
+ Object.defineProperty(tx,'locked',{configurable:true,enumerable:true,get(){
+  if(!S.key)return lockedTxt;
+  if(!S.powerOn)return "ISOLATION WARD: the lock has no power. The generator is in the plant room, past Radiology.";
+  if(!S.cardOn)return "CARD DEACTIVATED. Security can reactivate it: 2nd floor, up the east wing stairs.";
+  return lockedTxt}});
+ L.txt=tx;L.lockExtra=()=>!!(S.powerOn&&S.cardOn);
+ const P0=L.props;L.props=function(){P0.call(this);hospExpand()};
+}
+
+
+var HSP=null;
+function hospExpand(){const dk=M(0x222222),steel=M(0x9aa0a8),white=M(0xe8eef0),wood=MT(T.wood),red=M(0xc8201a);
+ const sgn=(w,h,bg,lines,x,y,z,ry)=>{const p=Pl(w,h,signM(Math.round(w*128),Math.round(h*128),bg,lines),x,y,z,ry);p.userData.keep=true;return p};
+ DECO_LATE=[];HSP={plantL:[],mri:null,jello:[],balloons:[],screens:[],gurney:null,beepT:0};
+ const shared=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return{c,g:c.getContext('2d'),t}};
+
+ /* ---------- ER waiting room: Now Serving 34 ---------- */
+ sgn(.7,.32,'#111',[['NOW SERVING',9,8,'#ffb020'],['34',22,15,'#ff3a2a']],12.6,2.35,1.03,0);
+ Cy(.035,.035,1.1,steel,12.6,0,1.45,6,false);B(.2,.26,.16,red,12.6,1.1,1.45,0,false);B(.12,.03,.02,M(0xf4f4ee),12.6,1.18,1.54,0,false);
+ sgn(.3,.12,'#fff',[['TAKE A NUMBER',8,7,'#c8201a']],12.6,1.5,1.535,0);
+
+ /* ---------- east wing alcove: gift shop + dead patient elevator ---------- */
+ {B(1.2,.8,.6,M(0x7a4a2a),50.4,0,4.5);B(1.25,.04,.65,M(0xc8b090),50.4,.8,4.5,0,false);
+  for(let i=0;i<5;i++)B(.16,.2,.12,M([0xe86a8a,0x6ab0e8,0xe8c040,0x8ae86a,0xffffff][i]),49.95+i*.22,.84,4.4,0,false);
+  const cols=[0xe83a5a,0x3a8ae8,0xe8c020,0x9a5ae8,0x3ac87a,0xff8a3a];
+  for(let i=0;i<6;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),LM({color:cols[i],shininess:90,specular:0x555555}));b.scale.y=1.18;g.add(b);
+   const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1.0,3),M(0xdddddd));s.position.y=-.65;g.add(s);const bx=49.9+(i%3)*.45,bz=4.35+(i>2?.28:0);g.position.set(bx,1.95+(i%2)*.25,bz);props.add(g);HSP.balloons.push({g,y:g.position.y,ph:i*1.3})}
+  {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.03,16),M(0xd8d8e0));b.rotation.x=Math.PI/2;g.add(b);g.position.set(51.1,2.3,4.55);props.add(g);HSP.balloons.push({g,y:2.3,ph:2})}
+  sgn(.56,.16,'#fff4f8',[['GET WELL SOON!',10,9,'#c8205a']],51.1,2.3,4.58,0);
+  sgn(1.2,.3,'#c8205a',[['GIFT SHOP',10,12,'#fff'],['(cash only)',22,7,'#ffd8e8']],50.4,2.45,3.03,0);
+  const brushed=LM({map:T.elev||T.metal||null,color:0xb8bcc2});for(const s of[-1,1])B(.55,2.2,.05,brushed,51.0+s*.28,0,3.05,0,false);
+  sgn(.9,.34,'#c8201a',[['OUT OF SERVICE',12,10,'#fff'],['use the stairs',26,8,'#ffd8d0']],51.0,1.3,3.1,0);lamp(50.4,4,2.8,0xfff0e0,.45,6,'')}
+ sgn(1.3,.5,'#1f5aa8',[['2ND FLOOR  v',13,12,'#fff'],['ICU · OR 2 · SECURITY',30,8,'#e0e8ff'],['CAFETERIA · LOCKERS',43,8,'#e0e8ff']],50.97,2.2,12.2,-Math.PI/2);
+
+ /* ---------- 2nd floor hall ---------- */
+ for(const [x,z] of[[51,22],[56,22],[61,22],[67.5,22],[72.5,22],[64,17],[64,11],[64,5]])lamp(x,z,2.8,0xe8fff4,.55,8,x==61?'flick':'');
+ sgn(1.6,.42,'#1f5aa8',[['2ND FLOOR',11,12,'#fff'],['ICU · SURGERY · SECURITY · CAFE  >',28,7,'#e0e8ff']],51.2,2.2,22.97,Math.PI);
+ sgn(.5,.65,'#fff',[['QUIET',20,14,'#1f5aa8'],['PLEASE',38,11,'#1f5aa8'],['(they can hear you)',62,7,'#c8201a']],59,1.5,22.97,Math.PI);
+ for(const [x,z] of[[55,21.2],[68,22.6]])Fl(.8,.7,LM({map:T2.pool,transparent:true,depthWrite:false}),x,z,.009);
+ wheelchair(73.8,22.4,-.4,false);
+ /* the gurney that comes at you */
+ {const g=new THREE.Group();const t=new THREE.Mesh(new THREE.BoxGeometry(1.9,.1,.68),white);t.position.y=.72;g.add(t);
+  for(const sx of[-.8,.8])for(const sz of[-.28,.28]){const l=new THREE.Mesh(new THREE.BoxGeometry(.04,.66,.04),steel);l.position.set(sx,.38,sz);g.add(l);const w=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.04,8),dk);w.rotation.x=Math.PI/2;w.position.set(sx,.06,sz);g.add(w)}
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.6,.24,.5),M(0xd8dce0));body.position.set(.05,.89,0);g.add(body);const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),M(0xd8dce0));hd.position.set(-.72,.95,0);g.add(hd);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.09,.45,.09),M(0x9aa28c));arm.position.set(-.2,.6,.3);arm.rotation.x=.15;g.add(arm);
+  g.position.set(73.4,0,21.9);props.add(g);HSP.gurney={g,body,hd,arm,st:0,x:73.4}}
+
+ /* ---------- cafeteria ---------- */
+ for(const [x,z] of[[55,3],[59,3],[55,7],[59,7]])lamp(x,z,2.8,0xfff6e0,.55,8,'');
+ B(8.4,.9,.7,M(0xb8bcc2),57.4,0,1.5);B(8.5,.04,.75,M(0xd8dce0),57.4,.9,1.5,0,false);
+ {const jm=LM({color:0x3ac84a,transparent:true,opacity:.75,emissive:0x0a3a0a,shininess:80,specular:0x88ff88});
+  for(let i=0;i<10;i++){const x=54.2+i*.75;B(.36,.02,.28,M(0x8a7a6a),x,.94,1.45,0,false);
+   for(const dz of[-.06,.06]){const j=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.1),jm);j.position.set(x+(dz>0?.08:-.08),1.0,1.45+dz);props.add(j);HSP.jello.push({m:j,ph:Math.random()*6})}}}
+ sgn(2.6,.9,'#1a2a20',[["TODAY'S MENU",12,12,'#ffd27a'],['Meatloaf (probably)',30,9,'#fff'],['Jell-O (green)',44,9,'#9aff9a'],['Jell-O (also green)',58,9,'#9aff9a'],['Coffee $4  (it is bad)',74,8,'#ffb0a0']],57.4,2.1,1.03,0);
+ for(const [x,z] of[[55.2,5.2],[59.2,5.2],[55.2,8.2],[59.2,8.2]]){B(1.3,.05,.8,M(0xe8e0d0),x,.73,z,0,false);Cy(.05,.05,.73,dk,x,0,z,6,false);box(x-.65,x+.65,z-.4,z+.4);
+  for(const s of[-1,1]){B(.4,.05,.4,M(0xc83a2a),x-.35,.44,z+s*.62,0,false);B(.4,.05,.4,M(0xc83a2a),x+.35,.44,z+s*.62,0,false);for(const cx of[x-.35,x+.35])Cy(.02,.02,.44,dk,cx,0,z+s*.62,5,false)}
+  B(.12,.02,.16,M(0xd8c8a0),x-.3,.76,z,0,false);Cy(.04,.035,.09,M(0xffffff),x+.2,.76,z+.1,8,false)}
+ /* tipped tray and spilled Jell-O */
+ B(.36,.02,.28,M(0x8a7a6a),60.8,0,6.4,.6,false);Fl(.5,.35,LM({color:0x3ac84a,transparent:true,opacity:.6,depthWrite:false}),60.6,6.7,.011);
+
+ /* ---------- ICU ---------- */
+ for(const [x,z] of[[55,13],[59.5,13],[57,17.5]])lamp(x,z,2.8,0xe8fff8,.5,8,x==59.5?'flick':'');
+ {const mon=shared(64,32);HSP.monTex=mon;const monM=new THREE.MeshBasicMaterial({map:mon.t});
+  for(const [i,x] of[[1,54.7],[2,57.4],[3,60.1]].map(([a,b])=>[a,b])){bed(x,12.35,Math.PI);
+   const st=B(.05,1.3,.05,steel,x+.75,0,11.6,0,false);const sc=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.1),dk);sc.position.set(x+.75,1.5,11.65);props.add(sc);
+   const f=new THREE.Mesh(new THREE.PlaneGeometry(.36,.26),monM);f.position.set(x+.75,1.5,11.71);props.add(f);brk(sc,'screen');
+   ivStand(x-.75,11.7);box(x-.5,x+.5,11.3,13.4);sgn(.28,.14,'#1f5aa8',[['BED '+i,8,9,'#fff']],x,2.0,11.03,0)}
+  /* nurses' station */
+  B(4.2,1.05,.6,M(0xd8d0c0),57.2,0,18.2);B(4.3,.04,.7,M(0x8a9aa8),57.2,1.05,18.2,0,false);
+  B(.6,1.05,1.6,M(0xd8d0c0),55.4,0,17.3);
+  for(const x of[56.2,58.2]){const sc=B(.45,.32,.05,dk,x,1.1,18.35,Math.PI,false);brk(sc,'screen')}
+  for(const [x,z] of[[57.3,18.0],[58.6,18.1]]){B(.18,.06,.22,dk,x,1.07,z,0,false)}
+  chairP(56.8,19.2,0x2a6a8a);chairP(58.4,19.3,0x2a6a8a);
+  wboard(53.03,16.2,Math.PI/2,3.0,[['ICU  -  NIGHT SHIFT',26,20,'#c8201a'],['Bed 1: bit   Bed 2: bit',62,16],['Bed 3: ate Bed 2',90,16],['SECURITY OVERRIDE:',124,18,'#1a3a8a'],['1 - 2 - 1 - 8',158,28,'#c8201a'],['(do NOT write this here)',190,13]]);
+  inter.push({x:53.6,z:16.2,r:1.5,label:()=>S.code?null:'[E] Read the whiteboard',act:()=>{if(S.code)return;S.code=true;sfx.click();say("Security override: 1-2-1-8. December 18th. Of course it is.",4)}});
+  sgn(1.1,.3,'#1f5aa8',[['INTENSIVE CARE',16,13,'#fff']],55.3,2.2,21.03,0)}
+
+ /* ---------- staff lockers + Phil's locker ---------- */
+ lamp(70,3,2.8,0xe8f4ff,.5,7,'');
+ {const lk=M(0x5a7a9a);for(let i=0;i<16;i++){const x=66.3+i*.53;if(x>74.6)break;B(.5,1.9,.48,lk,x,0,1.26,0,true);B(.04,.18,.02,dk,x+.16,1.05,1.51,0,false);for(const y of[1.6,1.65,1.7])B(.3,.012,.01,dk,x,y,1.505,0,false)}
+  B(5,.06,.36,wood,70.4,.45,3.3,0,false);for(const x of[68.4,70.4,72.4])B(.06,.45,.3,steel,x,0,3.3,0,false);box(67.9,72.9,3.1,3.5);
+  const px=66.3+7*.53;sgn(.4,.1,'#f4f0e0',[['PHIL',8,8,'#1a1208']],px,1.82,1.515,0);
+  const door=new THREE.Group();const dm=new THREE.Mesh(new THREE.BoxGeometry(.48,1.85,.03),M(0x6a8aaa));dm.position.set(.24,.95,0);door.add(dm);door.position.set(px-.24,0,1.52);props.add(door);
+  let opened=false,ang=0;DECO_LATE.push(dt=>{if(opened&&ang<1.7){ang=Math.min(1.7,ang+dt*4);door.rotation.y=-ang}});
+  inter.push({x:px,z:2.1,r:1.2,label:()=>opened?null:"[E] Open Phil's locker",act:()=>{if(opened)return;opened=true;sfx.door();medkit(px,2.25);
+   say("Phil's locker: three energy drinks, a stethoscope, a medkit, and a birthday card for James he never sent.",5)}})}
+ sgn(.9,.28,'#1f5aa8',[['STAFF ONLY',14,12,'#fff']],74.97,2.2,3,-Math.PI/2);
+
+ /* ---------- security office ---------- */
+ lamp(70,8,2.8,0xe8f4ff,.45,7,'flick');
+ {const cc=shared(48,36);HSP.cctv=cc;const cm=new THREE.MeshBasicMaterial({map:cc.t});
+  for(let r=0;r<2;r++)for(let k=0;k<3;k++){const z=6.9+k*1.05,y=1.35+r*.62;B(.06,.52,.92,dk,74.94,y-.26,z,0,false);const s=new THREE.Mesh(new THREE.PlaneGeometry(.84,.46),cm);s.position.set(74.9,y,z);s.rotation.y=-Math.PI/2;props.add(s);HSP.screens.push(s)}
+  B(.8,.78,3.2,M(0x3a3e44),73.6,0,7.95);B(.9,.04,3.3,M(0x5a5e64),73.6,.78,7.95,0,false);box(73.15,74.05,6.3,9.6);
+  B(.5,.03,.18,dk,73.5,.81,7.9,0,false);const scr=B(.4,.3,.04,dk,73.75,.82,7.95,-Math.PI/2,false);
+  chairP(72.6,7.9,0x1a1a1e);
+  sgn(.32,.2,'#0a1a0a',[['OVERRIDE',8,7,'#5aff5a'],['****',18,9,'#5aff5a']],73.72,.98,8.45,-Math.PI/2);
+  sgn(1.0,.3,'#1a1a1e',[['SECURITY',16,13,'#ffd27a']],66.03,2.0,6.9,Math.PI/2);
+  inter.push({x:72.8,z:8,r:1.4,label:()=>{if(S.cardOn)return null;if(!S.powerOn)return 'Security console: dead. No main power.';if(!S.code)return 'Console: ENTER OVERRIDE CODE. Somebody wrote it on a whiteboard somewhere.';if(!S.key)return 'Console: INSERT KEYCARD. You need the nurse keycard from Ward A.';return '[E] Enter 1-2-1-8 and reactivate the nurse keycard'},
+   act:()=>{if(S.cardOn||!S.powerOn||!S.code||!S.key)return;S.cardOn=true;sfx.click();tone(1318,.12,'sine',.08);tone(1760,.2,'sine',.08,.13);updItems();say("BEEP. Keycard reactivated. Isolation ward: access granted.",4)}})}
+
+ /* ---------- OR 2 ---------- */
+ for(const [x,z] of[[68,13],[72.5,13],[68,18],[72.5,18]])lamp(x,z,2.9,0xf0f8ff,.55,8,'');
+ {B(.6,.75,.6,steel,70.5,0,15.5);B(.7,.1,2.0,M(0x2a5a6a),70.5,.8,15.5,0,false);box(70.1,70.9,14.5,16.5);
+  const sheet=B(.68,.04,1.4,M(0x6ab0a8),70.5,.9,15.7,0,false);
+  for(const [dx,dz] of[[-.5,-.5],[.5,.6]]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.0,6),steel);a.position.set(70.5+dx*.5,2.45,15.5+dz*.5);a.rotation.z=dx*.6;props.add(a);
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.16,16),M(0xd8dce0));hd.position.set(70.5+dx,2.05,15.5+dz);props.add(hd);
+   const gl=new THREE.Mesh(new THREE.CircleGeometry(.3,16),new THREE.MeshBasicMaterial({color:0xf4fbff}));gl.rotation.x=Math.PI/2;gl.position.set(70.5+dx,1.965,15.5+dz);props.add(gl)}
+  lamp(70.5,15.5,2.4,0xf4fbff,.8,5,'',false);
+  B(.8,.04,.5,steel,72.2,.95,15.2,0,false);B(.04,.95,.04,steel,72.2,0,15.2,0,false);
+  for(let i=0;i<6;i++)B(.18,.01,.02,M(0xd8dce0),71.95+(i%3)*.12,.98,15.05+Math.floor(i/3)*.14,0,false);
+  B(.7,1.3,.6,M(0x8a9098),68.4,0,13.6);const an=B(.4,.3,.05,dk,68.4,1.4,13.88,0,false);brk(an,'screen');
+  monitorP(72.6,1.6,13.4,Math.PI);
+  sgn(.9,.6,'#fff',[['OR 2',16,14,'#1f5aa8'],['SCRUB IN',36,10,'#1f5aa8'],['(scrubbing out',52,8,'#c8201a'],['is also fine)',64,8,'#c8201a']],74.97,1.7,17.5,-Math.PI/2);
+  for(const [x,z] of[[69.2,16.9],[71.6,14.0]])Fl(.9,.8,LM({map:T2.pool,transparent:true,depthWrite:false}),x,z,.009)}
+
+ /* ---------- MRI suite ---------- */
+ for(const [x,z] of[[4,44],[10,42.3],[10,46.7]])lamp(x,z,2.8,0xe8f4ff,.5,8,x==4?'flick':'');
+ {const g=new THREE.Group();const hs=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.3,2.4),M(0xe8eaee));hs.position.y=1.15;g.add(hs);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.12,8,20),M(0x8aa8c8));ring.rotation.y=Math.PI/2;ring.position.set(-.76,1.15,0);g.add(ring);
+  const bore=new THREE.Mesh(new THREE.CircleGeometry(.48,20),new THREE.MeshBasicMaterial({color:0x101820}));bore.rotation.y=-Math.PI/2;bore.position.set(-.765,1.15,0);g.add(bore);
+  const glow=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,6,20),new THREE.MeshBasicMaterial({color:0x3a6aff}));glow.rotation.y=Math.PI/2;glow.position.set(-.79,1.15,0);g.add(glow);glow.visible=false;
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(2.2,.1,.6),white);bed.position.set(-1.8,.8,0);g.add(bed);const pd=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,.5),M(0xd8dce0));pd.position.set(-2.2,.4,0);g.add(pd);
+  g.position.set(10.3,0,44.5);props.add(g);box(9.5,11.1,43.25,45.75);box(7.5,9.5,44.2,44.8);
+  const ml=lamp(9.4,44.5,1.4,0x3a6aff,0,6,'',false);HSP.mri={g,glow,ml,x:9.3,z:44.5,t:0,cd:0,warned:false}}
+ sgn(1.5,.55,'#e8c020',[['DANGER',12,13,'#111'],['STRONG MAGNETIC FIELD',30,9,'#111'],['NO METAL BEYOND THIS POINT',46,8,'#111']],11.2,1.7,41.03,0);
+ sgn(.8,.5,'#fff',[['THE MAGNET',12,10,'#c8201a'],['IS ALWAYS ON',26,10,'#c8201a'],['(except today)',42,8,'#333']],13.97,1.6,43,-Math.PI/2);
+ {B(1.6,.8,.7,M(0x3a3e44),2.6,0,44.5,Math.PI/2);B(.75,.04,1.7,M(0x5a5e64),2.6,.8,44.5,0,false);box(2.2,3.0,43.7,45.3);
+  for(const z of[44.0,44.9]){const s=B(.05,.32,.42,dk,2.3,.84,z,0,false);brk(s,'screen')}
+  const btn=B(.12,.04,.12,red,2.85,.82,44.5,0,false);chairP(3.6,44.5,0x1a1a1e);
+  sgn(.4,.14,'#111',[['SCAN',8,9,'#ff5a3a']],2.98,.95,44.5,Math.PI/2);
+  inter.push({x:3.5,z:44.5,r:1.4,label:()=>{const R=HSP&&HSP.mri;if(!R)return null;if(!S.genOn)return 'MRI console: no power. The generator is next door.';if(R.t>0)return 'SCANNING...';if(R.cd>0)return `MRI recharging... ${Math.ceil(R.cd)}s`;return '[E] Start a scan (pulls in anything metal)'},
+   act:()=>{const R=HSP.mri;if(!S.genOn||R.t>0||R.cd>0)return;R.t=7;R.cd=0;sfx.click();noise(.6,.25,120);say(R.warned?'SCANNING.':'SCANNING. Everything metal in this room is about to go for a ride. Including zippers. And fillings.',3);R.warned=true}})}
+
+ /* ---------- plant room (dark until the power's back) ---------- */
+ for(const [x,z] of[[4,51],[10,51],[4,55],[10,55]]){const o=lamp(x,z,2.8,0xfff0d0,.6,8,'');HSP.plantL.push(o)}
+ {const gen=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.7,1.6),M(0x2a5a3a));bd.position.y=.85;gen.add(bd);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(3.3,.1,1.7),M(0x1a3a2a));cap.position.y=1.75;gen.add(cap);
+  for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.06,.6,1.62),dk);f.position.set(-1.2+i*.16,1.0,0);gen.add(f)}
+  const ex=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.5,8),M(0x5a5a5a));ex.position.set(1.2,2.4,0);gen.add(ex);
+  gen.position.set(9,0,53.2);props.add(gen);box(7.35,10.65,52.35,54.05);HSP.gen=gen;
+  sgn(.9,.3,'#e8c020',[['EMERGENCY GENERATOR',10,8,'#111'],['GEN-2   480V',22,7,'#111']],9,1.3,52.37,Math.PI);
+  Cy(.5,.5,1.2,M(0xc8201a),12.6,0,55.4,10);B(.06,.3,3.6,M(0x7a7a7a),13.9,2.4,53,0,false);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,12,8),M(0x6a6e6a));pipe.rotation.z=Math.PI/2;pipe.position.set(7,2.7,49.3);props.add(pipe);
+  /* transfer switch panel on the west wall */
+  B(.12,1.1,.8,M(0x8a9098),1.07,.9,51.5,0,false);const lever=B(.06,.36,.08,red,1.17,1.3,51.5,0,false);HSP.lever=lever;
+  sgn(.7,.2,'#111',[['TRANSFER SWITCH',8,8,'#ffd27a']],1.14,2.2,51.5,Math.PI/2);
+  sgn(.7,.45,'#fff',[['PULL TO START',12,9,'#c8201a'],['Takes 30 sec to',26,7,'#111'],['take the load. It',36,7,'#111'],['is VERY loud.',46,7,'#c8201a']],1.14,1.25,52.6,Math.PI/2);
+  for(const [x,z] of[[5,50.2],[3,55.8]])Fl(.8,.6,LM({map:T2.pool,transparent:true,depthWrite:false}),x,z,.009);
+  inter.push({x:1.9,z:51.5,r:1.4,label:()=>S.powerOn?null:S.genOn?`Generator spinning up... hold on! ${Math.max(0,Math.ceil(30-S.genT))}s`:'[E] Throw the transfer switch and start the generator',
+   act:()=>{if(S.genOn||S.powerOn)return;hospGenStart()}})}
+ sgn(1.0,.28,'#1f5aa8',[['PLANT ROOM',14,12,'#fff']],5.5,2.4,47.97,Math.PI);
+}
+/* a late-tick list that survives into postBuild (inter acts can't push to DECO before it's reset) */
+var DECO_LATE=[];
+{const _sl=selectLevel;selectLevel=function(i){DECO_LATE=[];return _sl.apply(this,arguments)}}
+
+function hospGenStart(){S.genOn=true;S.genT=0;S.loud=Math.max(S.loud||0,1);sfx.click();noise(1.2,.35,90);
+ say("The generator coughs, then roars. 30 seconds till it takes the load, and that racket is bringing everybody.",4.5);
+ setTimeout(()=>{if(mode=='play'&&!S.powerOn&&LV.id=='hosp')say("The MRI next door is on the generator circuit now. Get them in there and hit SCAN.",4.5)},5200);
+ const n=Math.round(8*DF.count),sp=[[12.5,38.6],[7.5,37],[1.6,36.6],[7.5,30],[12.5,38.6],[7.5,24]];
+ S.genQ=[];for(let i=0;i<n;i++)S.genQ.push({t:1.5+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}
+
+function hospEmergency(on){for(const o of lights){if(HSP&&HSP.plantL.includes(o))continue;if(o.fx=='pulse'||o.fx=='fire'||o.fx=='cake')continue;if(HSP&&HSP.mri&&o===HSP.mri.ml)continue;
+  if(on){if(o.e0)continue;o.e0={col:o.col.clone(),lc:o.l.color.clone(),base:o.base};o.col.setHex(0xff3a2a);o.l.color.setHex(0xff3020);o.base*=.55}
+  else if(o.e0){o.col.copy(o.e0.col);o.l.color.copy(o.e0.lc);o.base=o.e0.base;o.e0=null}}
+ if(HSP)for(const o of HSP.plantL){if(on){if(o.p0==null){o.p0=o.base;o.base=0;o.off=true}}else if(o.p0!=null){o.base=o.p0;o.p0=null;o.off=false}}}
+
+function hospTick(dt){if(!LV||LV.id!=='hosp'||!HSP)return;const t=S.t;
+ if(!HSP.env0&&typeof localEnv!=='undefined'&&localEnv){HSP.env0={i:localEnv.intensity,c:localEnv.color.clone()};if(!S.powerOn){localEnv.intensity=HSP.env0.i*.42;localEnv.color.lerp(new THREE.Color(0xff4030),.35)}}
+ for(const f of DECO_LATE)f(dt);
+ for(const b of HSP.balloons){b.g.position.y=b.y+(elevAt(b.g.position.x,b.g.position.z)||0)*0+Math.sin(t*1.4+b.ph)*.04;b.g.rotation.z=Math.sin(t*.9+b.ph)*.08}
+ for(const j of HSP.jello){const k=Math.sin(t*9+j.ph)*.07;j.m.scale.set(1-k*.5,1+k,1-k*.5)}
+ /* ICU monitors */
+ if(HSP.monTex){const M2=HSP.monTex,g=M2.g;HSP.mT=(HSP.mT||0)+dt;if(HSP.mT>.08){HSP.mT=0;HSP.mx=((HSP.mx||0)+3)%64;const x=HSP.mx;g.fillStyle='#000';g.fillRect(x,0,4,32);g.fillStyle='#3aff5a';const ph=(t*1.1)%1,y=ph<.08?(ph<.04?4:28):16+Math.sin(t*20)*1.2;g.fillRect(x,y|0,3,2);M2.t.needsUpdate=true}
+  const d=Math.hypot(P.x-57.4,P.z-13.5);if(d<8&&elevAt(P.x,P.z)>3){HSP.beepT-=dt;if(HSP.beepT<=0){HSP.beepT=1.0;tone(1046,.07,'sine',.035*(1-d/8))}}}
+ /* CCTV static */
+ if(HSP.cctv){HSP.cT=(HSP.cT||0)+dt;if(HSP.cT>.15){HSP.cT=0;const g=HSP.cctv.g,on=S.powerOn;for(let i=0;i<60;i++){const v=on?40+Math.random()*90|0:Math.random()*40|0;g.fillStyle=`rgb(${v},${v+(on?20:0)},${v})`;g.fillRect(Math.random()*48|0,Math.random()*36|0,4,3)}
+  if(on){g.fillStyle='#ff3a2a';g.font='bold 7px monospace';g.fillText('REC',3,8)}HSP.cctv.t.needsUpdate=true}}
+ /* gurney: rolls out when you reach the top of the stairs */
+ const G=HSP.gurney;if(G){const e=elevAt(P.x,P.z)||0;if(G.st==0&&e>3&&P.z>20.6&&P.x<54){G.st=1;noise(.5,.18,400);sfx.groan&&sfx.groan(16)}
+  if(G.st==1){G.x-=dt*4.2;G.g.position.x=G.x;G.g.rotation.z=Math.sin(t*30)*.01;if(G.x<=Math.max(56.5,(P.z>20.5&&e>3?P.x+2.4:0))){G.st=2;G.g.rotation.z=0;sfx.thud&&sfx.thud({x:G.x,z:21.9,y:4});
+    G.body.visible=G.hd.visible=G.arm.visible=false;const sheet=new THREE.Mesh(new THREE.BoxGeometry(1.1,.04,.6),M(0xd8dce0));sheet.position.set(G.x-1.1,3.62,22.4);sheet.rotation.y=.5;world.add(sheet);
+    const z=spawnZombie(G.x-.4,22.5,zombies.length,true,'w');if(z){z.stag=.6}say("It sits up.",1.6)}}}
+ /* generator hold */
+ if(S.genOn&&!S.powerOn){S.genT+=dt;$('wave').textContent=`GENERATOR: ${Math.max(0,Math.ceil(30-S.genT))}s`;if(HSP.gen)HSP.gen.position.x=9+(Math.random()-.5)*.02;
+  while(S.genQ&&S.genQ.length&&S.genQ[0].t<=S.genT){const q=S.genQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.4,zombies.length,true,q.type);if(zb){if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}}
+  HSP.chug=(HSP.chug||0)-dt;if(HSP.chug<=0){HSP.chug=.14;const d=Math.hypot(P.x-9,P.z-53);if(d<20)tone(48+Math.random()*6,.1,'square',.03*(1-d/20))}
+  if(S.genT>=30){S.powerOn=true;$('wave').textContent='';hospEmergency(false);if(HSP.env0&&localEnv){localEnv.intensity=HSP.env0.i;localEnv.color.copy(HSP.env0.c)}sfx.door();say("Main power restored. Northside hums back to life. Lights, locks, the works.",4)}}
+ else if(S.powerOn&&HSP.gen){HSP.gen.position.x=9+(Math.random()-.5)*.008;HSP.chug=(HSP.chug||0)-dt;if(HSP.chug<=0){HSP.chug=.16;const d=Math.hypot(P.x-9,P.z-53);if(d<14)tone(52,.1,'square',.018*(1-d/14))}}
+ if(HSP.lever)HSP.lever.rotation.z=S.genOn?1.1:0;
+ /* MRI */
+ const R=HSP.mri;if(R){if(R.cd>0)R.cd-=dt;R.glow.visible=R.t>0;R.ml.base=R.t>0?1.4:0;
+  if(R.t>0){R.t-=dt;HSP.hum=(HSP.hum||0)-dt;if(HSP.hum<=0){HSP.hum=.2;tone(70,.22,'sawtooth',.025);tone(140+Math.random()*10,.2,'sine',.012)}
+   for(const z of zombies){if(z.dead||z.boss||z.x>14||z.z<40.6||z.z>48)continue;if(z.dorm){z.dorm=false;z.rise=0}const dx=R.x-z.x,dz=R.z-z.z,d=Math.hypot(dx,dz);if(d>9)continue;
+    const sp=(2.2+7*(1-Math.min(1,d/9)))*dt;z.ghost=.2;z.stag=Math.max(z.stag||0,.25);z.aggro=true;z.x+=dx/d*Math.min(sp,d);z.z+=dz/d*Math.min(sp,d);z.c.g.position.x=z.x;z.c.g.position.z=z.z;z.c.g.rotation.y+=dt*9;
+    if(d<.95){damageZombie(z,999,true,false);tone(220,.15,'square',.05);noise(.25,.25,900);S.shake=Math.max(S.shake||0,.25)}}
+   if(P.x<14&&P.z>40.6&&P.z<48){const dx=R.x-P.x,dz=R.z-P.z,d=Math.hypot(dx,dz);if(d>2.2&&d<9){move(P,P.x+dx/d*.9*dt,P.z+dz/d*.9*dt,PR)}if(!R.pw){R.pw=true;say("Your pistol is trying to leave your hand!",2.2)}}
+   if(R.t<=0){R.cd=8;R.pw=false}}}}
+
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='hosp'){S.powerOn=false;S.genOn=false;S.code=false;S.cardOn=false;hospEmergency(true);DECO.push(hospTick)}}}
+
+/* keycard icon shows "deactivated" until it's reactivated */
+{const _ui=updItems;updItems=function(){_ui();if(LV&&LV.id==='hosp'&&S.key&&!S.cardOn){const it=$('items');if(it&&!it.querySelector('.dead'))it.insertAdjacentHTML('beforeend','<span class="dead" style="font:bold 9px monospace;color:#ff5a3a;align-self:center">DEACTIVATED</span>')}}}
+
+/* friend weapons that reload (Joe's nail gun) dip and tilt while reloading, with a clack halfway */
+{const _wt=wpnTick;wpnTick=function(dt){const before=S.wrl||0;_wt(dt);if(!gun2)return;const W=WPN2[curChar()];
+ if(W&&W.mag&&S.wrl>0){if(before<=0||!S.wrlTot)S.wrlTot=Math.max(S.wrl,.5);const p=1-S.wrl/S.wrlTot,k=Math.sin(Math.min(1,p)*Math.PI);
+  gun2.position.y=-.17-k*.16;gun2.rotation.z=k*.55;gun2.rotation.x=-k*.35;
+  if(p>.55&&!S.wrlClack){S.wrlClack=true;tone(900,.03,'square',.05);noise(.06,.2,2600);setTimeout(()=>tone(600,.04,'square',.05),70)}}
+ else{if(S.wrlTot){gun2.position.y=-.17;gun2.rotation.z=0}S.wrlTot=0;S.wrlClack=false}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
