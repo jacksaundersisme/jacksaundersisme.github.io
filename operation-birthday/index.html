@@ -5979,6 +5979,262 @@ function hospTick(dt){if(!LV||LV.id!=='hosp'||!HSP)return;const t=S.t;
   if(p>.55&&!S.wrlClack){S.wrlClack=true;tone(900,.03,'square',.05);noise(.06,.2,2600);setTimeout(()=>tone(600,.04,'square',.05),70)}}
  else{if(S.wrlTot){gun2.position.y=-.17;gun2.rotation.z=0}S.wrlTot=0;S.wrlClack=false}}}
 
+/* ===================== round 49: Midnight Studios gets bigger =====================
+   Stage 1 is packed (lighting grid overhead, video village, crane, C-stands, flags, cable runs, the
+   birthday slate). New: the LED volume (Mars wall) + G&E cage east of Stage 1; past the hallway, the
+   grid (2nd floor, dark, the winch brake), the miniatures shop (the grid code is on the tiny theater
+   marquee: 3492), zombie makeup, and an outdoor backlot with the generator truck, a fake city street
+   braced from behind, a rain tower and the water tower. Julian's forest gets real cover.
+   Chain: pass -> generator truck -> grid code -> reboot the LED wall (30 s hold) -> release the winch
+   brake on the grid -> haunted house -> crank -> lower Jack. */
+{const L=LEVELS.find(l=>l.id=='film');
+ const W=76,m=L.map.map(r=>r.padEnd(W,'#').split(''));const R=(c0,r0,c1,r1,k)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)m[r][c]=k};
+ R(48,1,66,12,'v');R(47,5,47,7,'v');R(68,1,74,12,'e');m[11][67]='d';m[13][71]='d';
+ R(47,14,74,15,';');
+ R(49,17,50,23,'y');R(52,17,58,23,'c');R(48,24,58,27,'c');m[16][49]='d';
+ R(60,17,66,27,'n');R(68,16,68,28,';');R(70,17,74,27,'k');m[22][67]='d';m[22][69]='d';
+ R(40,29,74,41,'b');
+ L.map=m.map(r=>r.join(''));
+ L.up=[...(L.up||[]),[48,58,24,27],[52,58,17,23]];
+ L.stairs=[...(L.stairs||[]),{c0:49,c1:50,r0:17,r1:23,dir:'s'}];
+ L.high=(L.high||'')+'v';
+ L.walls=Object.assign({},L.walls,{v:'blk',e:'shop',y:'blk',c:'blk',n:'office',k:'rest',b:'brick'});
+ L.floors=Object.assign({},L.floors,{v:'stagef',e:'conc',y:'conc',c:'conc',n:'lino',k:'lino',b:'grav'});
+ L.ceil=Object.assign({},L.ceil,{v:'deck',b:'sky'});
+ L.hmap=Object.assign({},L.hmap,{b:9});
+ L.roofH=Math.max(L.roofH||0,7.2);
+ L.doorNames=Object.assign({},L.doorNames,{'49,16':'The Grid','67,22':'Miniatures','69,22':'Zombie Makeup','67,11':'G&E Cage','71,13':'G&E Cage'});
+ L.lockDoors=Object.assign({},L.lockDoors,{'49,16':{open:()=>!!S.code,get msg(){return S.code?'':'THE GRID: keypad lock. Riggers only. The code is somewhere on the lot.'}}});
+ L.zombies=[...L.zombies,
+  [52,4,'w'],[60,9,'r'],[63,3,'w'],[56,11.5,'d'],[71,4,'w'],[72,10,'d'],
+  [55,14.6,'w'],[64,15.4,'r'],[73,14.8,'w'],
+  [54,20,'d'],[56,25.5,'w'],[50,26,'w'],
+  [63,21.5,'b'],[61,26,'w'],[72,19,'d'],[72,23,'d'],[71.5,26,'w'],[68.5,25,'r'],
+  [44,31,'w'],[50,37,'r'],[58,31,'w'],[63,39,'w'],[70,33,'r'],[66,36,'d'],[46,39.5,'w']];
+ L.meds=[...(L.meds||[]),[73.6,1.6],[57.5,26.6],[40.8,40.6]];
+ L.dirSpawns=[...(L.dirSpawns||[]),[60,6],[72,30],[68.5,20]];
+ const o=L.obj,F0=L.objF||OBJF;
+ L.obj=[o[0],'Start the generator truck in the backlot','Find the code to the grid (miniatures shop)','Reboot the LED wall in the volume (hold out)','Release the winch brake up on the grid',...o.slice(1)];
+ L.objF=[F0[0],()=>!!S.powerOn,()=>!!S.code,()=>!!S.ledOn,()=>!!S.brake,...F0.slice(1)];
+ L.brief=["Agent James. Jack was shooting a horror movie on the Midnight Studios lot when the extras stopped acting. He's hanging upside down in a stunt harness on the haunted house set, and the winch brake is locked up on the grid. The lot is running on fumes. The stage pass is in the production office."];
+ L.startMsg="Midnight Studios. The stage pass is in the production office, and the lot's power is out past Stage 1. (V = shove, F = flashlight)";
+ L.par=540;
+ const ln=Object.assign({},L.lines);
+ Object.defineProperty(ln,'need',{configurable:true,enumerable:true,get(){
+  if(!S.powerOn)return "James, talk to me! I'm upside down! The winch brake is locked and the lot's got no power. Generator truck's out on the backlot!";
+  if(!S.code)return "The brake release is up on the grid. Riggers keep the keypad code in the miniatures shop. They're weird like that.";
+  if(!S.ledOn)return "The LED wall in the volume is hogging the whole circuit. Reboot it so the grid gets juice. It's gonna draw a crowd.";
+  if(!S.brake)return "Grid's got power! Get up there and release the winch brake!";
+  return "Brake's off! There's a winch crank in wardrobe! Lower me down!"}});
+ L.lines=ln;
+ const tx=Object.assign({},L.txt);const cageTxt=tx.cage;
+ Object.defineProperty(tx,'cage',{configurable:true,enumerable:true,get(){return S.brake?cageTxt:'The winch brake is locked. The release is up on the grid.'}});
+ L.txt=tx;
+ if(L.trap){const tr=L.trap,f0=tr.free;tr.free=function(done){if(!S.brake){this.busy=false;say("The winch won't budge. The brake is still locked up on the grid.",3);return}return f0.call(this,done)}}
+ const P0=L.props;L.props=function(){P0.call(this);filmExpand()};
+}
+
+var FLM=null;
+function filmExpand(){const dk=M(0x1a1a1a),steel=M(0x7a8088),wd=LM({color:0x8a6a48}),white=M(0xe8e8e2);
+ const sgn=(w,h,bg,lines,x,y,z,ry)=>{const p=Pl(w,h,signM(Math.round(w*128),Math.round(h*128),bg,lines),x,y,z,ry);p.userData.keep=true;return p};
+ FLM={vL:[],gL:[],led:[],ledMat:null,rain:[],tiny:[],gen:null};
+ const dark=o=>{o.p0=o.base;o.base=0;o.off=true;return o};
+ /* gear helpers */
+ const cstand=(x,z,ry,flag)=>{const g=new THREE.Group();for(let k=0;k<3;k++){const a=k*2.094,l=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.55),steel);l.position.set(Math.sin(a)*.22,.05+k*.04,Math.cos(a)*.22);l.rotation.y=a;g.add(l)}
+   const p=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.9,5),steel);p.position.y=.95;g.add(p);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.1,5),steel);arm.rotation.z=Math.PI/2;arm.position.set(.45,1.85,0);g.add(arm);
+   if(flag){const f=new THREE.Mesh(new THREE.BoxGeometry(.75,.6,.02),dk);f.position.set(.85,1.85,0);g.add(f)}
+   const sb=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),M(0x8a6a3a));sb.position.set(.15,.08,.15);g.add(sb);g.position.set(x,0,z);g.rotation.y=ry;props.add(g);box(x-.25,x+.25,z-.25,z+.25)};
+ const softbox=(x,z,ry,col=0xfff4e0)=>{const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.1,5),steel);p.position.y=1.05;g.add(p);
+   for(let k=0;k<3;k++){const a=k*2.094,l=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.6),steel);l.position.set(Math.sin(a)*.25,.05,Math.cos(a)*.25);l.rotation.y=a;g.add(l)}
+   const bx=new THREE.Mesh(new THREE.BoxGeometry(1.1,.8,.4),dk);bx.position.set(0,2.2,0);g.add(bx);const fc=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.7),new THREE.MeshBasicMaterial({color:col}));fc.position.set(0,2.2,.21);g.add(fc);
+   g.position.set(x,0,z);g.rotation.y=ry;props.add(g);box(x-.3,x+.3,z-.3,z+.3);return lamp(x+Math.sin(ry)*1.0,z+Math.cos(ry)*1.0,2.3,col,.7,8,'',false)};
+ const apple=(x,z,n=3)=>{for(let i=0;i<n;i++)B(.5,.2,.3,MT(T.wood),x+(i%2)*.06,i*.2,z,(i%2)*.4,i==0)};
+ const cable=(pts)=>{for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1],len=Math.hypot(x1-x0,z1-z0);const c=Fl(.05,len,M(0x0a0a0a),(x0+x1)/2,(z0+z1)/2,.012);c.rotation.z=-Math.atan2(x1-x0,z1-z0)}};
+ const dchair=(x,z,ry,name)=>{const g=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(.55,.05,.45),dk);st.position.y=.75;g.add(st);
+   for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.04,1.3,.45),wd);l.position.set(s*.27,.65,0);g.add(l)}
+   const bk=new THREE.Mesh(new THREE.BoxGeometry(.55,.28,.03),M(0x1a1a1a));bk.position.set(0,1.15,-.21);g.add(bk);
+   const lb=new THREE.Mesh(new THREE.PlaneGeometry(.5,.16),new THREE.MeshBasicMaterial({map:signM(128,40,'#1a1a1a',[[name,22,18,'#fff']]).map}));lb.position.set(0,1.15,-.235);lb.rotation.y=Math.PI;g.add(lb);
+   g.position.set(x,0,z);g.rotation.y=ry;props.add(g);box(x-.3,x+.3,z-.3,z+.3)};
+
+ /* ================= Stage 1: fill it up ================= */
+ {const L2=[];for(let x=12.5;x<=46.5;x+=2.5)L2.push([.08,.08,12,x,4.95,7]);for(let z=1.5;z<=12.5;z+=2.2)L2.push([34.5,.08,.08,29.5,4.95,z]);
+  const grid=new THREE.Mesh(mergeBoxes(L2),M(0x2a2a2e));props.add(grid);
+  for(const [x,z] of[[15,3.7],[20,6.1],[25,3.7],[30,8.3],[35,3.7],[40,6.1],[45,8.3],[17.5,10.5],[32.5,10.5]]){B(.35,.35,.45,dk,x,4.45,z,0,false);B(.02,.4,.02,dk,x,4.85,z,0,false);const lens=Pl(.26,.26,new THREE.MeshBasicMaterial({color:0xfff0c8}),x,4.5,z+.23);lens.rotation.x=.6}}
+ /* video village */
+ {for(const [x,z] of[[38.2,11.6],[40.2,11.6]]){B(1.0,.75,.55,dk,x,0,z);const s=B(.7,.45,.06,dk,x,1.0,z-.2,0,false);const scr=Pl(.6,.36,LM({map:T.tv}),x,1.0+.23,z-.165);brk(scr,'screen')}
+  dchair(37.2,10.2,Math.PI,'JAMES');dchair(38.6,10.2,Math.PI,'PRODUCER');dchair(40.0,10.2,Math.PI,'SCRIPT');dchair(41.4,10.2,Math.PI,'VIDEOGRAPHER');
+  B(1.2,.05,.6,white,43.2,.73,11.6,0,false);for(const sx of[-.55,.55])B(.04,.73,.04,steel,43.2+sx,0,11.6,0,false);box(42.6,43.8,11.3,11.9);
+  /* the birthday slate */
+  {const sl=Pl(.4,.32,signM(128,104,'#111',[['MIDNIGHT STUDIOS',12,9,'#fff'],['SCENE: JAMES TURNS 34',34,10,'#fff'],['TAKE 34',56,14,'#ffd27a'],['DIR: JULIAN  DP: JACK',78,8,'#bbb'],['12 . 18',94,9,'#fff']]),43.0,.92,11.55,0);sl.rotation.x=-1.25;
+   const stick=B(.4,.05,.02,M(0xf2f2f2),43.0,.95,11.44,0,false);stick.rotation.z=.25;
+   inter.push({x:43.0,z:11.0,r:1.2,label:()=>FLM&&FLM.slate?null:'[E] Read the clapperboard',act:()=>{FLM.slate=true;tone(1800,.04,'square',.08);say('"SCENE: JAMES TURNS 34. TAKE 34." Somebody\'s been planning this.',4)}})}
+  cable([[38.2,11.3],[36,9],[31,8.5],[26,11],[20,12.5]]);cable([[40.2,11.3],[44,8],[46.5,6]])}
+ /* crane / jib */
+ {const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(1,.3,1),dk);base.position.y=.15;g.add(base);const post=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.6,8),dk);post.position.y=1.0;g.add(post);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,5),M(0x2a2a2e));arm.position.set(0,2.2,.9);arm.rotation.x=-.32;g.add(arm);const cw=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.4),M(0x5a5a5e));cw.position.set(0,1.45,-1.5);g.add(cw);
+  const cam=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.5),dk);cam.position.set(0,2.85,3.1);g.add(cam);g.position.set(24,0,6.8);g.rotation.y=-.5;props.add(g);box(23.5,24.5,6.3,7.3);FLM.jib=g}
+ for(const [x,z,ry,f] of[[13.5,6.5,.8,1],[19.5,4.4,-.3,1],[34,6.8,2.4,1],[45.5,10.6,-2.2,0],[29.6,11.8,3.1,1],[12.8,11.4,.2,0]])cstand(x,z,ry,f);
+ softbox(15.5,11.8,Math.PI*.85);softbox(45.6,4.6,-Math.PI*.6,0xd8e8ff);
+ apple(21.2,11.9);apple(33.6,12.2,2);apple(44.6,7.8,4);
+ {const p=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,3.2,5),M(0x9aa0a8));p.position.set(27.6,1.7,8.6);p.rotation.z=.9;props.add(p);const mic=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.35,8),M(0x5a5a5a));mic.rotation.z=Math.PI/2;mic.position.set(28.95,2.65,8.6);props.add(mic)}
+ for(const [x,z] of[[14,1.6],[44.2,12.6],[22,12.6]])for(let i=0;i<4;i++)B(.4,.12,.2,M(0x7a5a2a),x+(i%2)*.42,Math.floor(i/2)*.12,z,0,false);
+ {const r=B(.22,.22,.1,M(0x3a0808),46.97-.06,3.6,6,0,false);const rl=Pl(.18,.18,new THREE.MeshBasicMaterial({color:0xff2a1a}),46.9,3.6,6,-Math.PI/2);FLM.rolling=rl;sgn(1.0,.26,'#1a1a1a',[['LED VOLUME  >',14,12,'#e7c25a']],46.97,2.6,3.2,-Math.PI/2)}
+
+ /* ================= LED volume ================= */
+ {const cv=document.createElement('canvas');cv.width=512;cv.height=160;const g=cv.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,110);sky.addColorStop(0,'#f2c8a0');sky.addColorStop(1,'#e0905a');g.fillStyle=sky;g.fillRect(0,0,512,160);
+  g.fillStyle='#b8603a';g.beginPath();g.moveTo(0,110);for(let x=0;x<=512;x+=16)g.lineTo(x,92-Math.sin(x*.018)*18-Math.sin(x*.05)*6);g.lineTo(512,160);g.lineTo(0,160);g.fill();
+  g.fillStyle='#9a4a2a';g.beginPath();g.moveTo(0,130);for(let x=0;x<=512;x+=12)g.lineTo(x,118-Math.sin(x*.03+1)*8);g.lineTo(512,160);g.lineTo(0,160);g.fill();
+  for(let i=0;i<5;i++){const x=300+i*34;g.fillStyle='#e8e4dc';g.beginPath();g.arc(x,116,13,Math.PI,0);g.fill();g.fillRect(x-13,116,26,8)}
+  g.fillStyle='#d8d0c0';g.fillRect(120,108,40,12);g.fillStyle='#333';for(let i=0;i<3;i++){g.beginPath();g.arc(126+i*14,122,5,0,7);g.fill()}
+  g.fillStyle='#fff8e8';g.beginPath();g.arc(420,40,10,0,7);g.fill();
+  const tex=new THREE.CanvasTexture(cv);const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000});FLM.ledMat=mat;
+  const p1=new THREE.Mesh(new THREE.PlaneGeometry(17.6,4.6),mat);p1.position.set(57.5,2.6,1.06);props.add(p1);
+  const t2=tex.clone();t2.needsUpdate=true;t2.offset.x=.55;t2.repeat.x=.5;const m2=new THREE.MeshBasicMaterial({map:t2,color:0x000000});FLM.ledMat2=m2;
+  const p2=new THREE.Mesh(new THREE.PlaneGeometry(9.4,4.6),m2);p2.position.set(66.94,2.6,5.6);p2.rotation.y=-Math.PI/2;props.add(p2);
+  const cl=new THREE.Mesh(new THREE.PlaneGeometry(17.6,10),new THREE.MeshBasicMaterial({color:0x000000}));cl.position.set(57.5,5.2,6.5);cl.rotation.x=Math.PI/2;props.add(cl);FLM.ledCeil=cl.material;
+  B(17.8,.3,.2,dk,57.5,0,1.15,0,false);B(18,.15,.25,dk,57.5,4.9,1.15,0,false)}
+ /* rover, astronaut, camera on a dolly */
+ {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,.7,1.3),M(0xd8d0c0));b.position.y=.8;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(1,.5,1.1),M(0xb8b0a0));cab.position.set(.5,1.4,0);g.add(cab);
+  for(const sx of[-.8,0,.8])for(const sz of[-.72,.72]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.2,10),M(0x2a2a2a));w.rotation.x=Math.PI/2;w.position.set(sx,.32,sz);g.add(w)}
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.9,4),steel);ant.position.set(-.8,1.6,.4);g.add(ant);g.position.set(52.5,0,3.6);props.add(g);box(51.3,53.7,2.8,4.4)}
+ {const g=new THREE.Group(),su=M(0xe8e4dc);const t=new THREE.Mesh(new THREE.BoxGeometry(.55,.75,.35),su);t.position.y=1.35;g.add(t);const pk=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.25),M(0xc8c4bc));pk.position.set(0,1.4,-.3);g.add(pk);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),su);h.position.y=1.98;g.add(h);const v=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),LM({color:0xd8a030,shininess:120,specular:0xffffff}));v.position.set(0,1.98,.1);v.scale.z=.6;g.add(v);
+  for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.16,.7,.16),su);a.position.set(s*.37,1.3,0);g.add(a);const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.95,.2),su);l.position.set(s*.14,.5,0);g.add(l)}
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.8,.08,.8),M(0x3ac84a));st.position.y=.04;g.add(st);g.position.set(58.5,0,5.2);g.rotation.y=Math.PI;props.add(g);box(58.1,58.9,4.8,5.6)}
+ for(const s of[-1,1])B(9,.04,.06,M(0x8a8a8a),57.5,0,9.2+s*.3,0,false);
+ {const g=new THREE.Group();const cart=new THREE.Mesh(new THREE.BoxGeometry(.9,.3,.8),dk);cart.position.y=.25;g.add(cart);const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.1,6),dk);post.position.y=.9;g.add(post);const cam=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.55),dk);cam.position.y=1.5;g.add(cam);g.position.set(58.5,0,9.2);props.add(g);box(58,59,8.8,9.6)}
+ softbox(49.6,8.5,Math.PI*.8,0xffd8b0);cstand(64.5,9.8,-2.4,1);apple(54.5,11.5);apple(61.5,11.8,2);
+ /* LED console */
+ {B(1.6,.8,.7,dk,51.6,0,11.0);B(1.7,.04,.75,M(0x3a3a3e),51.6,.8,11.0,0,false);for(const x of[51.1,52.1]){const s=Pl(.5,.32,LM({color:0x1a2a3a,emissive:0x0a1a2a}),x,1.05,10.64,0);s.rotation.x=-.4}
+  sgn(.9,.24,'#111',[['LED PROCESSOR',10,10,'#5affb0']],51.6,1.4,11.37,Math.PI);
+  inter.push({x:51.6,z:10.2,r:1.5,label:()=>{if(S.ledOn)return null;if(S.ledT!=null)return `LED wall booting... hold on! ${Math.max(0,Math.ceil(30-S.ledT))}s`;if(!S.powerOn)return 'LED processor: no power. The generator truck is out on the backlot.';return '[E] Reboot the LED wall'},
+   act:()=>{if(S.ledOn||S.ledT!=null||!S.powerOn)return;filmLedStart()}})}
+ for(const [x,z] of[[52,4.5],[57.5,4.5],[63,4.5],[52,9],[63,9]])FLM.vL.push(dark(lamp(x,z,5.0,0xfff0d8,.6,10,'',true)));
+ sgn(1.6,.42,'#111',[['THE VOLUME',12,13,'#e7c25a'],['STAGE 2  ·  LED WALL',28,8,'#fff']],48.03,3.2,10,Math.PI/2);
+
+ /* ================= G&E cage ================= */
+ for(const [x,z] of[[71,4],[71,9]])FLM.vL.push(dark(lamp(x,z,2.8,0xfff0d8,.55,8,'',true)));
+ for(const z of[2.2,4.4]){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(1.4,.9,.8),M(0x2a2a2e));c.position.y=.55;g.add(c);for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.6,4),steel);p.position.set(-.55+i*.22,1.3,0);g.add(p)}g.position.set(69.4,0,z);props.add(g);box(68.7,70.1,z-.4,z+.4)}
+ for(const [x,z] of[[72.6,6.5],[73.6,7.8],[72.6,9.2]]){const s=Cy(.42,.42,.6,M(0x3a2a1a),x,0,z,12);B(.84,.04,.84,M(0x111111),x,.6,z,0,false)}
+ for(let i=0;i<8;i++)B(.35,.15,.25,M(0x7a5a2a),69+(i%4)*.4,Math.floor(i/4)*.15,11.6,0,false);box(68.8,70.8,11.4,11.8);
+ sgn(1.2,.4,'#1a1a1a',[['G & E CAGE',12,12,'#e7c25a'],['grip & electric',26,8,'#fff']],74.97,2.2,6,-Math.PI/2);
+
+ /* ================= hallway east ================= */
+ for(const x of[52,60,68])lamp(x,14.9,2.75,0xf4f8ff,.55,8,x==60?'flick':'');
+ sgn(1.4,.36,'#1a1a1a',[['THE GRID',12,12,'#e7c25a'],['RIGGERS ONLY',26,8,'#fff']],52.0,2.3,15.97,Math.PI);
+ sgn(1.4,.5,'#1a1a1a',[['MINIATURES',11,9,'#fff'],['ZOMBIE MAKEUP',24,9,'#fff'],['BACKLOT  v',38,10,'#e7c25a']],66.4,2.2,15.97,Math.PI);
+
+ /* ================= the grid (2nd floor, dark until the LED wall is back) ================= */
+ {const gm=LM({map:mk(32,(c,s)=>{c.fillStyle='#0a0a0a';c.fillRect(0,0,s,s);c.fillStyle='#4a4e54';for(let i=0;i<s;i+=4){c.fillRect(i,0,2,s);c.fillRect(0,i,s,1)}}),transparent:false});
+  for(const [x0,x1,z0,z1] of[[48,59,24,28],[52,59,17,24]]){const f=Fl(x1-x0,z1-z0,gm,(x0+x1)/2,(z0+z1)/2,.014);f.material.map.wrapS=f.material.map.wrapT=THREE.RepeatWrapping;f.material.map.repeat.set((x1-x0)/1,(z1-z0)/1)}}
+ for(const [x,z] of[[54,19],[57,19],[54,22],[57,22],[50,25.5],[54,26],[57.5,26]]){const o=lamp(x,z,2.7,0xfff0c8,.6,7,'',false);FLM.gL.push(dark(o));
+  B(.35,.35,.45,dk,x,2.1,z,0,false);B(.02,.6,.02,dk,x,2.45,z,0,false);const lens=Pl(.26,.26,new THREE.MeshBasicMaterial({color:0x3a3020}),x,2.15,z+.23);lens.rotation.x=.4;FLM.gL.push({lensM:lens.material})}
+ for(const z of[17.5,20.5,23.4])B(6.8,.08,.3,M(0x5a5e64),55.5,2.7,z,0,false);
+ for(let i=0;i<5;i++){B(.4,.15,.25,M(0x7a5a2a),48.6+i*.45,0,26.8,0,false)}box(48.3,50.8,26.6,27);
+ {const lad=new THREE.Group();for(const s of[-.2,.2]){const r=new THREE.Mesh(new THREE.BoxGeometry(.04,2.6,.04),M(0xc8a020));r.position.set(s,1.3,0);lad.add(r)}for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.4,.03,.03),M(0xc8a020));r.position.set(0,.2+i*.32,0);lad.add(r)}lad.position.set(58.9,0,25.5);lad.rotation.z=-.15;props.add(lad)}
+ {B(.8,1.2,.5,M(0xc8a020),57.6,0,17.4);B(.6,.4,.06,dk,57.6,1.0,17.67,0,false);const lev=B(.08,.45,.08,M(0xc8201a),57.9,1.25,17.7,0,false);FLM.brakeLever=lev;
+  sgn(.6,.2,'#111',[['WINCH BRAKE',8,8,'#ffd27a']],57.6,1.45,17.68,0);
+  sgn(1.2,.5,'#e8c020',[['THE GRID',12,12,'#111'],['STAGE 3  ·  HARD HATS',28,7,'#111'],['DO NOT DROP THINGS',40,7,'#c8201a']],52.03,1.8,20,Math.PI/2);
+  inter.push({x:57.6,z:18.3,r:1.4,label:()=>{if(S.brake)return null;if(!S.ledOn)return 'Winch brake panel: dead. The LED wall is eating all the power.';return '[E] Release the winch brake'},
+   act:()=>{if(S.brake||!S.ledOn)return;S.brake=true;sfx.click();noise(.5,.3,600);tone(140,.4,'sawtooth',.05);say("CLUNK. The brake lets go. Somewhere below, Jack yells.",3.5);setTimeout(()=>{if(mode=='play'&&!S.luke)lukeSay("WHOA! Okay! Okay! Now get the crank from wardrobe and lower me SLOWLY!",4.5)},1800)}})}
+
+ /* ================= miniatures shop ================= */
+ for(const [x,z] of[[63,19.5],[63,24.5]])lamp(x,z,2.75,0xfff4e0,.7,8,'');
+ {const tb=(x,z,w,d)=>{B(w,.05,d,M(0x7a6a50),x,.85,z,0,false);for(const sx of[-1,1])for(const sz of[-1,1])B(.05,.85,.05,dk,x+sx*(w/2-.08),0,z+sz*(d/2-.08),0,false);box(x-w/2,x+w/2,z-d/2,z+d/2)};
+  tb(63,19.2,4.6,1.4);tb(63,24.2,4.6,1.4);
+  Fl(4.4,.24,M(0x3a3a3a),63,19.2,.9);Fl(4.4,.24,M(0x3a3a3a),63,24.2,.9);
+  const town=(x0,z0,seed)=>{for(let i=0;i<9;i++){const x=x0-2+i*.48+((i*37+seed)%5)*.02,z=z0+((i%2)?-.42:.42),h=.12+((i*13+seed)%7)*.05;
+    B(.32,h,.3,M([0xd8c8a8,0xb85a3a,0x8a9aa8,0xe8e0d0,0x6a7a5a][(i+seed)%5]),x,.875,z,0,false);B(.36,.05,.34,M([0x7a2a1a,0x3a3a3e,0x2a4a2a][(i+seed)%3]),x,.875+h,z,0,false)}
+   for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),M(0x2a5a2a));t.position.set(x0-2.1+i*.85,.97,z0+.62*(i%2?1:-1));props.add(t)}};
+  town(63,19.2,1);town(63,24.2,4);
+  /* the tiny theater with the marquee */
+  B(.6,.32,.4,M(0x8a2a2a),64.6,.875,23.75,0,false);B(.66,.06,.46,M(0x3a1a1a),64.6,1.195,23.75,0,false);
+  const mq=Pl(.4,.11,signM(128,36,'#1a1a1a',[['JAMES 34 · 92',18,14,'#ffd27a']]),64.6,1.12,23.54,0);mq.userData.keep=true;
+  sgn(.34,.06,'#c8201a',[['THE GRID',6,6,'#fff']],64.6,1.26,23.53,0);
+  inter.push({x:64.6,z:22.6,r:1.3,label:()=>S.code?null:'[E] Look closely at the tiny theater',act:()=>{if(S.code)return;S.code=true;sfx.click();say('The tiny marquee reads "JAMES 34 · 92". A sticky note under it: "GRID CODE". 3492.',4.5)}});
+  /* a half-built castle on the workbench */
+  B(.9,.8,2.4,M(0x6a5a40),60.6,0,25.4);B(.3,.5,.3,M(0xc8c8d0),60.6,.8,24.8,0,false);B(.25,.7,.25,M(0xc8c8d0),60.6,.8,25.6,0,false);const sp=new THREE.Mesh(new THREE.ConeGeometry(.17,.3,6),M(0x6a8ab8));sp.position.set(60.6,1.65,25.6);props.add(sp);
+  for(let i=0;i<4;i++)Cy(.05,.05,.08,M([0xc8201a,0x2a6ac8,0xe8c020,0x2a8a3a][i]),60.4+(i%2)*.3,.8,24.2+Math.floor(i/2)*.25,8,false);
+  sgn(1.4,.4,'#1a1a1a',[['MINIATURES',12,12,'#e7c25a'],['do NOT step on the city',26,7,'#fff']],60.03,2.1,21,Math.PI/2);
+  for(const [x,z] of[[62,21.6],[64.6,21.8]])Fl(.6,.5,LM({map:T2.pool,transparent:true,depthWrite:false}),x,z,.009)}
+
+ /* ================= zombie makeup ================= */
+ for(const z of[19.5,24.5])lamp(72,z,2.75,0xfff4e0,.6,8,z==24.5?'flick':'');
+ for(const z of[18.2,20.8,23.4,26.0]){B(.5,.75,1.4,wd,74.6,0,z);Pl(.05,.05,M(0x111111),74.9,1.4,z);const mir=Pl(1.0,.7,M(0xc8d4dc),74.95,1.45,z,-Math.PI/2);
+  for(let b=0;b<5;b++){const bl=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),new THREE.MeshBasicMaterial({color:0xfff2c0}));bl.position.set(74.93,1.85,z-.4+b*.2);props.add(bl)}
+  chairP(73.6,z,0x2a2a2a);B(.12,.15,.12,M(0xc8201a),74.5,.75,z+.5,0,false)}
+ {for(let i=0;i<4;i++){Cy(.02,.02,.5,dk,70.6+i*.55,.9,17.4,5,false);const h=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),M([0x9aa28c,0xb8a080,0x8f968c,0xc8a888][i]));h.position.set(70.6+i*.55,1.5,17.4);props.add(h)}B(2.4,.05,.35,wd,71.4,.9,17.4,0,false);B(2.4,.9,.05,wd,71.4,0,17.2,0,false)}
+ Cy(.25,.22,.4,M(0x9a1a10),70.6,0,26.6,10);Fl(.8,.6,LM({map:T2.pool,transparent:true,depthWrite:false}),71,25.9,.009);
+ sgn(1.2,.4,'#1a1a1a',[['ZOMBIE MAKEUP',12,11,'#c8201a'],['(some are real)',26,8,'#fff']],70.03,2.2,21.5,Math.PI/2);
+
+ /* ================= backlot (outdoors) ================= */
+ for(const [x,z] of[[45,33],[56,36],[66,32],[72,39]]){Cy(.06,.08,6,M(0x7a7a80),x,0,z,6);B(1.2,.5,.3,M(0x3a3a3e),x,6,z,0,false);lamp(x,z+.4,6.3,0xfff0d8,1.0,14,x==56?'flick':'',false)}
+ /* generator truck */
+ {const g=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,4.6),M(0xe8e4d8));bx.position.set(0,1.75,-.6);g.add(bx);const cab=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.7,1.6),M(0xc8201a));cab.position.set(0,1.35,2.6);g.add(cab);
+  const ws=new THREE.Mesh(new THREE.PlaneGeometry(2,.6),M(0x1a2430));ws.position.set(0,1.75,3.41);g.add(ws);for(const [sx,sz] of[[-1.05,2.6],[1.05,2.6],[-1.05,-1.6],[1.05,-1.6],[-1.05,-.4],[1.05,-.4]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,12),M(0x1a1a1a));w.rotation.z=Math.PI/2;w.position.set(sx,.42,sz);g.add(w)}
+  const lbl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.6),new THREE.MeshBasicMaterial({map:signM(256,48,'#e8e4d8',[['GENNY 2  ·  MIDNIGHT STUDIOS',24,16,'#1a1a1a']]).map}));lbl.position.set(-1.21,2.4,-.6);lbl.rotation.y=-Math.PI/2;g.add(lbl);
+  const pn=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,1.3),M(0x5a5e64));pn.position.set(-1.23,1.2,-.6);g.add(pn);const lv=new THREE.Mesh(new THREE.BoxGeometry(.08,.3,.08),M(0xc8201a));lv.position.set(-1.28,1.3,-.9);g.add(lv);FLM.genLever=lv;
+  g.position.set(51,0,33.2);props.add(g);box(49.7,52.3,30.4,36.2);FLM.gen=g;
+  cable([[49.7,32.6],[46,31],[42,30.2],[40,29.6]]);
+  inter.push({x:49.2,z:32.6,r:1.5,label:()=>S.powerOn?null:'[E] Start the generator truck',act:()=>{if(S.powerOn)return;S.powerOn=true;sfx.click();noise(1.0,.35,90);for(const o of FLM.vL){o.base=o.p0;o.off=false}
+   say("GENNY 2 coughs and roars. Lights are coming up across the lot.",4)}})}
+ /* the fake city street: facades braced from behind */
+ for(const [x,lab,col] of[[57,'DELI',0x8a4a3a],[61.2,'PAWN',0x5a6a7a],[65.4,'HOTEL',0x6a5a3a],[69.6,'BAR',0x3a2a2a]]){B(4,4.4,.2,M(col),x,0,35.2);sgn(3,.5,'#2a1a10',[[lab,32,22,'#f2e8c8']],x,3.7,35.31,0);
+  for(let i=0;i<2;i++)Pl(.9,1.0,M(0x1a2430),x-1+i*2,2.2,35.31);Pl(.8,1.8,M(0x3a2a1a),x,.9,35.31);
+  for(const sx of[-1.5,1.5]){const br=B(.08,4.0,.08,wd,x+sx,0,36.1,0,false);br.rotation.x=-.45;B(.4,.2,.3,M(0x7a5a2a),x+sx,0,36.9,0,false)}}
+ box(55,71.6,35.05,35.35);
+ /* rain tower */
+ {Cy(.08,.1,6.2,steel,44,0,38.5,6);B(.08,.08,4,steel,44,6.1,37,0,false);const rm=M(0x9ac0e8);for(let i=0;i<24;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.015,.5,.015),new THREE.MeshBasicMaterial({color:0xa8c8f0,transparent:true,opacity:.55}));d.position.set(43.5+Math.random(),Math.random()*6,35.4+Math.random()*3.2);props.add(d);FLM.rain.push(d)}
+  Fl(2,3.6,LM({color:0x3a4a5a,transparent:true,opacity:.35,depthWrite:false}),44,37,.01);box(43.85,44.15,38.35,38.65);sgn(1,.3,'#1a1a1a',[['RAIN TOWER',12,11,'#9ac8ff']],44,1.6,38.67,0)}
+ /* water tower */
+ {for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]])Cy(.08,.08,5.4,steel,72+sx*1.1,0,39+sz*1.1,6,false);box(70.7,73.3,37.7,40.3);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,2.0,16),LM({color:0x8a8e94}));t.position.set(72,6.4,39);props.add(t);const top=new THREE.Mesh(new THREE.ConeGeometry(1.7,.8,16),M(0x6a6e74));top.position.set(72,7.8,39);props.add(top);
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.7),new THREE.MeshBasicMaterial({map:signM(256,72,'#8a8e94',[['MIDNIGHT',22,22,'#1a1a1a'],['STUDIOS',52,20,'#c8201a']]).map,transparent:true}));lb.position.set(72,6.4,37.38);lb.rotation.y=Math.PI;props.add(lb);const lb2=lb.clone();lb2.position.set(70.38,6.4,39);lb2.rotation.y=-Math.PI/2;props.add(lb2)}
+ /* golf cart, dumpster, porta-john */
+ {const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,.5,2.2),M(0xe8e8e2));b.position.y=.55;g.add(b);const rf=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,1.6),M(0x1a1a1a));rf.position.set(0,1.9,.1);g.add(rf);for(const sz of[-.6,.8])for(const sx of[-.55,.55]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.4,4),steel);p.position.set(sx,1.2,sz);g.add(p)}
+  for(const [sx,sz] of[[-.6,-.75],[.6,-.75],[-.6,.75],[.6,.75]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.12,10),dk);w.rotation.z=Math.PI/2;w.position.set(sx,.2,sz);g.add(w)}g.position.set(62,0,30.6);g.rotation.y=Math.PI/2;props.add(g);box(60.9,63.1,30,31.2)}
+ B(1.8,1.3,1.1,M(0x2a5a3a),73.6,0,30.4);box(72.7,74.5,29.8,31);porta(41.2,40.7,true);
+ sgn(2,.5,'#1a1a1a',[['BACKLOT',16,16,'#e7c25a'],['NEW YORK STREET  ·  GENNY  ·  WATER TOWER',36,7,'#fff']],68.5,3.2,29.03,0);
+}
+
+function filmLedStart(){S.ledT=0;S.loud=Math.max(S.loud||0,1);sfx.click();noise(.8,.3,200);
+ say("The LED wall starts booting. It's lighting up the whole stage, and every extra on the lot can see it.",4.5);
+ const n=Math.round(8*DF.count),sp=[[14,6],[30,11.5],[44,9],[72,6],[20,3],[38,12]];
+ S.ledQ=[];for(let i=0;i<n;i++)S.ledQ.push({t:1.5+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}
+
+function filmTick(dt){if(!LV||LV.id!=='film'||!FLM)return;const t=S.t;
+ if(FLM.rolling)FLM.rolling.material.color.setHex(Math.sin(t*3)>0?0xff2a1a:0x5a0a06);
+ for(const d of FLM.rain){d.position.y-=dt*9;if(d.position.y<.1)d.position.y=6}
+ if(FLM.jib)FLM.jib.rotation.y=-.5+Math.sin(t*.25)*.35;
+ if(FLM.genLever)FLM.genLever.rotation.x=S.powerOn?-.9:.4;
+ if(FLM.brakeLever)FLM.brakeLever.rotation.z=S.brake?1.1:0;
+ if(S.powerOn&&FLM.gen){FLM.gen.position.x=51+(Math.random()-.5)*.012;FLM.gc=(FLM.gc||0)-dt;if(FLM.gc<=0){FLM.gc=.16;const d=Math.hypot(P.x-51,P.z-33);if(d<18)tone(50,.1,'square',.022*(1-d/18))}}
+ /* LED wall: off, booting (glitches), on */
+ const lm=FLM.ledMat,lm2=FLM.ledMat2;
+ if(S.ledT!=null&&!S.ledOn){S.ledT+=dt;$('wave').textContent=`LED WALL: ${Math.max(0,Math.ceil(30-S.ledT))}s`;
+  const k=Math.random()<.3?0:Math.min(1,S.ledT/30)*(.5+Math.random()*.5),col=new THREE.Color().setHSL(Math.random(),.6,.5).lerp(new THREE.Color(1,1,1),S.ledT/30);
+  lm.color.copy(col).multiplyScalar(k);lm2.color.copy(lm.color);lm.map.offset.x=Math.random()<.1?Math.random()*.05:0;
+  while(S.ledQ&&S.ledQ.length&&S.ledQ[0].t<=S.ledT){const q=S.ledQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.4,zombies.length,true,q.type);if(zb){if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}}
+  if(S.ledT>=30){S.ledOn=true;$('wave').textContent='';lm.color.setHex(0xffffff);lm2.color.setHex(0xffffff);lm.map.offset.x=0;sfx.door();
+   for(const o of FLM.gL){if(o.lensM)o.lensM.color.setHex(0xfff0c8);else{o.base=o.p0;o.off=false}}
+   say("The LED wall comes up: Mars, in all its glory. The grid lights kick on.",4)}}
+ else if(S.ledOn){lm.color.setScalar(.92+Math.sin(t*7)*.02);lm2.color.copy(lm.color)}}
+
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='film'){S.powerOn=false;S.code=false;S.ledOn=false;S.ledT=null;S.brake=false;DECO.push(filmTick)}}}
+
+/* Julian's forest: real cover, so he has to work for it */
+function filmArenaCover(){const dk=M(0x1a1a1a),wd=LM({color:0x8a6a48}),rock=LM({color:0x5a5650});
+ const boulder=(x,z,r)=>{const b=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),rock);b.position.set(x,r*.7,z);b.scale.y=.8;b.rotation.y=x;props.add(b);box(x-r*.8,x+r*.8,z-r*.8,z+r*.8)};
+ boulder(17.2,31.6,1.0);boulder(32.6,30.8,.9);boulder(21.0,40.7,.9);boulder(25.0,33.0,.6);
+ {const lg=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,3.2,9),LM({color:0x3a2a1a}));lg.rotation.z=Math.PI/2;lg.position.set(30.5,.34,40.2);props.add(lg);box(28.9,32.1,39.85,40.55)}
+ const flat=(x,z,len,alongX)=>{const w=alongX?len:.12,d=alongX?.12:len;B(w,2.6,d,LM({color:0x3a3430}),x,0,z);for(const s of[-1,1]){const br=B(.06,2.4,.06,wd,x+(alongX?s*len*.4:.4),0,z+(alongX?.4:s*len*.4),0,false);br.rotation[alongX?'x':'z']=alongX?-.25:.25}};
+ flat(21.6,35.6,2.4,false);flat(30.0,34.2,2.4,true);flat(17.4,37.4,2.0,true);
+ {const g=new THREE.Group();for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.6),LM({color:0x6a5a3a,side:THREE.DoubleSide}));p.position.set(s*.5,.7,0);p.rotation.y=Math.PI/2;p.rotation.x=s*.55;g.add(p)}g.position.set(34.8,0,40.0);props.add(g);box(34,35.6,38.9,41.1)}
+ for(const [x,z] of[[13.6,31.2],[37.6,32.6]])for(let i=0;i<3;i++)B(.5,.2,.3,MT(T.wood),x,i*.2,z,(i%2)*.4,i==0);
+ navDirty=true}
+{const _af=arenaFilm;arenaFilm=function(){_af.apply(this,arguments);filmArenaCover()}}
+
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
 LEVELS.sort((a,b)=>a.dungeon-b.dungeon);selectLevel(0);build();requestAnimationFrame(loop);
