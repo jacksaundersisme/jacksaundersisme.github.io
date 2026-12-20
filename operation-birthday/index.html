@@ -1572,7 +1572,7 @@ function candle(x,y,z){const g=new THREE.Group();const b=new THREE.Mesh(new THRE
 function candlesGot(){try{return JSON.parse(localStorage.getItem('opbday_candles')||'[]')}catch(e){return []}}
 function wheelchair(x,z,ry,tip){const g=new THREE.Group(),st=M(0x9aa0a8),blk=M(0x1a1a1a),seat=M(0x2a3a5a);const a=(geo,m,px,py,pz,rx=0,rz=0)=>{const me=new THREE.Mesh(geo,m);me.position.set(px,py,pz);me.rotation.set(rx,0,rz);g.add(me);return me};
  a(new THREE.BoxGeometry(.46,.05,.44),seat,0,.48,0);a(new THREE.BoxGeometry(.46,.46,.04),seat,0,.74,-.22);for(const s of[-1,1]){a(new THREE.CylinderGeometry(.3,.3,.03,12),blk,s*.27,.3,-.05,0,Math.PI/2);a(new THREE.CylinderGeometry(.26,.26,.035,12),st,s*.29,.3,-.05,0,Math.PI/2);a(new THREE.CylinderGeometry(.06,.06,.03,8),blk,s*.19,.06,.25,0,Math.PI/2);a(new THREE.BoxGeometry(.03,.5,.03),st,s*.22,.75,-.24);a(new THREE.BoxGeometry(.03,.03,.25),st,s*.22,.98,-.33)}
- g.position.set(x,0,z);g.rotation.y=ry;if(tip){g.rotation.z=1.4;g.position.y=.25}props.add(g);box(x-.4,x+.4,z-.4,z+.4);return g}
+ g.position.set(x,0,z);g.rotation.y=ry;if(tip){g.rotation.z=1.4;g.position.y=.25}props.add(g);box(x-.3,x+.3,z-.3,z+.3);return g}
 function tripodLight(x,z,ry,col=0xfff2d0,i=1.1){const g=new THREE.Group(),dk=M(0x2a2a2a);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(.035,1.9,.035),dk);const a=k*2.094;l.position.set(Math.sin(a)*.32,.92,Math.cos(a)*.32);l.rotation.set(-Math.cos(a)*.33,0,Math.sin(a)*.33);g.add(l)}
  const hd=new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.18),M(0xe8c020));hd.position.set(0,1.95,0);g.add(hd);const fc=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({color:col}));fc.position.set(0,1.95,.095);g.add(fc);
  g.position.set(x,0,z);g.rotation.y=ry;props.add(g);box(x-.35,x+.35,z-.35,z+.35);const L=lamp(x+Math.sin(ry)*.6,z+Math.cos(ry)*.6,2.2,col,i,10,'',false);fc.userData.light=L;shootStatic.push(fc);brk(fc,'lamp',{o:L});return g}
@@ -1637,7 +1637,7 @@ function decorHosp(){const dark=M(0x222222),steel=M(0x9aa0a8),wood=MT(T.wood);
  {const st=mk(64,(c,s)=>{c.fillStyle='#202028';c.fillRect(0,0,s,s);c.fillStyle='#8ab0c8';c.fillRect(6,6,38,52);for(let r=0;r<5;r++)for(let k=0;k<4;k++){c.fillStyle=['#e83a2a','#f0c818','#2a8ae8','#e88a2a','#2ab85a'][(r+k)%5];c.fillRect(8+k*9,8+r*10,7,7)}c.fillStyle='#111';c.fillRect(48,10,10,20);c.fillStyle='#c8201a';c.fillRect(48,40,10,8)});const vm=new THREE.Mesh(new THREE.BoxGeometry(.8,1.85,.9),[M(0x1a1a24),MB(st),M(0x1a1a24),M(0x1a1a24),M(0x1a1a24),M(0x1a1a24)]);vm.position.set(13.58,.925,3.2);props.add(vm);box(13.18,13.98,2.75,3.65);brk(vm,'screen')}
  /* barricade at the east end of the corridor */
  {const gu=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,1.9),M(0xe8eef0));top.position.y=.7;gu.add(top);const fr=new THREE.Mesh(new THREE.BoxGeometry(.6,.05,1.8),steel);fr.position.y=.35;gu.add(fr);gu.position.set(45.6,0,12);gu.rotation.set(0,.2,1.2);}
- wheelchair(44.9,11.6,2.2,true);wheelchair(12.6,9.3,-.6);wheelchair(30,11.75,.4);
+ wheelchair(44.9,12.0,2.2,true);wheelchair(12.6,9.3,-.6);wheelchair(30,12.0,.4);
  /* phones off the hook at the nurses hub */
  for(const [x,z] of[[22.4,16.4],[25.1,19.6]]){B(.18,.06,.22,dark,x,1.05,z,0,false);const h=B(.06,.2,.05,dark,x+.12,.85,z+(z<18?-.33:.33),0,false);h.rotation.x=.3;B(.01,.25,.01,dark,x+.1,.9,z+(z<18?-.2:.2),0,false)}
  /* Phil's diploma and nameplate */
@@ -1867,9 +1867,10 @@ function bossTick(dt){if(!S.bossOn){S.bossHold=Math.max(0,(S.bossHold||0)-dt);if
 function bossDown(zb){if(!S.bossHurt)achGet('untouch');S.bossOpen=true;navDirty=true;$('bossbar').classList.remove('p2');if(LV.boss.afterDown)LV.boss.afterDown();if(LV.boss.onDown){LV.boss.onDown(zb);return}S.bossDead=true;bossSay(LV.boss.death,3);S.exitOpen=true;navDirty=true;musicStop();$('bossbar').hidden=true;sfx.door();setTimeout(()=>{sfx.fanfare();const A=ALLIES.find(a=>a===luke?S.luke&&!a.down:!a.down);if(A===luke)lukeSay(LV.boss.win,5);else say(`${LV.boss.name} is down. The exit is open!`,5)},3200)}
 function bossCharge(z,c,dt,dP){if(LV.boss.noCharge)return false;z.chargeCd-=dt;
  if(z.chg>0){z.chg-=dt;const ok=move(z,z.x+z.cdx*7.5*dt,z.z+z.cdz*7.5*dt,z.r||.35);z.ph+=dt*13;c.g.rotation.y=Math.atan2(z.cdx,z.cdz);c.body.rotation.x=.45;c.armL.rotation.x=c.armR.rotation.x=-1.3;c.hipL.rotation.x=Math.sin(z.ph)*1.1;c.hipR.rotation.x=-Math.sin(z.ph)*1.1;c.g.position.set(z.x,0,z.z);
+  if(!z.hitC){for(const A of ALLIES){if(A.down||(A===luke&&!S.luke))continue;if(Math.hypot(A.x-z.x,A.z-z.z)<1.6){z.hitC=true;hurtFriend((LV.boss.slam?2.5:2)*DF.dmg,z,A);for(let i=0;i<8;i++)move(A,A.x+z.cdx*.3,A.z+z.cdz*.3,.25);S.shake=Math.max(S.shake||0,.4);z.chg=0;z.wait=.9;break}}}
   if(dP<1.8&&!z.hitC){z.hitC=true;const kx=(P.x-z.x)/(dP||1),kz=(P.z-z.z)/(dP||1);const kp=LV.boss.slam?17:14;S.kb={vx:kx*kp,vz:kz*kp,t:0};if(LV.boss.slam){say('TAKEDOWN!',1.5);S.shake=1.2}hurt((LV.boss.slam?2.5:2)*DF.dmg,z);S.shake=Math.max(S.shake||0,.8);z.chg=0;z.wait=.9}
   if(ok<2&&z.chg>0){z.chg=0;z.stag=1.6;z.selfStun=1.6;sfx.thud(z);S.shake=Math.max(S.shake||0,.5);say(LV.boss.short.replace(/^./,m=>m.toUpperCase())+' is stunned! Aim for the head!',2.5)}if(z.chg<=0){z.chargeCd=(z.p3?2.2:5)+Math.random()*(z.p3?1.5:3);c.body.rotation.x=0;z.wait=Math.max(z.wait||0,z.p3?1.1:1.5)}return true}
- if(z.chargeCd<=0&&z.stag<=0&&dP>3.5&&dP<14&&los(z.x,z.z,P.x,P.z)){z.chg=1.3;if(Math.random()<.5)bossSay(LV.boss.taunts[Math.random()*LV.boss.taunts.length|0],2.5);z.hitC=false;z.cdx=(P.x-z.x)/dP;z.cdz=(P.z-z.z)/dP;sfx.scream(z);return true}
+ const CT=(z.tgt&&!z.tgt.down)?z.tgt:P,dT=Math.hypot(CT.x-z.x,CT.z-z.z);if(z.chargeCd<=0&&z.stag<=0&&dT>3.5&&dT<14&&los(z.x,z.z,CT.x,CT.z)){z.chg=1.3;if(Math.random()<.5)bossSay(LV.boss.taunts[Math.random()*LV.boss.taunts.length|0],2.5);z.hitC=false;z.cdx=(CT.x-z.x)/dT;z.cdz=(CT.z-z.z)/dT;sfx.scream(z);return true}
  return false}
 
 /* ---------- arenas and extra decor ---------- */
@@ -5049,7 +5050,7 @@ function walkDist(z,who){const sx=who.x-z.x,sz=who.z-z.z,straight=Math.hypot(sx,
 function zTarget(z){const cands=[P];for(const A of ALLIES)if(!A.down&&!(A===luke&&!S.luke))cands.push(A);
   let best=null,bd=1e9;const ds=new Map();for(const c of cands){const d=walkDist(z,c);ds.set(c,d);if(d<bd){bd=d;best=c}}
   let cur=z.tgt&&ds.has(z.tgt)?z.tgt:null;
-  if(z._shotT!==undefined&&S.t-z._shotT<.15){z._shotT=undefined;if(ds.get(P)<=(cur?ds.get(cur):bd)+TGT_SHOT){cur=P;z._lockT=S.t+3}}
+  if(z.boss)z._shotT=undefined;if(z._shotT!==undefined&&S.t-z._shotT<.15){z._shotT=undefined;if(ds.get(P)<=(cur?ds.get(cur):bd)+TGT_SHOT){cur=P;z._lockT=S.t+3}}
   const locked=cur===P&&z._lockT>S.t&&ds.get(P)<=bd+TGT_SHOT;if(!locked&&(!cur||(best!==cur&&bd+TGT_STICK<ds.get(cur))))cur=best;
   z.tgt=cur;return cur===P?null:cur}
 {const _dz=damageZombie;damageZombie=function(zb,dmg,byPlayer,head){if(byPlayer&&zb)zb._shotT=S.t;return _dz.apply(this,arguments)}}
