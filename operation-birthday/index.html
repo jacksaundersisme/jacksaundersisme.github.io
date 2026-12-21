@@ -2983,9 +2983,9 @@ function lukeSay(t,sec=5){say(`${LV.name.toUpperCase()}: "${t}${LV.friend=='luke
 const WT0=3.4;
 function startWave(){
  S.wave=1;S.power=false;S.waveT=0;sfx.powerdown();lukeSay(LV.lines.wave,5);
- const comp='rwrwrbwrwrwrwwrbrwrw';musicStart();
+ const comp='rwrrbwrwrrwbrwrbrwrr';musicStart();
  const sp=LV.waveSpawns;
- const nW=Math.round(comp.length*(1+.4*activeParty().length)*DF.count);for(let i=0;i<nW;i++)S.waveQ.push({t:WT0+.6+i*.9*Math.sqrt(comp.length/nW),p:sp[i%sp.length],type:comp[i%comp.length]});
+ const nW=Math.round(comp.length*1.25*(1+.4*activeParty().length)*DF.count);for(let i=0;i<nW;i++)S.waveQ.push({t:WT0+.6+i*.675*Math.sqrt(comp.length/nW),p:sp[i%sp.length],type:comp[i%comp.length]});
  S.waveLeft=nW;
 }
 let msgTimer=0;
