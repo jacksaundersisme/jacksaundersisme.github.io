@@ -3027,7 +3027,7 @@ function setMode(m){
  const f=document.querySelector(`#${m} button:not(.soon)`);if(f)f.focus({preventScroll:true});
 }
 function lock(){try{const p=canvas.requestPointerLock&&canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-let amb=null;function startAmb(){if(!AC||amb)return;const g=AC.createGain();g.gain.value=.03;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=200;f.connect(g).connect(AC.destination);for(const fr of[55,55.6,82.4]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start()}const lfo=AC.createOscillator();lfo.frequency.value=.07;const lg=AC.createGain();lg.gain.value=110;lfo.connect(lg).connect(f.frequency);lfo.start();amb=g}
+let amb=null;function startAmb(){return;if(!AC||amb)return;const g=AC.createGain();g.gain.value=.03;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=200;f.connect(g).connect(AC.destination);for(const fr of[55,55.6,82.4]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start()}const lfo=AC.createOscillator();lfo.frequency.value=.07;const lg=AC.createGain();lg.gain.value=110;lfo.connect(lg).connect(f.frequency);lfo.start();amb=g}
 function startGame(){audio();startAmb();build();computeFlow();setMode('play');updAmmo();say(LV.startMsg,7);lock()}
 function closeCard(){if(mode=='get'){setMode('play');lock()}else if(mode=='ally'){setMode('play');updAllies();if(LV.lines.freed&&LV.lines.freed!==LV.rescueLine)lukeSay(LV.lines.freed,4);setTimeout(()=>{if(mode=='play'||mode=='pause')startWave()},3500);lock()}}
 $('bStart').onclick=()=>{audio();setMode('chars')};
