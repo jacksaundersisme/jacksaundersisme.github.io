@@ -6334,7 +6334,8 @@ function sxData(){const F=sxF,G=sxG,pt=p=>{p[0]=F(p[0]);p[1]=G(p[1])};
  const B=LV.boss;B.door.x=F(B.door.x);B.door.z=G(B.door.z);pt(B.spawn);B.zs.forEach(pt);B.adds.forEach(pt);
  B.area=[F(B.area[0]),F(B.area[1]),G(B.area[2]),G(B.area[3])];
  const rk=o=>{const n={};for(const k in o){const [c,r]=k.split(',').map(Number);n[sxC(c)+','+sxR(r)]=o[k]}return n};
- LV.doorNames=rk(LV.doorNames);LV.lockDoors=rk(LV.lockDoors)}
+ LV.doorNames=rk(LV.doorNames);LV.lockDoors=rk(LV.lockDoors);
+ /* Tow Driver starts beside the junker, not in it */B.spawn=[39.8,41.5]}
 /* doors are rebuilt on the new grid, so remember what buildDoors made */
 {const _bd=buildDoors;buildDoors=function(){const p0=props.children.length,i0=inter.length,b0=boxes.length;_bd();
   if(LV&&LV.id==='shop'&&!SX.on)SX.doorRec={objs:props.children.slice(p0),inters:inter.slice(i0),boxes:boxes.slice(b0)}}}
@@ -6370,7 +6371,7 @@ function shopStretch(){
  for(const o of props.children.slice())consider(o,0);
  for(const o of world.children.slice())consider(o,0);
  /* 3. clusters of touching things move together */
- const cl=items.filter(i=>i.mode=='clu'),n=cl.length,par=cl.map((_,i)=>i),fd=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},m=.04;
+ const cl=items.filter(i=>i.mode=='clu'),n=cl.length,par=cl.map((_,i)=>i),fd=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},m=.15;
  for(let i=0;i<n;i++){const a=cl[i].b;for(let j=i+1;j<n;j++){const c=cl[j].b;
   if(a[0]-m<c[3]&&c[0]-m<a[3]&&a[2]-m<c[5]&&c[2]-m<a[5]&&a[1]-m<c[4]&&c[1]-m<a[4]){const x=fd(i),y=fd(j);if(x!==y)par[x]=y}}}
  const groups={};cl.forEach((it,i)=>{(groups[fd(i)]||(groups[fd(i)]=[])).push(it)});
@@ -6423,6 +6424,10 @@ function shopStretch(){
 /* ---- round 57: what goes in the new space (new-grid coordinates) ---- */
 {const L=LEVELS.find(l=>l.id=='shop');L.walls=Object.assign({},L.walls,{v:'rawc'});L.floors=Object.assign({},L.floors,{v:'conc'})}
 const SX_SVC='23,41';
+/* nudge a zombie that ended up inside a prop to the nearest open floor */
+function sxFree(x,z,r=.32){if(!blocked(x,z,r))return [x,z];const e0=elevAt(x,z)||0;
+ for(let d=.25;d<=5;d+=.25)for(let a=0;a<16;a++){const t=a/16*Math.PI*2,nx=x+Math.cos(t)*d,nz=z+Math.sin(t)*d;if(!blocked(nx,nz,r)&&Math.abs((elevAt(nx,nz)||0)-e0)<.3)return [nx,nz]}return [x,z]}
+{const _sz=spawnZombie;spawnZombie=function(x,z,...a){if(SX.on&&LV&&LV.id==='shop'){[x,z]=sxFree(x,z)}return _sz.call(this,x,z,...a)}}
 function shopNew(){
  const steel=M(0x5a6068),dark=M(0x26282c),red=M(0xc8201a),yel=M(0xd8b020),card=MT(T.box),wood=LM({map:T.wood}),tire=M(0x151515);
  const tires=(x,z,n,r=.34)=>{for(let i=0;i<n;i++)Cy(r,r,.24,tire,x,i*.25,z,10,i==0)};
@@ -6499,13 +6504,14 @@ function shopNew(){
  LV.lockDoors=Object.assign({},LV.lockDoors,{[SX_SVC]:{open:()=>!!S.svcOpen,get msg(){return P.x>23.5?null:"It won't budge. Something's barring it from the other side."}}});
  {const bar=new THREE.Group();const bm=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,2.5),M(0x4a4e54));bar.add(bm);bar.position.set(23.68,1.15,42);world.add(bar);
   for(const z of[40.85,43.15]){B(.12,.3,.14,dark,23.66,1.0,z,0,false)}
-  let fall=-1;DECO.push(dt=>{if(fall<0)return;fall+=dt;bar.position.y=Math.max(.06,1.15-fall*fall*9);bar.position.x=23.68+Math.min(.5,fall*1.2);bar.rotation.x=Math.min(1.2,fall*2.5);if(fall>1.2)fall=-2});
+  let fall=-1;DECO.push(dt=>{if(fall<0)return;fall+=dt;bar.position.y=Math.max(.07,1.15-fall*fall*9);bar.position.x=23.68+Math.min(.45,fall*1.2);bar.rotation.z=Math.min(Math.PI/2,fall*6);if(fall>4){bar.visible=false;fall=-2}});
   inter.push({x:24.45,z:42,r:1.3,label:()=>S.svcOpen||P.x<23.6?null:'[E] Lift the bar off the door',act:()=>{if(S.svcOpen||P.x<23.6)return;S.svcOpen=true;fall=0;navDirty=true;try{clank();sfx.thud({x:23.7,z:42,y:1})}catch(e){}
    say('The bar clangs to the floor. This door leads back into the parts warehouse.',3.5)}})}
  medkit(24.6,40.5);
  /* about 20% more of them */
  const extra=[[49,36,'w'],[38,50,'d'],[25,46.5,'w'],[13.8,25,'w'],[19.4,44.4,'d'],[22.5,15.8,'w'],[43,13,'r'],[58.2,23.4,'w'],[28.6,26,'d'],[59.2,7.6,'w'],[33,50,'w'],[6,45,'w']];
  const n=Math.round(zombies.length*.2);for(let i=0;i<Math.min(n,extra.length);i++){const [x,z,t]=extra[i];spawnZombie(x,z,zombies.length,false,t)}
+ for(const zb of zombies){if(zb.dead)continue;const [nx,nz]=sxFree(zb.x,zb.z);if(nx!==zb.x||nz!==zb.z){zb.x=zb.lx=nx;zb.z=zb.lz=nz;zb.c.g.position.x=nx;zb.c.g.position.z=nz}}
  navDirty=true}
 /* a barred or keypad-locked door is a wall to the zombies' pathing (until it opens) */
 {const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);if(!LV||LV.id!=='shop'||!NAV)return;
