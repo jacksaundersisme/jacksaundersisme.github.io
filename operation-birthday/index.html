@@ -6291,6 +6291,9 @@ function hollowChest(g,hinge,m,icon){
  else{const red=glow(0xc8281e),st=glow(0x9aa0a8);const h1=add(it,.22,.03,.04,red,-.06,.016,.035),h2=add(it,.22,.03,.04,red,-.06,.016,-.035);h1.rotation.y=-.18;h2.rotation.y=.18;add(it,.14,.032,.05,st,.12,.017,0);it.rotation.y=.6}
  it.traverse(o=>{if(o.isMesh)o.userData.noShadow=true});
  return it}
+/* round 63: a short, punchy thunk when a nail lands, same volume at any distance */
+{const _ph2=sfx.projHit;sfx.projHit=function(z,type){_ph2.call(this,z,type);if(type!=='nails'||!AC)return;const t=AC.currentTime,d=out(undefined,undefined,.12);
+ nz(d,t,.018,'highpass',2600,1,.35,.001);osc(d,t,.07,'square',220,85,.09);nz(d,t+.005,.09,'lowpass',520,1,.42,.002)}}
 
 /* ===================== round 57: Luke's shop gets about 1.3x bigger =====================
    The level is still built from the old layout (all the prop code uses the old numbers),
