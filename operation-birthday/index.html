@@ -961,12 +961,13 @@ function finishBuilding(){
   lens.position.set(x,e+h-.043,z);world.add(lens);fixtureSignals.push([flag,status])
  }
  if(LV.id==='cons'){
-  for(const x of [26.05,27.95])for(let j=0;j<=4;j++)block(x,3.6*j/4,9+7*j/4,.05,1,.05,frame);
-  for(let i=0;i<19;i++)block(27,(i+1)*3.6/19+.001,9+i*7/19+.023,1.88,.006,.039,i%3===0?band:lip);
-  for(const x of [25.72,28.28])block(x,0,8.93,.16,3.6,.13,frame);
-  block(27,3.02,8.94,2.66,.55,.13,frame);
+  const ST=LV.stairs[0],sx0=ST.c0,sx1=ST.c1+1,sz0=ST.r0,sL=ST.r1+1-ST.r0,scx=(sx0+sx1)/2;
+  for(const x of [sx0+.05,sx1-.05])for(let j=0;j<=4;j++)block(x,3.6*j/4,sz0+sL*j/4,.05,1,.05,frame);
+  for(let i=0;i<19;i++)block(scx,(i+1)*3.6/19+.001,sz0+i*sL/19+.023,1.88,.006,.039,i%3===0?band:lip);
+  for(const x of [sx0-.28,sx1+.28])block(x,0,sz0-.07,.16,3.6,.13,frame);
+  block(scx,3.02,sz0-.06,2.66,.55,.13,frame);
   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(2.45,.42),signM(320,55,'#26201a',[['↑   MODEL HOME   /   02',28,30,'#ffcd54']]));
-  plaque.rotation.y=Math.PI;plaque.position.set(27,3.29,7.98);world.add(plaque)
+  plaque.rotation.y=Math.PI;plaque.position.set(scx,3.29,sz0-1.02);world.add(plaque)
  }
  for(const [col,g] of batch){
   const obj=g.mesh(new THREE.MeshPhongMaterial({color:col,shininess:17,specular:0x222222}));
@@ -1066,7 +1067,7 @@ function buildHull(D,col,o={}){
  const rem=mk(128,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#601008';c.fillRect(w*.03,h*.12,w*.16,h*.32);c.fillRect(w*.81,h*.12,w*.16,h*.32)},64);
  const rp=new THREE.Mesh(new THREE.PlaneGeometry(D.w*.94,ry1-ry0),new THREE.MeshLambertMaterial({map:rtex,emissive:0xffffff,emissiveMap:rem}));rp.position.set(0,(ry0+ry1)/2,rx);rp.rotation.y=Math.PI;g.add(rp);
  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.16),bodyM);const a=D.body[D.fw];m.position.set(s*(D.w/2+.04),a[1]+.06,a[0]-.12);g.add(m)}
- if(D.bed){const bm=LM({color:0x161616}),bl=D.bed[1]-D.bed[0];const f=new THREE.Mesh(new THREE.PlaneGeometry(D.w-.2,bl-.1),bm);f.rotation.x=-Math.PI/2;f.position.set(0,y1+.006,(D.bed[0]+D.bed[1])/2);g.add(f)}
+ if(D.bed){const bm=LM({color:0x161616}),bl=D.bed[1]-D.bed[0];const f=new THREE.Mesh(new THREE.PlaneGeometry(D.w*TP-.14,bl-.1),bm);f.rotation.x=-Math.PI/2;f.position.set(0,D.body[D.body.length-1][1]+.006,(D.bed[0]+D.bed[1])/2);g.add(f)}
  if(D.rails)for(const s of[-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1.9),M(0x222222));r.position.set(s*D.w/2*TP*.8,y1+.03,-.7);g.add(r)}
  g.userData.D=D;return g}
 function makeCar(col,kind='sedan',o={}){
@@ -4688,12 +4689,12 @@ function consStairGate(on){if(CONS_GATE){const i=boxes.indexOf(CONS_GATE.b);if(i
   const ply=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.05,.05),LM({map:T.ply||null,color:T.ply?0xffffff:0xc8a070}));ply.position.set(0,.6,0);g.add(ply);
   for(const s of[-1,1]){const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.06),LM({color:0xe86a10}));st.position.set(s*.55,.75,.035);g.add(st)}
   for(const s of[-1,1]){const lg=new THREE.Mesh(new THREE.BoxGeometry(.06,1.1,.4),LM({color:0x8a6a48}));lg.position.set(s*1.0,.55,-.15);g.add(lg)}
-  g.position.set(27,Y,16.05);world.add(g);const b={x0:25.85,x1:28.15,z0:15.9,z1:16.2};boxes.push(b);CONS_GATE={g,b};navDirty=true}
-var CONS_GATE_WAIT=false;const inStairs=(x,z)=>x>25.5&&x<28.5&&z<16.7&&z>8.5;
+  g.position.set(XF(27),Y,ZF(16.05));world.add(g);const b={x0:XF(25.85),x1:XF(28.15),z0:ZF(15.9),z1:ZF(16.2)};boxes.push(b);CONS_GATE={g,b};navDirty=true}
+var CONS_GATE_WAIT=false;const inStairs=(x,z)=>x>XF(25.5)&&x<XF(28.5)&&z<ZF(16.7)&&z>ZF(8.5);
 {const _bli=bossLockIn;bossLockIn=function(){const r=_bli.apply(this,arguments);if(LV&&LV.id==='cons')CONS_GATE_WAIT=true;return r}}
 /* drop the barricade only once the player is up on the deck; anyone still on the stairs is moved up past it */
 function consGateTick(){if(CONS_GATE&&(S.bossDead||!S.bossOn)){consStairGate(false);return}if(!CONS_GATE_WAIT||!LV||LV.id!=='cons')return;if(!S.bossOn||S.bossDead){CONS_GATE_WAIT=false;return}if(inStairs(P.x,P.z))return;
-  CONS_GATE_WAIT=false;for(const A of ALLIES)if(inStairs(A.x,A.z)){A.x=27+(Math.random()-.5)*1.4;A.z=17.1}for(const q of zombies)if(!q.dead&&inStairs(q.x,q.z)){q.x=27+(Math.random()-.5)*1.4;q.z=17.2}consStairGate(true)}
+  CONS_GATE_WAIT=false;for(const A of ALLIES)if(inStairs(A.x,A.z)){A.x=XF(27)+(Math.random()-.5)*1.4;A.z=ZF(17.1)}for(const q of zombies)if(!q.dead&&inStairs(q.x,q.z)){q.x=XF(27)+(Math.random()-.5)*1.4;q.z=ZF(17.2)}consStairGate(true)}
 {const _bcp=bossCheckpoint;bossCheckpoint=function(){CONS_GATE_WAIT=false;consStairGate(false);return _bcp.apply(this,arguments)}}
 {const _pb=postBuild;postBuild=function(){CONS_GATE=null;CONS_GATE_WAIT=false;_pb();DECO.push(consGateTick)}}
 /* the Party Crasher has 25% more health now that the whole crew fights him */
@@ -5524,7 +5525,7 @@ function consExpand(){const dk=M(0x222222),yel=M(0xe8c020),orange=M(0xe86a10),st
   let pulls=0;
   inter.push({x:20,z:43.5,r:1.5,label:()=>S.genOn?null:pulls?'[E] Pull the cord again':'[E] Pull the generator cord',act:()=>{if(S.genOn)return;pulls++;sfx.click();
    if(pulls<3){say(pulls==1?'It coughs and dies.':'Almost... come on...',2);noise(.5,.2,180)}else consHoistStart()}});
-  DECO.push(()=>{if(S.genOn&&!S.party){gen.position.x=20+(Math.random()-.5)*.02}})}
+  DECO.push(()=>{if(S.genOn&&!S.party){gen.position.x=(gen.userData.bx??(gen.userData.bx=gen.position.x))+(Math.random()-.5)*.02}})}
  for(const [x,z] of[[24.5,45],[19,36.5]]){for(let i=0;i<5;i++)B(2.4,.025,1.2,M(0xd8d4cc),x,i*.025,z,0,false);box(x-1.2,x+1.2,z-.6,z+.6)}
  for(let i=0;i<8;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,4,5),M(0x6a3a20));r.rotation.z=Math.PI/2;r.position.set(23.8,.16+(i>>2)*.04,42.3+(i%4)*.08);r.userData.lifted=false;props.add(r)}
  sgn(1.3,.5,'#c8201a',[['FLOOR 2',22,18,'#fff'],['NO RAILINGS YET (lol)',42,10,'#fff']],23.6,2.0,46.97,Math.PI);
@@ -5549,13 +5550,13 @@ function consHoistBuild(){const steel=M(0x7a8088),yel=M(0xe8c020),dk=M(0x222222)
   act:()=>{if(S.wrench||!S.hoistDown||!S.code||elevAt(P.x,P.z)>1)return;S.wrench=true;sfx.chest();if(CONS_HOIST)CONS_HOIST.lid.rotation.x=-1.2;setTimeout(()=>itemGet(ICUT,LV.tool.name,LV.tool.desc),500)}})}
 function consHoistStart(){S.genOn=true;S.hoistT=0;S.loud=Math.max(S.loud||0,1);sfx.door();
  say('The generator roars. The hoist motor grinds and the gang box starts down. Thirty seconds, and the whole site heard that. Hold out!',5);
- const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[10.5,31.5],[3,44.5],[12.5,45.6],[22,45.5],[30,30],[15,34.6]];
+ const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[10.5,31.5],[3,44.5],[12.5,45.6],[22,45.5],[30,30],[15,34.6]].map(p=>[XF(p[0]),ZF(p[1])]);
  S.hoistQ=[];for(let i=0;i<n;i++)S.hoistQ.push({t:2+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%4==1?'r':'w'});
- for(const z of zombies)if(!z.dead&&z.z>30&&z.x<27&&Math.abs(elevAt(z.x,z.z)-elevAt(P.x,P.z))<1&&Math.hypot(z.x-P.x,z.z-P.z)<8){z.dorm=false;z.aggro=true}}
+ for(const z of zombies)if(!z.dead&&z.z>ZF(30)&&z.x<XF(27)&&Math.abs(elevAt(z.x,z.z)-elevAt(P.x,P.z))<1&&Math.hypot(z.x-P.x,z.z-P.z)<8){z.dorm=false;z.aggro=true}}
 function consTick(dt){if(!LV||LV.id!=='cons'||!CONS_HOIST)return;const H=CONS_HOIST;
  if(S.genOn&&!S.hoistDown){S.hoistT=(S.hoistT||0)+dt;const k=Math.min(1,S.hoistT/30);H.plat.position.y=3.6*(1-k);$('wave').textContent=`HOIST: ${Math.max(0,Math.ceil(30-S.hoistT))}s`;
   while(S.hoistQ&&S.hoistQ.length&&S.hoistQ[0].t<=S.hoistT){const q=S.hoistQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}
-  if(k>=1){S.hoistDown=true;$('wave').textContent='';sfx.thud&&sfx.thud({x:15.9,z:38.5,y:.5});say("The hoist clanks down to the ground floor. The gang box is right there.",3.5)}}}
+  if(k>=1){S.hoistDown=true;$('wave').textContent='';sfx.thud&&sfx.thud({x:H.plat.position.x,z:H.plat.position.z,y:.5});say("The hoist clanks down to the ground floor. The gang box is right there.",3.5)}}}
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='cons')DECO.push(consTick)}}
 
 /* round 40: menus fit inside the 4:3 screen at any window size.
@@ -6297,48 +6298,51 @@ function hollowChest(g,hinge,m,icon){
    added in the middle of rooms, every prop cluster slides with the floor under its middle,
    long flat things stretch, and the map, doors and level data are rebuilt on the new grid. */
 const SX_MAP=["##########################################################################", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP###d######d##", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#UUUUUUUUUUU#", "##############d##.............................#PPPPPPPPPPPPPP#UUUUUUUUUUU#", "#;;;;;;;;;;;;;;;L.............................########dd######UUUUUUUUUUU#", "#;;;;;;;;;;;;;;;L.............................dBBBBBBBBBBBBBB#UU####d#####", "##d######d#######.............................dBBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "######;;;;;;;;;######dd############d#####dd####BBBBBBBBBBBBBB#ss#RRRRRRRR#", "######;;;;;;;;;##pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "########dd#######pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss####d#####", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBBdee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBBdee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll########################kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#########################KK#####dd########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "######dd###################yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwwwdvv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwwwdvv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "########################vv#########EE###########vv########################", "########################vvvvvvvvvvvvvvvvvvvvvvvvvv########################", "########################vvvvvvvvvvvvvvvvvvvvvvvvvv########################", "###################################EE#####################################"];
-const SX={on:false,pending:false,DX:{3:1,9:1,10:1,15:1,19:3,21:1,25:1,27:1,33:1,38:1,40:1,44:1,52:1,54:1},DZ:{2:1,3:1,11:1,12:1,18:1,20:1,25:1,26:1,31:1,33:1,35:1}};
-(function(){const mk=(D,n)=>{const a=[0];for(let c=0;c<n;c++)a.push(a[c]+1+(D[c]||0));return a};SX.cs=mk(SX.DX,58);SX.rs=mk(SX.DZ,38)})();
+const SX_MAP_CONS=["#############################################################", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccc#nnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccc#nnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccc#nnnnffff#", "#tttttttttdcccccccccccccccccccccccccccccccccccccccc#nnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccccnnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccccnnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccccnnnnffff#", "#ttttttttt#cccccccccccccccccccccccccccccccccccccccccnnnnffff#", "###########cccccccccccccccccccccccccccccccccccccccccnnnnn#ss#", "#cccccccccccccccccccccccccccccccKKccccccccccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnn#ss#", "#cccccccccccccuuuuuuuuuuuuuuuuuussuuuuuuucccccccccc#nnnnnnnn#", "#cccccccccccccuuuuuuuuuuuuuuuuuuuuuuuuuuucccccccccc#nnnnnnnn#", "#cccccccccccccuuuuuuuuuuuuuuuuuuuuuuuuuuucccccccccc#nnnnnnnn#", "#cccccccccccccuuuuuuuuuuuuuuuuuuuuuuuuuuucccccccccc#nnnnnnnn#", "#cccccccccccccuuuuuuuuuuucccccccccccccccccccccccccccnnnnnnnn#", "#cccccccccccccuuuuuuuuuuucccccccccccccccccccccccccccnnnnnnnn#", "#cccccccccccccccccccccccccccccccccccccccccccccccccc#nnnnnnnn#", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "#cccccccccccccccccccccccccccccccccccccccccccccccccc##########", "###########gggg###############cc##############hh#############", "##########gggggggggggvvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjj#gggggggggggvvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjj#gggggggggggvvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjj#gggggggggggvvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjjdgggggggggoovvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjj#gggggggggoovvvvvvvv#ss##hhhhhhhhh#hhhhhhh##########", "#jjjjjjjj#gggggggggoovvvvvvvv#ss##hhhhhhhhhhhhhhhhh##########", "##########gggggggggggvvvvvvvv#ss########hhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#ggggggggggggggggggggvvvvvvvvvvvv#hhhhhhhhhhhhhhhhh##########", "#########################################EE##################"];
+const SXC={shop:{W:58,H:38,DX:{3:1,9:1,10:1,15:1,19:3,21:1,25:1,27:1,33:1,38:1,40:1,44:1,52:1,54:1},DZ:{2:1,3:1,11:1,12:1,18:1,20:1,25:1,26:1,31:1,33:1,35:1},map:()=>SX_MAP,fill:()=>shopNew()},
+ cons:{W:52,H:48,DX:{3:1,4:1,10:1,13:1,19:1,21:1,29:1,41:1,45:1},DZ:{2:1,4:1,11:1,17:1,24:1,27:1,36:1,42:1,44:1},map:()=>SX_MAP_CONS,fill:()=>consNew()}};
+const SX={on:false,pending:false,cfg:null};
+function sxUse(id){const C=SXC[id];SX.cfg=C;const mk=(D,n)=>{const a=[0];for(let c=0;c<n;c++)a.push(a[c]+1+(D[c]||0));return a};C.cs=C.cs||mk(C.DX,C.W);C.rs=C.rs||mk(C.DZ,C.H);SX.cs=C.cs;SX.rs=C.rs}
 function sxMap(a,v){const n=a.length-1;if(v<0)return v;if(v>=n)return a[n]+(v-n);const c=Math.floor(v);return a[c]+(v-c)*(a[c+1]-a[c])}
 function sxF(x){return sxMap(SX.cs,x)}
 function sxG(z){return sxMap(SX.rs,z)}
 function XF(x){return SX.on?sxF(x):x}
 function ZF(z){return SX.on?sxG(z):z}
 /* old cell -> first new cell */
-const sxC=c=>SX.cs[Math.min(c,58)]+(c>58?c-58:0),sxR=r=>SX.rs[Math.min(r,38)]+(r>38?r-38:0);
+const sxC=c=>{const n=SX.cs.length-1;return SX.cs[Math.min(c,n)]+(c>n?c-n:0)},sxR=r=>{const n=SX.rs.length-1;return SX.rs[Math.min(r,n)]+(r>n?r-n:0)};
 const sxCe=c=>sxC(c+1)-1,sxRe=r=>sxR(r+1)-1;
 const SX_KEYS=['start','attract','door','exit','key','tool','cage','sit','meds','zombies','waveSpawns','dirSpawns','breachX','glassPos','banger','keyScare','signs','open','up','stairs'];
-function shopRestore(){
- if(!SX.PR){SX.OLD=LV.map.slice();SX.PR={};for(const k of SX_KEYS)if(LV[k]!==undefined)SX.PR[k]=JSON.stringify(LV[k]);
-  const B=LV.boss;SX.PRB={door:JSON.stringify(B.door),spawn:JSON.stringify(B.spawn),zs:JSON.stringify(B.zs),adds:JSON.stringify(B.adds),area:JSON.stringify(B.area)};
-  SX.names=Object.assign({},LV.doorNames);SX.locks=Object.assign({},LV.lockDoors)}
- for(const k in SX.PR)LV[k]=JSON.parse(SX.PR[k]);
- const B=LV.boss;for(const k in SX.PRB)B[k]=JSON.parse(SX.PRB[k]);B.exit=LV.exit;
- LV.doorNames=Object.assign({},SX.names);LV.lockDoors=Object.assign({},SX.locks);
- LV.map=SX.OLD.slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();flow=null;flowCell='';SX.on=false}
+function sxRestore(){const C=SX.cfg;
+ if(!C.PR){C.OLD=LV.map.slice();C.PR={};for(const k of SX_KEYS)if(LV[k]!==undefined&&LV[k]!==null)C.PR[k]=JSON.stringify(LV[k]);
+  const B=LV.boss;C.PRB={door:JSON.stringify(B.door),spawn:JSON.stringify(B.spawn),zs:JSON.stringify(B.zs),adds:JSON.stringify(B.adds),area:JSON.stringify(B.area)};
+  C.names=Object.assign({},LV.doorNames||{});C.locks=Object.assign({},LV.lockDoors||{})}
+ for(const k in C.PR){const v=JSON.parse(C.PR[k]);if(LV[k]&&typeof LV[k]==='object'&&!Array.isArray(LV[k])&&typeof v==='object')Object.assign(LV[k],v);else LV[k]=v}
+ const B=LV.boss;for(const k in C.PRB)B[k]=JSON.parse(C.PRB[k]);B.exit=LV.exit;
+ LV.doorNames=Object.assign({},C.names);LV.lockDoors=Object.assign({},C.locks);
+ LV.map=C.OLD.slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();flow=null;flowCell='';SX.on=false}
 function sxData(){const F=sxF,G=sxG,pt=p=>{p[0]=F(p[0]);p[1]=G(p[1])};
  LV.start[0]=F(LV.start[0]);LV.start[1]=G(LV.start[1]);
- LV.attract[0]=F(LV.attract[0]);LV.attract[2]=G(LV.attract[2]);
+ if(LV.attract){LV.attract[0]=F(LV.attract[0]);LV.attract[2]=G(LV.attract[2])}
  LV.door.x=F(LV.door.x);LV.door.z=G(LV.door.z);
  LV.exit.x=F(LV.exit.x);LV.exit.z=G(LV.exit.z);
  for(const o of[LV.key,LV.tool])if(o){o.x=F(o.x);o.z=G(o.z)}
  const C=LV.cage;C.x0=F(C.x0);C.x1=F(C.x1);C.z0=G(C.z0);C.z1=G(C.z1);
  if(LV.sit){LV.sit.sx=F(LV.sit.sx);LV.sit.sz=G(LV.sit.sz)}
  for(const a of[LV.meds,LV.zombies,LV.waveSpawns,LV.dirSpawns])if(a)a.forEach(pt);
- LV.breachX=LV.breachX.map(F);LV.glassPos=[F(LV.glassPos[0]),G(LV.glassPos[1])];LV.banger=[F(LV.banger[0]),LV.banger[1]];
- LV.keyScare.x=F(LV.keyScare.x);LV.keyScare.z=G(LV.keyScare.z);
- for(const s of LV.signs)s[3]=F(s[3]);
+ if(LV.breachX)LV.breachX=LV.breachX.map(F);if(LV.glassPos)LV.glassPos=[F(LV.glassPos[0]),G(LV.glassPos[1])];if(LV.banger)LV.banger=[F(LV.banger[0]),LV.banger[1]];
+ if(LV.keyScare){LV.keyScare.x=F(LV.keyScare.x);LV.keyScare.z=G(LV.keyScare.z)}
+ for(const s of(LV.signs||[]))s[3]=F(s[3]);
+ if(LV.keepZ)LV.keepZ.forEach(pt);
  LV.open=LV.open.map(([a,b,y0,y1,k])=>[sxC(a),sxCe(b),y0,y1,k]);
  LV.up=LV.up.map(([c0,c1,r0,r1])=>[sxC(c0),sxCe(c1),sxR(r0),sxRe(r1)]);
  LV.stairs=LV.stairs.map(s=>Object.assign({},s,{c0:sxC(s.c0),c1:sxCe(s.c1),r0:sxR(s.r0),r1:sxRe(s.r1)}));
  const B=LV.boss;B.door.x=F(B.door.x);B.door.z=G(B.door.z);pt(B.spawn);B.zs.forEach(pt);B.adds.forEach(pt);
  B.area=[F(B.area[0]),F(B.area[1]),G(B.area[2]),G(B.area[3])];
  const rk=o=>{const n={};for(const k in o){const [c,r]=k.split(',').map(Number);n[sxC(c)+','+sxR(r)]=o[k]}return n};
- LV.doorNames=rk(LV.doorNames);LV.lockDoors=rk(LV.lockDoors);
- /* Tow Driver starts beside the junker, not in it */B.spawn=[39.8,41.5]}
+ LV.doorNames=rk(LV.doorNames||{});LV.lockDoors=rk(LV.lockDoors||{})}
 /* doors are rebuilt on the new grid, so remember what buildDoors made */
 {const _bd=buildDoors;buildDoors=function(){const p0=props.children.length,i0=inter.length,b0=boxes.length;_bd();
-  if(LV&&LV.id==='shop'&&!SX.on)SX.doorRec={objs:props.children.slice(p0),inters:inter.slice(i0),boxes:boxes.slice(b0)}}}
+  if(LV&&SX.cfg&&SXC[LV.id]&&!SX.on)SX.doorRec={objs:props.children.slice(p0),inters:inter.slice(i0),boxes:boxes.slice(b0)}}}
 function sxStretchMesh(me){me.updateMatrixWorld(true);const g=me.geometry.clone(),p=g.attributes.position,m=me.matrixWorld,inv=m.clone().invert(),v=new THREE.Vector3();
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);v.x=sxF(v.x);v.z=sxG(v.z);v.applyMatrix4(inv);p.setXYZ(i,v.x,v.y,v.z)}
  p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();me.geometry=g}
@@ -6354,7 +6358,7 @@ function shopStretch(){
  {const i=DECO.indexOf(doorTick);if(i>=0)DECO.splice(i,1)}DOORS=[];
  /* 2. sort everything else into items */
  const chars=new Set();for(const z of zombies)chars.add(z.c.g);for(const A of ALLIES)chars.add(A.c.g);
- const glassSet=new Set([...(glassPanes||[])]);
+ const glassSet=new Set([...(glassPanes||[]),...((typeof cage!=='undefined'&&cage)||[]).map(c=>c.m)]);
  const items=[],pts=[],B3=new THREE.Box3(),openX=[];for(const [a,b] of LV.open)if(b>a)openX.push([a,b+1]);
  const hasGeo=o=>{let g=false;o.traverse(c=>{if(c.isMesh||c.isLine||c.isPoints)g=true});return g};
  const consider=(o,depth)=>{
@@ -6410,16 +6414,17 @@ function shopStretch(){
  for(const o of pts){if(litDone.has(o))continue;o.position.x=F(o.position.x);o.position.z=G(o.position.z)}
  /* 6. level data, map, elevation, geometry */
  sxData();
- LV.map=SX_MAP.slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();
+ LV.map=SX.cfg.map().slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();
  for(const c of walls.children.slice()){walls.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
  buildMap(walls);
  P.x=LV.start[0];P.z=LV.start[1];
  SX.on=true;navDirty=true;NAV=null;flow=null;flowCell='';
  /* 7. new content on the new grid, then the doors */
- try{shopNew()}catch(e){console.error('shopNew',e)}
+ try{SX.cfg.fill()}catch(e){console.error('sx fill',e)}
+ for(const zb of zombies){if(zb.dead)continue;const [nx,nz]=sxFree(zb.x,zb.z);if(nx!==zb.x||nz!==zb.z){zb.x=zb.lx=nx;zb.z=zb.lz=nz;zb.c.g.position.x=nx;zb.c.g.position.z=nz}}
  buildDoors();navDirty=true}
-{const _b=build;build=function(){SX.pending=false;SX.on=false;if(LV&&LV.id==='shop'){shopRestore();SX.pending=true}return _b.apply(this,arguments)}}
-{const _bo=buildOutside;buildOutside=function(){if(SX.pending&&LV&&LV.id==='shop'){SX.pending=false;shopStretch()}return _bo.apply(this,arguments)}}
+{const _b=build;build=function(){SX.pending=false;SX.on=false;SX.cfg=null;if(LV&&SXC[LV.id]){sxUse(LV.id);sxRestore();SX.pending=true}return _b.apply(this,arguments)}}
+{const _bo=buildOutside;buildOutside=function(){if(SX.pending&&LV&&SX.cfg){SX.pending=false;shopStretch()}return _bo.apply(this,arguments)}}
 
 /* ---- round 57: what goes in the new space (new-grid coordinates) ---- */
 {const L=LEVELS.find(l=>l.id=='shop');L.walls=Object.assign({},L.walls,{v:'rawc'});L.floors=Object.assign({},L.floors,{v:'conc'})}
@@ -6427,8 +6432,9 @@ const SX_SVC='23,41';
 /* nudge a zombie that ended up inside a prop to the nearest open floor */
 function sxFree(x,z,r=.32){if(!blocked(x,z,r))return [x,z];const e0=elevAt(x,z)||0;
  for(let d=.25;d<=5;d+=.25)for(let a=0;a<16;a++){const t=a/16*Math.PI*2,nx=x+Math.cos(t)*d,nz=z+Math.sin(t)*d;if(!blocked(nx,nz,r)&&Math.abs((elevAt(nx,nz)||0)-e0)<.3)return [nx,nz]}return [x,z]}
-{const _sz=spawnZombie;spawnZombie=function(x,z,...a){if(SX.on&&LV&&LV.id==='shop'){[x,z]=sxFree(x,z)}return _sz.call(this,x,z,...a)}}
+{const _sz=spawnZombie;spawnZombie=function(x,z,...a){if(SX.on&&LV&&SX.cfg){[x,z]=sxFree(x,z)}return _sz.call(this,x,z,...a)}}
 function shopNew(){
+ /* Tow Driver starts beside the junker, not in it */LV.boss.spawn=[39.8,41.5];
  const steel=M(0x5a6068),dark=M(0x26282c),red=M(0xc8201a),yel=M(0xd8b020),card=MT(T.box),wood=LM({map:T.wood}),tire=M(0x151515);
  const tires=(x,z,n,r=.34)=>{for(let i=0;i<n;i++)Cy(r,r,.24,tire,x,i*.25,z,10,i==0)};
  const toolChest=(x,z,ry=0,c=0xc8201a)=>{const g=new THREE.Group(),m=M(c);
@@ -6518,14 +6524,77 @@ function shopNew(){
    for(const sx of[plat.x0-.1,plat.x1+.1])for(const sz of[plat.z0-.2,plat.z1+.2])box(sx-.13,sx+.13,sz-.13,sz+.13)}}
  /* the zombie behind Luke's office door gets a spot away from the door */
  for(const zb of zombies){if(Math.hypot(zb.x-65.6,zb.z-6.4)<.5){zb.x=zb.lx=63.4;zb.z=zb.lz=4.6;zb.c.g.position.x=63.4;zb.c.g.position.z=4.6}}
- for(const zb of zombies){if(zb.dead)continue;const [nx,nz]=sxFree(zb.x,zb.z);if(nx!==zb.x||nz!==zb.z){zb.x=zb.lx=nx;zb.z=zb.lz=nz;zb.c.g.position.x=nx;zb.c.g.position.z=nz}}
  navDirty=true}
 /* a barred or keypad-locked door is a wall to the zombies' pathing (until it opens) */
-{const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);if(!LV||LV.id!=='shop'||!NAV)return;
+{const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);if(!LV||!SX.cfg||!NAV)return;
  for(const d of DOORS){if(!d.lock||d.lock.open()||d.state!=='closed')continue;const b=d.bx;
   for(let r=Math.max(0,Math.floor((b.z0-.3)*4));r<=Math.min(NH-1,Math.floor((b.z1+.3)*4));r++)for(let c=Math.max(0,Math.floor((b.x0-.3)*4));c<=Math.min(NW-1,Math.floor((b.x1+.3)*4));c++)NAV[c+r*NW]=1}}}
 /* when a locked door opens (power + code), let zombie pathing go through it again */
-{let _lk='';const _u2=update;update=function(dt){_u2(dt);if(!LV||LV.id!=='shop'||typeof DOORS==='undefined')return;let k='';for(const d of DOORS)if(d.lock)k+=d.lock.open()?1:0;if(k!==_lk){_lk=k;navDirty=true}}}
+{let _lk='';const _u2=update;update=function(dt){_u2(dt);if(!LV||!SX.cfg||typeof DOORS==='undefined')return;let k='';for(const d of DOORS)if(d.lock)k+=d.lock.open()?1:0;if(k!==_lk){_lk=k;navDirty=true}}}
+
+/* ---- round 60: what goes in the construction site's new space (new-grid coordinates) ---- */
+function consNew(){
+ const steel=M(0x7a8088),dark=M(0x26282c),yel=M(0xe8c020),orange=M(0xe86a10),card=MT(T.box),lum=MT(T.lumber),ply=MT(T.ply),wood=LM({map:T.wood});
+ const grp=(x,z,ry,y=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;props.add(g);
+  g.a=(w,h,d,m,px,py,pz,rx=0,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.rotation.x=rx;o.rotation.z=rz;g.add(o);return o};
+  g.c=(rt,rb,h,m,px,py,pz,seg=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(px,py,pz);g.add(o);return o};return g};
+ const solid=(x0,x1,z0,z1)=>box(x0,x1,z0,z1);
+ /* ---------- main floor: things to run around ---------- */
+ /* rolling scaffold tower, two decks of planks */
+ {const g=grp(21.5,33.2,0);for(const [sx,sz] of[[-1.1,-.7],[1.1,-.7],[-1.1,.7],[1.1,.7]])g.a(.06,3.2,.06,steel,sx,1.6,sz);
+  for(const y of[.15,1.6,3.05]){g.a(2.3,.05,.05,steel,0,y,-.7);g.a(2.3,.05,.05,steel,0,y,.7);g.a(.05,.05,1.45,steel,-1.1,y,0);g.a(.05,.05,1.45,steel,1.1,y,0)}
+  for(const y of[1.65,3.1])for(let i=0;i<3;i++)g.a(2.25,.05,.42,ply,0,y,-.48+i*.48);
+  for(let i=0;i<6;i++)g.a(.03,.03,1.5,steel,-1.1,.4+i*.5,0,.45);solid(20.35,22.65,32.45,33.95)}
+ /* drum concrete mixer */
+ {const g=grp(35.5,28.6,.5);g.a(1.2,.12,.7,dark,0,.45,0);const d=g.c(.48,.3,.9,orange,.2,1.0,0,12);d.rotation.z=1.0;g.c(.3,.32,.12,M(0x3a3a3a),-.25,1.32,0,10).rotation.z=1.0;
+  for(const sz of[-.38,.38]){const w=g.c(.22,.22,.1,dark,-.4,.22,sz,10);w.rotation.x=Math.PI/2}g.a(.08,.08,.9,steel,.7,.5,0,0,.6);solid(34.8,36.2,28.1,29.1)}
+ /* skid steer */
+ {const g=grp(38.6,35.2,-.4);g.a(1.4,.55,1.9,yel,0,.6,0);g.a(1.2,1.0,.9,yel,0,1.35,-.2);g.a(1.0,.75,.06,M(0x1a2430),0,1.4,.27);
+  for(const [sx,sz] of[[-.75,-.6],[.75,-.6],[-.75,.6],[.75,.6]]){const w=g.c(.34,.34,.28,dark,sx,.34,sz,10);w.rotation.z=Math.PI/2}
+  g.a(1.6,.5,.5,M(0x3a3a3a),0,.35,1.25);g.a(.08,.08,1.2,dark,-.66,.9,.6,-.4);g.a(.08,.08,1.2,dark,.66,.9,.6,-.4);solid(37.5,39.7,33.9,36.6)}
+ /* drywall stacks and lumber */
+ const drywall=(x,z,ry,n=8)=>{const g=grp(x,z,ry);g.a(2.5,.1,1.3,wood,0,.05,0);for(let i=0;i<n;i++)g.a(2.44,.025,1.22,M(0xd8d4cc),0,.12+i*.026,0);
+  const sw=Math.abs(Math.sin(ry))>.5;solid(x-(sw?.65:1.25),x+(sw?.65:1.25),z-(sw?1.25:.65),z+(sw?1.25:.65))};
+ const lumber=(x,z,ry,n=4)=>{const g=grp(x,z,ry);for(let k=0;k<n;k++){g.a(.1,.1,3.6,wood,0,.08+k*.32,-.0);for(let i=0;i<6;i++)g.a(.09,.14,3.6,lum,-.5+i*.2,.2+k*.32,0)}
+  const sw=Math.abs(Math.sin(ry))>.5;solid(x-(sw?1.8:.65),x+(sw?1.8:.65),z-(sw?.65:1.8),z+(sw?.65:1.8))};
+ drywall(8.5,30.5,0);drywall(29.5,34.8,0,10);lumber(17.2,28.6,Math.PI/2);lumber(46.5,15.5,0,3);
+ /* rebar bundles on blocks */
+ {const g=grp(12.4,35.6,Math.PI/2);for(const zz of[-1.6,1.6])g.a(.6,.18,.3,wood,0,.09,zz);for(let i=0;i<12;i++){const r=g.c(.018,.018,4.4,M(0x6a3a20),-.2+(i%4)*.12,.22+Math.floor(i/4)*.05,0,5);r.rotation.x=Math.PI/2}solid(10.2,14.6,35.25,35.95)}
+ /* roll-off dumpster */
+ {const g=grp(27.5,6.6,0);g.a(4.2,1.4,1.9,M(0x2a5a8a),0,.75,0);g.a(4.3,.08,2.0,M(0x22486e),0,1.48,0);for(let i=0;i<5;i++)g.a(.06,1.2,.06,M(0x22486e),-1.8+i*.9,.75,.97);
+  g.a(1.2,.2,.8,wood,-.8,1.55,.2,.1);g.a(.8,.3,.6,card,1,1.6,-.2);solid(25.35,29.65,5.6,7.6)}
+ /* light tower on a trailer */
+ {const g=grp(44.2,26.2,0);g.a(1.4,.5,.9,yel,0,.55,0);g.a(.12,3.4,.12,steel,0,2.4,0);g.a(1.1,.4,.12,dark,0,4.0,0);for(const sx of[-.3,.3])g.a(.3,.25,.06,new THREE.MeshBasicMaterial({color:0xfff2c8}),sx,4.0,.07);
+  for(const sz of[-.45,.45]){const w=g.c(.25,.25,.15,dark,0,.25,sz,10);w.rotation.x=Math.PI/2}solid(43.4,45,25.6,26.8);lamp(44.2,27.0,3.8,0xfff2d0,.55,12,'',false)}
+ /* cones and a sawhorse line */
+ for(const [x,z] of[[31.8,25.8],[33.6,25.8],[35.4,25.8]]){Cy(.03,.16,.5,orange,x,0,z,8,false)}
+ for(const [x,z,ry] of[[5.2,25.4,0],[9.4,25.4,0]]){const g=grp(x,z,ry);g.a(1.8,.08,.1,yel,0,.85,0);for(const sx of[-.7,.7])for(const sz of[-.25,.25])g.a(.06,.9,.06,dark,sx,.45,sz);solid(x-.9,x+.9,z-.3,z+.3)}
+ /* ---------- site office ---------- */
+ {const g=grp(5.2,4.6,0);g.a(2.2,.06,1.3,wood,0,.92,0);for(const [sx,sz] of[[-1,-.55],[1,-.55],[-1,.55],[1,.55]])g.a(.06,.9,.06,dark,sx,.45,sz);
+  const bp=g.a(1.6,.01,1.0,LM({color:0x2a4a8a}),0,.96,0);for(let i=0;i<4;i++)g.a(1.3,.012,.01,LM({color:0xd8e0f0}),0,.965,-.35+i*.23);solid(4.05,6.35,3.9,5.3)}
+ for(let i=0;i<3;i++){const g=grp(1.45,5.6+i*.75,Math.PI/2);g.a(.7,1.3,.55,M(0x5a6068),0,.65,0);for(let k=0;k<3;k++)g.a(.6,.02,.02,dark,0,.3+k*.4,.28)}solid(1.1,1.8,5.2,7.9);
+ {const g=grp(9.3,2.0,0);g.c(.17,.17,.9,M(0xd8d8d8),0,.45,0);g.c(.16,.16,.4,M(0x8ac8e8),0,1.1,0);solid(9.1,9.5,1.8,2.2)}
+ /* ---------- job trailer ---------- */
+ {const g=grp(5,46.4,0);g.a(2.4,.45,.7,M(0x3a4a6a),0,.25,0);g.a(2.4,.6,.15,M(0x3a4a6a),0,.6,.3);solid(3.8,6.2,46,46.8)}
+ for(let i=0;i<3;i++){const g=grp(2.2+i*.62,41.5,0);g.a(.58,1.8,.45,M(0x6a7a8a),0,.9,0);g.a(.02,.2,.02,dark,.2,1.0,-.23)}solid(1.9,4.0,41.2,41.8);
+ /* ---------- Building B, ground floor ---------- */
+ const blocks=(x,z,n)=>{const g=grp(x,z,0);g.a(1.2,.14,1,M(0x9a7a4a),0,.07,0);for(let i=0;i<n;i++)for(let j=0;j<3;j++)g.a(.38,.19,.95,M(0x9a9a94),-.4+j*.4,.24+i*.2,0);solid(x-.6,x+.6,z-.5,z+.5)};
+ blocks(14.5,44.5,4);blocks(16.2,44.5,3);blocks(10.5,51.5,5);
+ {const g=grp(17,51,.6);g.a(.7,.35,1.0,M(0x2a6a3a),0,.55,0);const w=g.c(.2,.2,.08,dark,0,.2,.6,10);w.rotation.z=Math.PI/2;for(const sx of[-.25,.25])g.a(.04,.04,1.2,steel,sx,.55,-.6,.25);solid(16.6,17.4,50.4,51.6)}
+ drywall(5.5,53.6,0,6);
+ /* ---------- Building B, second floor (up at 3.6) ---------- */
+ {const g=grp(26.5,45,0,3.6);for(const sx of[-.7,.7])for(const sz of[-.25,.25])g.a(.06,.85,.06,dark,sx,.42,sz);g.a(1.8,.08,.12,yel,0,.85,0);g.a(2.4,.04,1.2,ply,0,.9,0);solid(25.3,27.7,44.4,45.6)}
+ {const g=grp(30.5,52.5,Math.PI/2,3.6);g.a(2.5,.1,1.3,wood,0,.05,0);for(let i=0;i<7;i++)g.a(2.44,.025,1.22,M(0xd8d4cc),0,.12+i*.026,0);solid(29.85,31.15,51.25,53.75)}
+ /* ---------- model home ---------- */
+ {const g=grp(36.2,44,Math.PI/2);g.a(1.8,1.6,.4,wood,0,.8,0);for(let i=0;i<3;i++)g.a(1.7,.04,.38,wood,0,.4+i*.45,0);for(let i=0;i<9;i++)g.a(.06,.3,.22,M([0xc8201a,0x2a5a8a,0xe8c020][i%3]),-.7+i*.17,.6+Math.floor(i/3)*.45,0);solid(35.9,36.5,43.1,44.9)}
+ {const g=grp(43.5,52.6,0);g.a(1.6,.5,.45,M(0x3a2a1a),0,.25,0);g.a(1.3,.75,.06,M(0x111111),0,.9,0);solid(42.7,44.3,52.35,52.85)}
+ /* ---------- crane pad ---------- */
+ {const g=grp(56.6,13.2,0);for(let i=0;i<9;i++){const p=g.c(.15,.15,3.2,M(0x5a6068),-.4+(i%3)*.32,.15+Math.floor(i/3)*.28,0,10);p.rotation.x=Math.PI/2}for(const zz of[-1.2,1.2])g.a(1.1,.12,.25,wood,0,.06,zz);solid(55.95,57.25,11.6,14.8)}
+ Pl(1.4,.45,signM(192,60,'#e8c020',[['CRANE PAD',22,26,'#111'],['HARD HATS',46,13,'#111']]),51.97,2.2,22.9,-Math.PI/2).userData.keep=true;
+ /* about 20% more of them */
+ const extra=[[9,28,'w'],[23,27,'w'],[40.5,30.5,'r'],[12,33,'d'],[48,8.5,'w'],[55,18.5,'w'],[16,49.5,'w'],[5,44,'d'],[30,47,'w'],[42,49,'w'],[33,32.5,'r']];
+ const n=Math.round(zombies.length*.2);for(let i=0;i<Math.min(n,extra.length);i++){const [x,z,t]=extra[i];spawnZombie(x,z,zombies.length,false,t)}
+ navDirty=true}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
