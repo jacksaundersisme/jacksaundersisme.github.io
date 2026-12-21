@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta name="robots" content="noindex, nofollow"><meta charset="utf-8">
+<html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Operation: Birthday</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2716,7 +2715,7 @@ function build(){musicStop();navDirty=true;NAV=null;
   inter.push({x:E.x,z:E.z-.6,r:1.6,label:()=>S.exitOpen?null:S.bossOn?`Take down ${LV.boss.short} first!`:LV.txt.exit,act:()=>{}})}
  bossDoorBuild();
  /* chests */
- const chest=(C,item)=>{const {x,z,ry}=C;const g=new THREE.Group(),m=MT(T.chest);const base=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,.6),m);base.position.y=.25;g.add(base);const hinge=new THREE.Group();hinge.position.set(0,.5,-.3);const lid=new THREE.Mesh(new THREE.BoxGeometry(.9,.25,.6),m);lid.position.set(0,.125,.3);hinge.add(lid);g.add(hinge);const lock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.05),M(0xe0b03a));lock.position.set(0,.47,.32);g.add(lock);g.position.set(x,0,z);g.rotation.y=ry;props.add(g);const sw=Math.abs(Math.sin(ry))>.5;box(x-(sw?.3:.45),x+(sw?.3:.45),z-(sw?.45:.3),z+(sw?.45:.3));const c={hinge,open:false,a:0};chests.push(c);inter.push({x,z,r:1.4,label:()=>c.open?null:'[E] Open chest',act:()=>{if(c.open)return;c.open=true;sfx.chest();setTimeout(item,700)}})};
+ const chest=(C,item)=>{const {x,z,ry}=C;const g=new THREE.Group(),m=MT(T.chest);const hinge=new THREE.Group();hinge.position.set(0,.5,-.3);g.add(hinge);const itm=hollowChest(g,hinge,m,C.icon);const _it=item;item=()=>{if(itm)itm.visible=false;_it()};const lock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.05),M(0xe0b03a));lock.position.set(0,.47,.32);g.add(lock);g.position.set(x,0,z);g.rotation.y=ry;props.add(g);const sw=Math.abs(Math.sin(ry))>.5;box(x-(sw?.3:.45),x+(sw?.3:.45),z-(sw?.45:.3),z+(sw?.45:.3));const c={hinge,open:false,a:0};chests.push(c);inter.push({x,z,r:1.4,label:()=>c.open?null:'[E] Open chest',act:()=>{if(c.open)return;c.open=true;sfx.chest();setTimeout(item,700)}})};
  const ICONS={KEY,WRENCH,CARD,CUTTERS};
  if(LV.key.custom)LV.key.custom();else chest(LV.key,()=>{S.key=true;itemGet(ICONS[LV.key.icon],LV.key.name,LV.key.desc)});if(LV.key2)chest(LV.key2,()=>{S.key2=true;itemGet(ICONS[LV.key2.icon],LV.key2.name,LV.key2.desc)});
  if(LV.tool.custom)LV.tool.custom();else chest(LV.tool,()=>{S.wrench=true;itemGet(ICONS[LV.tool.icon],LV.tool.name,LV.tool.desc)});
@@ -2767,7 +2766,7 @@ function spawnZombie(x,z,i,aggro,type='w'){
  c.g.position.set(x,0,z);world.add(c.g);
  if(dorm){let best=0;for(let k=0;k<16;k++){const a=k*Math.PI/8;if([.4,.8,1.2,1.6,1.95].every(r=>!blocked(x-Math.sin(a)*r,z-Math.cos(a)*r,.14))){best=a;break}}c.g.rotation.y=best}
  const zb={c,x,z,type,hp:zHP(type),dead:false,aggro,dorm,rise:0,t:Math.random()*6,ph:Math.random()*6,cool:0,flash:0,deadT:0,
-  speed:type=='b'?2.4:4.3+Math.random()*1.6,style:Math.random()*3|0,idleT:3+Math.random()*8,growlT:Math.random(),trip:0,limp:Math.random()<.45?.4+Math.random()*.6:0,tilt:(Math.random()-.5)*.35,arm:Math.random()<.3?1:Math.random()<.4?2:0,
+  speed:type=='b'?2.4:4.3+Math.random()*1.4,style:Math.random()*3|0,idleT:3+Math.random()*8,growlT:Math.random(),trip:0,limp:Math.random()<.45?.4+Math.random()*.6:0,tilt:(Math.random()-.5)*.35,arm:Math.random()<.3?1:Math.random()<.4?2:0,
   vp,vx:0,vz:0,stag:0,stum:0,wt:0,wa:0,wm:false,wave:aggro,stuck:0,lx:x,lz:z,id:zid++};
  if(type!='b'&&i%5==0&&!c.hatted)addHat(c,i);
  c.g.traverse(o=>{o.userData.zb=zb;if(o.isMesh){o.castShadow=!o.userData.contact;o.receiveShadow=true}});
@@ -2966,7 +2965,7 @@ function allyTick(L,dt){const lc=L.c;CA=L;if(L!==luke)L.t+=dt;
   let tgt=null,td=WP=='wrench'?9:13;for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-L.x,z.z-L.z);if(d<td&&losNav(L.x,L.z,z.x,z.z)){td=d;tgt=z}}
   const dp=Math.hypot(P.x-L.x,P.z-L.z);L.idleT=(L.idleT||0)-dt;if(L.idleT<=0){L.idleT=2.5+Math.random()*3;L.idleY=(L.face??0)+(Math.random()-.5)*2.2}L.face=L.face??0;let face=L.face+Math.atan2(Math.sin(L.idleY-L.face),Math.cos(L.idleY-L.face))*Math.min(1,dt*2);
   if(WP=='wrench'&&tgt&&dp<11&&td>1.15){const h=chase(L,tgt.x,tgt.z,4.6,dt,.25);animWalk(lc,L.t*10,1);face=h}
-  else if(dp>(L.fol?4.2:4.8)){L.fol=true;const h=chase(L,P.x,P.z,dp>8?4.6:3.3,dt,.25);animWalk(lc,L.t*9,1);face=h}else{L.fol=false;animWalk(lc,0,0)}
+  else if(dp>(L.fol?4.2:4.8)){L.fol=true;const h=chase(L,P.x,P.z,dp>8?6.0:3.3,dt,.25);animWalk(lc,L.t*9,1);face=h}else{L.fol=false;animWalk(lc,0,0)}
   if(tgt){face=Math.atan2(tgt.x-L.x,tgt.z-L.z);
    if(WP=='wrench'){const sw=L.swing>0?L.swing/.32:0;lc.armR.rotation.x=L.swing>0?-.3-2.4*sw:-1.1;
     if(L.cool<=0&&td<1.5){L.cool=.8;L.swing=.32;const hd=Math.random()<.2,dx=tgt.x-L.x,dz=tgt.z-L.z,dd=Math.hypot(dx,dz)||1;sfx.wrench(tgt);blood(new THREE.Vector3(tgt.x,hd?1.7:1.3,tgt.z),hd?14:6,new THREE.Vector3(dx/dd,.3,dz/dd),2.2);
@@ -3084,7 +3083,7 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
  P.yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.3*dt;
  let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+tm.y,s=(K.KeyD?1:0)-(K.KeyA?1:0)+tm.x;
  const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
- const crouch=!!(K.KeyC||(typeof PAD!=='undefined'&&PAD.crouch))&&!S.party;P.cr=(P.cr||0)+((crouch?1:0)-(P.cr||0))*Math.min(1,dt*10);P.crouch=crouch;const running=(K.ShiftLeft||K.ShiftRight)&&!crouch,spd=(running?5.2:crouch?1.9:3.4),sp=spd*dt;S.slow=Math.max(0,(S.slow||0)-dt);S.shake=Math.max(0,(S.shake||0)-dt);S.loud=Math.max(0,(S.loud||0)-dt);if(running&&len>.1)S.loud=.3;S.flickT=Math.max(0,(S.flickT||0)-dt);
+ const crouch=!!(K.KeyC||(typeof PAD!=='undefined'&&PAD.crouch))&&!S.party;P.cr=(P.cr||0)+((crouch?1:0)-(P.cr||0))*Math.min(1,dt*10);P.crouch=crouch;const wantRun=(K.ShiftLeft||K.ShiftRight)&&!crouch&&len>.1,running=wantRun&&!(S.winded>0)&&(S.stam??1)>0,spd=(running?6.1:crouch?1.9:3.4),sp=spd*dt;stamTick(running,dt);S.slow=Math.max(0,(S.slow||0)-dt);S.shake=Math.max(0,(S.shake||0)-dt);S.loud=Math.max(0,(S.loud||0)-dt);if(running&&len>.1)S.loud=.3;S.flickT=Math.max(0,(S.flickT||0)-dt);
  if(S.key&&!S.keyScare&&mode=='play'){S.keyScare=true;setTimeout(()=>{if(mode!='play'&&mode!='pause')return;S.flickT=1.6;const K=LV.keyScare,zb=spawnZombie(K.x,K.z,99,true,'r');sfx.scream(zb);sfx.glass();for(const gi of K.glass)if(glassPanes[gi])glassPanes[gi].visible=false;say(K.msg,4)},1800)}
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
  if(S.kb){const K=S.kb;K.t+=dt;const sp0=Math.hypot(K.vx,K.vz),ox=P.x,oz=P.z;move(P,P.x+K.vx*dt,P.z+K.vz*dt,PR);const moved=Math.hypot(P.x-ox,P.z-oz);
@@ -3138,7 +3137,7 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
   if(z.aggro&&d>.7){dir=steer(z,TX,TZ);if(!dir){z.np=(z.np||0)+dt;if(z.np>2.5){z.aggro=false;z.ignT=12;z.np=0}}else z.np=0;
    if(run||z.type=='b'){spd=z.speed;if(run&&Math.hypot(z.vx,z.vz)>3&&d>3&&Math.random()<dt*.025){z.trip=1.5;sfx.thud(z)}}else{spd=z.speed*(.5+.75*Math.max(0,Math.sin(z.ph)));if(z.stum<=0&&Math.random()<dt*.05)z.stum=.45+Math.random()*.4}}
   else if(!z.aggro){z.wt-=dt;if(z.wt<=0){z.wt=2+Math.random()*4;z.wa=Math.random()*6.28;z.wm=Math.random()<.45}if(z.wm){const nx=z.x+Math.sin(z.wa)*.4,nz=z.z+Math.cos(z.wa)*.4;if(blocked(nx,nz,.25))z.wa+=2;else{dir=[Math.sin(z.wa),Math.cos(z.wa)];spd=.3}}}
-  if(z.stag>0||z.stum>0)spd*=.08;
+  if(z.stag>0||z.stum>0)spd*=.08;if(spd>5.7)spd=5.7;
   const acc=run?6:3,tvx=dir?dir[0]*spd:0,tvz=dir?dir[1]*spd:0;
   z.vx+=(tvx-z.vx)*Math.min(1,dt*acc);z.vz+=(tvz-z.vz)*Math.min(1,dt*acc);
   const v=Math.hypot(z.vx,z.vz);
@@ -4291,7 +4290,7 @@ function clank(){if(AC){osc(out(P.x,P.z,.2),AC.currentTime,.06,'square',320,180,
    c.armR.rotation.x=-1.2+Math.sin(F.t*5)*.6;c.armL.rotation.x=-.3;c.hipL.rotation.x=Math.sin(F.t*2)*.15;c.head.rotation.x=.2},
   free(done){const T0=this,F=this.F,c=F.c;this.handle.visible=true;
    animSeq([[2.2,(k,dt)=>{T0.car.position.y=T0.cy+easeIO(k)*.95;for(const a of T0.arms)a.position.y=.12+easeIO(k)*.95;T0.handle.rotation.x=-.9+Math.sin(k*40)*.35;if(dt&&Math.random()<dt*3)clank()}],
-    [1.3,k=>{const x=9.1+easeIO(k)*1.5;F.x=x;c.g.position.set(x,.2,F.z);T0.creeper.position.x=8.25+easeIO(k)*1.5}],
+    [1.3,k=>{const x=(T0.fx0??(T0.fx0=F.x))+easeIO(k)*1.5;F.x=x;c.g.position.set(x,.2,F.z);T0.creeper.position.x=(T0.cx0??(T0.cx0=T0.creeper.position.x))+easeIO(k)*1.5}],
     [.7,k=>{c.g.rotation.order='YXZ';c.g.rotation.set(-Math.PI/2*(1-easeIO(k)),Math.PI/2,0);c.g.position.set(F.x,.2*(1-k),F.z)}]],
     ()=>{poseReset(c);placeFriend(F,F.x,F.z);done()})}}}
 function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
@@ -5320,9 +5319,9 @@ function shopAnnex(){ANNEX_L=[];
   hoist.position.set(44.2,0,11.6);props.add(hoist);box(43.9,45.9,10.8,12.4)}
  rackP(36.45,18.8,22.6,.7,[0x8a6a48,0x2a2a2a,0xc8201a,0x5a6068]);
  for(const [x,z,r] of[[46.55,13.3,0],[46.55,14.6,.06]]){const p=B(.06,1.1,1.1,M(0x6a1a14),x,0,z,r,false);p.rotation.z=-.12}box(46.3,46.9,12.6,15.3);
- {const tank=Cy(.38,.38,1.3,M(0xc8201a),46.2,0,21.9,12);tank.rotation.z=Math.PI/2;tank.position.y=.45;B(.5,.4,.4,dk,46.3,.85,21.9,0,false);DECO.push(dt=>{tank.position.x=46.2+(S.powerOn?(Math.random()-.5)*.012:0)})}
+ {const tank=Cy(.38,.38,1.3,M(0xc8201a),46.2,0,21.9,12);tank.rotation.z=Math.PI/2;tank.position.y=.45;B(.5,.4,.4,dk,46.3,.85,21.9,0,false);DECO.push(dt=>{tank.position.x=(tank.userData.bx??(tank.userData.bx=tank.position.x))+(S.powerOn?(Math.random()-.5)*.012:0)})}
  {const cart=B(.6,.8,.5,M(0x3a3a3e),43.4,0,21.7);Cy(.18,.18,.6,M(0x2a6a3a),43.2,.8,21.7,8,false);let st=2;
-  DECO.push(dt=>{if(!S.powerOn)return;st-=dt;if(st<=0){st=1.5+Math.random()*3;try{sparks(new THREE.Vector3(43.5,1.05,21.4))}catch(e){}}})}
+  DECO.push(dt=>{if(!S.powerOn)return;st-=dt;if(st<=0){st=1.5+Math.random()*3;try{sparks(new THREE.Vector3(cart.position.x+.1,1.05,cart.position.z-.3))}catch(e){}}})}
  sgn(2.2,.66,'#f2f2ea',[['BODY SHOP',22,22,'#c8201a'],['ALL WORK GUARANTEED*',44,12,'#1a3a8a'],['*not against zombies',58,9,'#333']],36.04,2.4,13.5,Math.PI/2);
  sgn(1.5,.56,'#1a1a1a',[['BREAKER ROOM',22,16,'#e7c25a'],['STAIRS UP  ->',46,14,'#fff']],46.96,2.4,17.6,-Math.PI/2);
  for(const [x,z] of[[39,11.5],[44,11.5],[39,19.5],[44,19.5]])annexLamp(x,z,4.1,0xffe9c8,1.0,12,'');
@@ -5366,13 +5365,13 @@ function annexNote(x,y,z){const nt=mk(64,(g,w)=>{g.fillStyle='#fff15a';g.fillRec
  DECO.push(()=>{n.visible=gl.visible=!S.code});
  inter.push({x:x-.5,z,r:1.4,label:()=>S.code?null:'[E] Grab the sticky note on the fridge',act:()=>{if(S.code)return;S.code=true;itemGet(ICONS_X.NOTE,'Office Keypad Code','7 - 7 - 1 - 4. "Do not write the code on the fridge." Written on the fridge.')}})}
 function annexVend(x,z){let used=false;
- inter.push({x:x-.55,z,r:1.4,label:()=>used?null:S.powerOn?'[E] Hit the vending machine':'Vending machine: no power.',act:()=>{if(used||!S.powerOn)return;used=true;sfx.thud&&sfx.thud({x,z,y:1});medkit(x-.75,z);say("Something heavy drops out. A first aid kit? Luke stocks this thing weird.",3.5)}})}
+ const it={x:x-.55,z,r:1.4,label:()=>used?null:S.powerOn?'[E] Hit the vending machine':'Vending machine: no power.',act:()=>{if(used||!S.powerOn)return;used=true;sfx.thud&&sfx.thud({x,z,y:1});medkit(it.x-.2,it.z);say("Something heavy drops out. A first aid kit? Luke stocks this thing weird.",3.5)}};inter.push(it)}
 /* ---------------- throwing the main breaker: hold out while the power comes back ---------------- */
 function annexHoldStart(){S.hold=true;S.holdT=0;S.loud=Math.max(S.loud||0,2);sfx.alarm&&sfx.alarm();
  say('The main breaker clunks over. The old panel needs 30 seconds to come up, and everything on the block just heard it. Hold out!',5);
- const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[37.4,21.8],[37.6,2.2],[33.6,11.5],[49,8.6],[45.8,9.6],[44.5,22.2]];
+ const n=Math.round(7*DF.count*(1+.25*activeParty().length)),sp=[[37.4,21.8],[37.6,2.2],[33.6,11.5],[49,8.6],[45.8,9.6],[44.5,22.2]].map(p=>[XF(p[0]),ZF(p[1])]);
  S.holdQ=[];for(let i=0;i<n;i++)S.holdQ.push({t:2+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%4==1?'r':'w'});
- for(const z of zombies)if(!z.dead&&z.x>35.5&&!elevAt(z.x,z.z)&&Math.hypot(z.x-P.x,z.z-P.z)<11){z.dorm=false;z.aggro=true}}
+ for(const z of zombies)if(!z.dead&&z.x>XF(35.5)&&!elevAt(z.x,z.z)&&Math.hypot(z.x-P.x,z.z-P.z)<11){z.dorm=false;z.aggro=true}}
 function annexTick(dt){if(!LV||LV.id!=='shop')return;
  /* fumes in the paint booth */
  const inB=ch(Math.floor(P.x),Math.floor(P.z))==='P',look=looks[LV.id],tf=inB?6.5:look[1],tn=inB?.6:2.9,k=Math.min(1,dt*2.5);
@@ -6257,6 +6256,261 @@ function zombieFreeTick(dt){if(mode!=='play'||!flow)return;for(const z of zombie
   if(Math.abs((elevAt(x,zz)||0)-e0)>.4)continue;let ok=true;for(let i=1;i<=6;i++){const t=i/6;if(isSolid(z.x+(x-z.x)*t,z.z+(zz-z.z)*t)){ok=false;break}}if(ok){bv=v;best={x,z:zz}}}
  if(best)z.slide={x:best.x,z:best.z,t:1}}}
 {const _pb=postBuild;postBuild=function(){_pb();DECO.push(zombieFreeTick)}}
+
+/* ---- round 56: sprint meter (6.1 for 5 s, 3 s winded) and hollow chests ---- */
+(function(){const css=document.createElement('style');css.textContent=`
+#stam{height:6px;width:100%;max-width:clamp(100px,21vw,190px);background:#000a;border:1px solid #000;margin-top:3px;opacity:0;transition:opacity .25s;box-sizing:border-box}
+#stam i{display:block;height:100%;width:100%;background:#8fd8ff}
+#stam.w i{background:#e8463a;animation:blink .5s steps(2) infinite}`;document.head.appendChild(css);
+ const h=document.getElementById('hearts');if(h&&!document.getElementById('stam')){const d=document.createElement('div');d.id='stam';d.innerHTML='<i></i>';h.after(d)}})();
+let _stamShown=-1;
+function pant(i){if(!AC)return;const t=AC.currentTime,d=out(undefined,undefined,.15);
+ nz(d,t,.32,'bandpass',1100+Math.random()*200,1.1,.22,.06);nz(d,t+.42,.42,'bandpass',650+Math.random()*150,.9,.26,.05)}
+function stamTick(run,dt){if(S.stam===undefined)S.stam=1;
+ if(run){S.stam-=dt/5;if(S.stam<=0){S.stam=0;S.winded=3;S.windT=0}}
+ else S.stam=Math.min(1,S.stam+dt/3);
+ if(S.winded>0){S.winded-=dt;S.windT=(S.windT||0)-dt;if(S.windT<=0&&S.winded>.4){S.windT=.95;try{pant()}catch(e){}}}
+ const el=document.getElementById('stam');if(!el)return;const v=Math.round(S.stam*100),w=S.winded>0;const key=v+(w?1000:0);
+ if(key!==_stamShown){_stamShown=key;el.firstChild.style.width=v+'%';el.classList.toggle('w',w);el.style.opacity=(v>=100&&!w)?0:1}}
+/* hollow chest: thin walls, dark inside, the item sitting in it */
+function hollowChest(g,hinge,m,icon){
+ const dark=LM({color:0x140d08}),T2=.05;
+ const add=(par,w,h,d,mat,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);par.add(o);return o};
+ add(g,.9,T2,.6,m,0,T2/2,0);add(g,.9,.5,T2,m,0,.25,.275);add(g,.9,.5,T2,m,0,.25,-.275);add(g,T2,.5,.5,m,.425,.25,0);add(g,T2,.5,.5,m,-.425,.25,0);
+ add(g,.79,.005,.49,dark,0,T2+.003,0);add(g,.79,.44,.005,dark,0,.27,.248);add(g,.79,.44,.005,dark,0,.27,-.248);add(g,.005,.44,.49,dark,.398,.27,0);add(g,.005,.44,.49,dark,-.398,.27,0);
+ const rim=M(0x8a6a2a);add(g,.92,.04,.04,rim,0,.49,.29);add(g,.92,.04,.04,rim,0,.49,-.29);add(g,.04,.04,.6,rim,.44,.49,0);add(g,.04,.04,.6,rim,-.44,.49,0);
+ const lg=new THREE.Group();lg.position.set(0,0,.3);hinge.add(lg);
+ add(lg,.9,T2,.6,m,0,.225,0);add(lg,.9,.2,T2,m,0,.1,.275);add(lg,.9,.2,T2,m,0,.1,-.275);add(lg,T2,.2,.5,m,.425,.1,0);add(lg,T2,.2,.5,m,-.425,.1,0);
+ add(lg,.79,.005,.49,dark,0,.197,0);
+ const it=new THREE.Group();it.position.set(0,T2+.01,0);g.add(it);
+ const glow=c=>LM({color:c,emissive:c,emissiveIntensity:.35});
+ if(icon=='KEY'){const b=glow(0xe0b03a);const r=new THREE.Mesh(new THREE.TorusGeometry(.055,.016,6,14),b);r.rotation.x=-Math.PI/2;r.position.set(-.1,.017,0);it.add(r);add(it,.2,.026,.03,b,.04,.017,0);add(it,.026,.026,.05,b,.1,.017,.035);add(it,.026,.026,.035,b,.06,.017,.028);it.rotation.y=.5}
+ else if(icon=='WRENCH'){const s=glow(0xb8bcc2);add(it,.4,.03,.055,s,0,.016,0);add(it,.07,.03,.14,s,.22,.016,0);add(it,.05,.032,.05,dark,.24,.017,0);add(it,.06,.03,.1,s,-.2,.016,0);it.rotation.y=-.35}
+ else if(icon=='CARD'){add(it,.21,.008,.135,glow(0xe8eef4),0,.005,0);add(it,.21,.002,.03,glow(0x2a6ad0),0,.01,-.035);add(it,.05,.002,.06,glow(0xd0a040),-.06,.01,.025);it.rotation.y=.4}
+ else{const red=glow(0xc8281e),st=glow(0x9aa0a8);const h1=add(it,.22,.03,.04,red,-.06,.016,.035),h2=add(it,.22,.03,.04,red,-.06,.016,-.035);h1.rotation.y=-.18;h2.rotation.y=.18;add(it,.14,.032,.05,st,.12,.017,0);it.rotation.y=.6}
+ it.traverse(o=>{if(o.isMesh)o.userData.noShadow=true});
+ return it}
+
+/* ===================== round 57: Luke's shop gets about 1.3x bigger =====================
+   The level is still built from the old layout (all the prop code uses the old numbers),
+   then everything is moved onto a stretched map in one pass: extra columns and rows are
+   added in the middle of rooms, every prop cluster slides with the floor under its middle,
+   long flat things stretch, and the map, doors and level data are rebuilt on the new grid. */
+const SX_MAP=["##########################################################################", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#OOOOOO#TTTT#", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP###d######d##", "#,,,,,,,,,,,,,,,#.............................#PPPPPPPPPPPPPP#UUUUUUUUUUU#", "##############d##.............................#PPPPPPPPPPPPPP#UUUUUUUUUUU#", "#;;;;;;;;;;;;;;;L.............................########dd######UUUUUUUUUUU#", "#;;;;;;;;;;;;;;;L.............................dBBBBBBBBBBBBBB#UU####d#####", "##d######d#######.............................dBBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "#~~~~#;;;;;;;;;##.............................#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "######;;;;;;;;;######dd############d#####dd####BBBBBBBBBBBBBB#ss#RRRRRRRR#", "######;;;;;;;;;##pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss#RRRRRRRR#", "########dd#######pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss####d#####", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ss#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#bbbbbbb#kkkkkk#BBBBBBBBBBBBBBdee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBBdee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#pppppppppppppp#########kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll########################kkkkkk#BBBBBBBBBBBBBB#ee#AAAAAAAA#", "#lllllllllllllll#########################KK#####dd########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "#lllllllllllllll###########yyyyyyyyyyyyyyyyyyy##vv########################", "######dd###################yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww####yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwwwdvv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwwwdvv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "#wwwwwwwwwwwwwwwwwwwwww#vv#yyyyyyyyyyyyyyyyyyy##vv########################", "########################vv#########EE###########vv########################", "########################vvvvvvvvvvvvvvvvvvvvvvvvvv########################", "########################vvvvvvvvvvvvvvvvvvvvvvvvvv########################", "###################################EE#####################################"];
+const SX={on:false,pending:false,DX:{3:1,9:1,10:1,15:1,19:3,21:1,25:1,27:1,33:1,38:1,40:1,44:1,52:1,54:1},DZ:{2:1,3:1,11:1,12:1,18:1,20:1,25:1,26:1,31:1,33:1,35:1}};
+(function(){const mk=(D,n)=>{const a=[0];for(let c=0;c<n;c++)a.push(a[c]+1+(D[c]||0));return a};SX.cs=mk(SX.DX,58);SX.rs=mk(SX.DZ,38)})();
+function sxMap(a,v){const n=a.length-1;if(v<0)return v;if(v>=n)return a[n]+(v-n);const c=Math.floor(v);return a[c]+(v-c)*(a[c+1]-a[c])}
+function sxF(x){return sxMap(SX.cs,x)}
+function sxG(z){return sxMap(SX.rs,z)}
+function XF(x){return SX.on?sxF(x):x}
+function ZF(z){return SX.on?sxG(z):z}
+/* old cell -> first new cell */
+const sxC=c=>SX.cs[Math.min(c,58)]+(c>58?c-58:0),sxR=r=>SX.rs[Math.min(r,38)]+(r>38?r-38:0);
+const sxCe=c=>sxC(c+1)-1,sxRe=r=>sxR(r+1)-1;
+const SX_KEYS=['start','attract','door','exit','key','tool','cage','sit','meds','zombies','waveSpawns','dirSpawns','breachX','glassPos','banger','keyScare','signs','open','up','stairs'];
+function shopRestore(){
+ if(!SX.PR){SX.OLD=LV.map.slice();SX.PR={};for(const k of SX_KEYS)if(LV[k]!==undefined)SX.PR[k]=JSON.stringify(LV[k]);
+  const B=LV.boss;SX.PRB={door:JSON.stringify(B.door),spawn:JSON.stringify(B.spawn),zs:JSON.stringify(B.zs),adds:JSON.stringify(B.adds),area:JSON.stringify(B.area)};
+  SX.names=Object.assign({},LV.doorNames);SX.locks=Object.assign({},LV.lockDoors)}
+ for(const k in SX.PR)LV[k]=JSON.parse(SX.PR[k]);
+ const B=LV.boss;for(const k in SX.PRB)B[k]=JSON.parse(SX.PRB[k]);B.exit=LV.exit;
+ LV.doorNames=Object.assign({},SX.names);LV.lockDoors=Object.assign({},SX.locks);
+ LV.map=SX.OLD.slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();flow=null;flowCell='';SX.on=false}
+function sxData(){const F=sxF,G=sxG,pt=p=>{p[0]=F(p[0]);p[1]=G(p[1])};
+ LV.start[0]=F(LV.start[0]);LV.start[1]=G(LV.start[1]);
+ LV.attract[0]=F(LV.attract[0]);LV.attract[2]=G(LV.attract[2]);
+ LV.door.x=F(LV.door.x);LV.door.z=G(LV.door.z);
+ LV.exit.x=F(LV.exit.x);LV.exit.z=G(LV.exit.z);
+ for(const o of[LV.key,LV.tool])if(o){o.x=F(o.x);o.z=G(o.z)}
+ const C=LV.cage;C.x0=F(C.x0);C.x1=F(C.x1);C.z0=G(C.z0);C.z1=G(C.z1);
+ if(LV.sit){LV.sit.sx=F(LV.sit.sx);LV.sit.sz=G(LV.sit.sz)}
+ for(const a of[LV.meds,LV.zombies,LV.waveSpawns,LV.dirSpawns])if(a)a.forEach(pt);
+ LV.breachX=LV.breachX.map(F);LV.glassPos=[F(LV.glassPos[0]),G(LV.glassPos[1])];LV.banger=[F(LV.banger[0]),LV.banger[1]];
+ LV.keyScare.x=F(LV.keyScare.x);LV.keyScare.z=G(LV.keyScare.z);
+ for(const s of LV.signs)s[3]=F(s[3]);
+ LV.open=LV.open.map(([a,b,y0,y1,k])=>[sxC(a),sxCe(b),y0,y1,k]);
+ LV.up=LV.up.map(([c0,c1,r0,r1])=>[sxC(c0),sxCe(c1),sxR(r0),sxRe(r1)]);
+ LV.stairs=LV.stairs.map(s=>Object.assign({},s,{c0:sxC(s.c0),c1:sxCe(s.c1),r0:sxR(s.r0),r1:sxRe(s.r1)}));
+ const B=LV.boss;B.door.x=F(B.door.x);B.door.z=G(B.door.z);pt(B.spawn);B.zs.forEach(pt);B.adds.forEach(pt);
+ B.area=[F(B.area[0]),F(B.area[1]),G(B.area[2]),G(B.area[3])];
+ const rk=o=>{const n={};for(const k in o){const [c,r]=k.split(',').map(Number);n[sxC(c)+','+sxR(r)]=o[k]}return n};
+ LV.doorNames=rk(LV.doorNames);LV.lockDoors=rk(LV.lockDoors)}
+/* doors are rebuilt on the new grid, so remember what buildDoors made */
+{const _bd=buildDoors;buildDoors=function(){const p0=props.children.length,i0=inter.length,b0=boxes.length;_bd();
+  if(LV&&LV.id==='shop'&&!SX.on)SX.doorRec={objs:props.children.slice(p0),inters:inter.slice(i0),boxes:boxes.slice(b0)}}}
+function sxStretchMesh(me){me.updateMatrixWorld(true);const g=me.geometry.clone(),p=g.attributes.position,m=me.matrixWorld,inv=m.clone().invert(),v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);v.x=sxF(v.x);v.z=sxG(v.z);v.applyMatrix4(inv);p.setXYZ(i,v.x,v.y,v.z)}
+ p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();me.geometry=g}
+function sxShift(o,dx,dz){if(!dx&&!dz)return;const par=o.parent;if(!par){o.position.x+=dx;o.position.z+=dz;return}
+ par.updateMatrixWorld(true);const w=o.getWorldPosition(new THREE.Vector3());w.x+=dx;w.z+=dz;par.worldToLocal(w);o.position.copy(w);o.updateMatrixWorld(true)}
+function shopStretch(){
+ const F=sxF,G=sxG,walls=shootStatic[0];world.updateMatrixWorld(true);
+ /* 1. take the old doors out (rebuilt at the end) */
+ const R=SX.doorRec||{objs:[],inters:[],boxes:[]};
+ for(const o of R.objs)if(o.parent)o.parent.remove(o);
+ for(const it of R.inters){const i=inter.indexOf(it);if(i>=0)inter.splice(i,1)}
+ for(const b of R.boxes){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1)}
+ {const i=DECO.indexOf(doorTick);if(i>=0)DECO.splice(i,1)}DOORS=[];
+ /* 2. sort everything else into items */
+ const chars=new Set();for(const z of zombies)chars.add(z.c.g);for(const A of ALLIES)chars.add(A.c.g);
+ const glassSet=new Set([...(glassPanes||[])]);
+ const items=[],pts=[],B3=new THREE.Box3(),openX=[];for(const [a,b] of LV.open)if(b>a)openX.push([a,b+1]);
+ const hasGeo=o=>{let g=false;o.traverse(c=>{if(c.isMesh||c.isLine||c.isPoints)g=true});return g};
+ const consider=(o,depth)=>{
+  if(o===walls||o===props||chars.has(o))return;
+  if(!hasGeo(o)){pts.push(o);return}
+  B3.setFromObject(o);if(B3.isEmpty()){pts.push(o);return}
+  const b=[B3.min.x,B3.min.y,B3.min.z,B3.max.x,B3.max.y,B3.max.z],ex=Math.max(b[3]-b[0],b[5]-b[2]);
+  if(ex>7&&!o.isMesh&&o.children.length&&depth<4){for(const c of o.children.slice())consider(c,depth+1);return}
+  let mode='clu';
+  if(glassSet.has(o)||ex>7)mode='stretch';
+  else if(b[4]-b[1]<.07&&b[4]<.14)mode=ex>2.5?'stretch':'own';
+  else if(b[2]>-.3&&b[5]<.9&&b[3]-b[0]>.5&&openX.some(([a,c])=>b[3]>a+.05&&b[0]<c-.05))mode='stretch';
+  items.push({o,b,mode,dx:0,dz:0})};
+ for(const o of props.children.slice())consider(o,0);
+ for(const o of world.children.slice())consider(o,0);
+ /* 3. clusters of touching things move together */
+ const cl=items.filter(i=>i.mode=='clu'),n=cl.length,par=cl.map((_,i)=>i),fd=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},m=.04;
+ for(let i=0;i<n;i++){const a=cl[i].b;for(let j=i+1;j<n;j++){const c=cl[j].b;
+  if(a[0]-m<c[3]&&c[0]-m<a[3]&&a[2]-m<c[5]&&c[2]-m<a[5]&&a[1]-m<c[4]&&c[1]-m<a[4]){const x=fd(i),y=fd(j);if(x!==y)par[x]=y}}}
+ const groups={};cl.forEach((it,i)=>{(groups[fd(i)]||(groups[fd(i)]=[])).push(it)});
+ const off=(x,z)=>[F(x)-x,G(z)-z];
+ for(const k in groups){const g=groups[k];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const it of g){x0=Math.min(x0,it.b[0]);z0=Math.min(z0,it.b[2]);x1=Math.max(x1,it.b[3]);z1=Math.max(z1,it.b[5])}
+  if(Math.max(x1-x0,z1-z0)<=7){const [dx,dz]=off((x0+x1)/2,(z0+z1)/2);for(const it of g){it.dx=dx;it.dz=dz}}
+  else{for(const it of g){[it.dx,it.dz]=off((it.b[0]+it.b[3])/2,(it.b[2]+it.b[5])/2)}
+   const big=g.slice().sort((a,b)=>(b.b[3]-b.b[0])*(b.b[5]-b.b[2])-(a.b[3]-a.b[0])*(a.b[5]-a.b[2]));
+   for(const it of g){const sz=Math.max(it.b[3]-it.b[0],it.b[5]-it.b[2]);if(sz>1.4)continue;let best=null,bo=0;
+    for(const o2 of big){if(o2===it)continue;const s2=Math.max(o2.b[3]-o2.b[0],o2.b[5]-o2.b[2]);if(s2<=sz)break;const ox=Math.min(it.b[3],o2.b[3])-Math.max(it.b[0],o2.b[0]),oz=Math.min(it.b[5],o2.b[5])-Math.max(it.b[2],o2.b[2]);
+     if(ox>-m&&oz>-m&&it.b[1]<o2.b[4]+m&&o2.b[1]<it.b[4]+m){const a=Math.max(ox,.01)*Math.max(oz,.01);if(a>bo){bo=a;best=o2}}}
+    if(best){it.dx=best.dx;it.dz=best.dz}}}}
+ for(const it of items)if(it.mode=='own'){[it.dx,it.dz]=off((it.b[0]+it.b[3])/2,(it.b[2]+it.b[5])/2)}
+ /* lookup: the solid thing at a spot (for boxes, use spots, characters) */
+ const solid=items.filter(i=>i.mode=='clu');
+ const at=(x,z,pad=0)=>{let best=null,ba=1e9;for(const it of solid){const b=it.b;if(x>=b[0]-pad&&x<=b[3]+pad&&z>=b[2]-pad&&z<=b[5]+pad){const a=(b[3]-b[0])*(b[5]-b[2]);if(a<ba){ba=a;best=it}}}return best};
+ const offAt=(x,z,pad)=>{const it=at(x,z,pad);return it?[it.dx,it.dz]:off(x,z)};
+ /* 4. collision boxes and use spots, using the old positions */
+ for(const b of boxes){const w=b.x1-b.x0,d=b.z1-b.z0;
+  if(Math.max(w,d)>4){const a=F(b.x0),c=F(b.x1),e=G(b.z0),f=G(b.z1);b.x0=a;b.x1=c;b.z0=e;b.z1=f;continue}
+  const [dx,dz]=offAt((b.x0+b.x1)/2,(b.z0+b.z1)/2,.05);b.x0+=dx;b.x1+=dx;b.z0+=dz;b.z1+=dz}
+ for(const it of inter){if(typeof it.x!=='number')continue;const [dx,dz]=offAt(it.x,it.z,.7);it.x+=dx;it.z+=dz}
+ for(const z of zombies){const [dx,dz]=offAt(z.x,z.z,.1);z.x+=dx;z.z+=dz;z.lx=z.x;z.lz=z.z;z.c.g.position.x=z.x;z.c.g.position.z=z.z}
+ for(const A of ALLIES){const [dx,dz]=offAt(A.x,A.z,.1);A.x+=dx;A.z+=dz;A.lx=A.x;A.lz=A.z;A.c.g.position.x=A.x;A.c.g.position.z=A.z}
+ for(const md of meds){const [dx,dz]=offAt(md.x,md.z,.1);md.x+=dx;md.z+=dz}
+ /* 5. move the meshes */
+ const moved=new Map();
+ for(const it of items){if(it.mode=='stretch'){it.o.traverse(c=>{if(c.isMesh||c.isLine)sxStretchMesh(c)});moved.set(it.o,[0,0])}
+  else{sxShift(it.o,it.dx,it.dz);moved.set(it.o,[it.dx,it.dz])}}
+ for(const md of meds){if(md.g&&!moved.has(md.g)){md.g.position.x=md.x;md.g.position.z=md.z}}
+ const lamps=new Set([...lights,...(typeof ANNEX_L!=='undefined'?ANNEX_L:[])]);
+ const litDone=new Set();
+ for(const o of lamps){if(!o.l||litDone.has(o.l))continue;litDone.add(o.l);const mv=o.m&&moved.get(o.m);
+  if(mv){o.l.position.x+=mv[0];o.l.position.z+=mv[1]}else{o.l.position.x=F(o.l.position.x);o.l.position.z=G(o.l.position.z)}
+  o.x=o.l.position.x;o.z=o.l.position.z}
+ for(const o of pts){if(litDone.has(o))continue;o.position.x=F(o.position.x);o.position.z=G(o.position.z)}
+ /* 6. level data, map, elevation, geometry */
+ sxData();
+ LV.map=SX_MAP.slice();MAP=LV.map;MW=MAP[0].length;MH=MAP.length;setOpen();setElev();
+ for(const c of walls.children.slice()){walls.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ buildMap(walls);
+ P.x=LV.start[0];P.z=LV.start[1];
+ SX.on=true;navDirty=true;NAV=null;flow=null;flowCell='';
+ /* 7. new content on the new grid, then the doors */
+ try{shopNew()}catch(e){console.error('shopNew',e)}
+ buildDoors();navDirty=true}
+{const _b=build;build=function(){SX.pending=false;SX.on=false;if(LV&&LV.id==='shop'){shopRestore();SX.pending=true}return _b.apply(this,arguments)}}
+{const _bo=buildOutside;buildOutside=function(){if(SX.pending&&LV&&LV.id==='shop'){SX.pending=false;shopStretch()}return _bo.apply(this,arguments)}}
+
+/* ---- round 57: what goes in the new space (new-grid coordinates) ---- */
+{const L=LEVELS.find(l=>l.id=='shop');L.walls=Object.assign({},L.walls,{v:'rawc'});L.floors=Object.assign({},L.floors,{v:'conc'})}
+const SX_SVC='23,41';
+function shopNew(){
+ const steel=M(0x5a6068),dark=M(0x26282c),red=M(0xc8201a),yel=M(0xd8b020),card=MT(T.box),wood=LM({map:T.wood}),tire=M(0x151515);
+ const tires=(x,z,n,r=.34)=>{for(let i=0;i<n;i++)Cy(r,r,.24,tire,x,i*.25,z,10,i==0)};
+ const toolChest=(x,z,ry=0,c=0xc8201a)=>{const g=new THREE.Group(),m=M(c);
+  const a=(w,h,d,mm,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);o.position.set(px,py,pz);g.add(o)};
+  a(1.3,.9,.6,m,0,.53,0);a(1.2,.5,.5,m,0,1.23,-.02);for(let i=0;i<5;i++)a(1.22,.015,.02,steel,0,.2+i*.17,.31);for(let i=0;i<3;i++)a(1.12,.015,.02,steel,0,1.08+i*.14,.26);
+  for(const [sx,sz] of[[-.55,-.22],[.55,-.22],[-.55,.22],[.55,.22]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.04,8),dark);w.rotation.x=Math.PI/2;w.position.set(sx,.05,sz);g.add(w)}
+  g.position.set(x,0,z);g.rotation.y=ry;props.add(g);const sw=Math.abs(Math.sin(ry))>.5;box(x-(sw?.32:.67),x+(sw?.32:.67),z-(sw?.67:.32),z+(sw?.67:.32));return g};
+ const shelf=(x,z,len,ax,stock=true)=>{/* steel shelving unit, ax: 'x' = runs along x */const w=ax=='x'?len:.8,d=ax=='x'?.8:len;
+  for(const y of[.1,1.2,2.3])B(w,.06,d,steel,x,y,z,0,false);
+  for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]])B(.06,2.8,.06,steel,x+sx*(w/2-.03),0,z+sz*(d/2-.03),0,false);
+  if(stock){const n=Math.floor(len/.6);for(const y of[.16,1.26,2.36])for(let i=0;i<n;i++){if(Math.random()<.25)continue;const s=.32+Math.random()*.2,t=-len/2+.32+i*.6;
+   B(ax=='x'?s:.5,.22+Math.random()*.2,ax=='x'?.5:s,Math.random()<.5?card:M([0x2a5a9a,0x8a6a48,0xb8bcc2,0x3a3a3a][i%4]),x+(ax=='x'?t:0),y,z+(ax=='x'?0:t),0,false)}}
+  box(x-w/2,x+w/2,z-d/2,z+d/2)};
+ const pallet=(x,z,n)=>{B(1.2,.14,1,M(0x9a7a4a),x,0,z);const ys=[.14,.14];for(let i=0;i<n;i++){const s=.46+Math.random()*.048,j=i%2;B(s,s,s,card,x+(j?.28:-.28),ys[j],z+(Math.random()-.5)*.085,Math.random()*.14,false);ys[j]+=s}};
+ const drum=(x,z,c)=>Cy(.3,.3,.9,M(c),x,0,z,10);
+ const carAt=(col,kind,x,z,ry,o)=>{const g=makeCar(col,kind,o||{});g.position.set(x,0,z);g.rotation.y=ry;props.add(g);
+  const sw=Math.abs(Math.sin(ry))>.5,hl=2.25,hw=.95;box(x-(sw?hl:hw),x+(sw?hl:hw),z-(sw?hw:hl),z+(sw?hw:hl));return g};
+ /* ---------- lobby: tire display tower in the middle ---------- */
+ tires(11,4.4,5,.36);
+ for(let i=0;i<4;i++){const x=8.6+i*.62;B(.5,.05,.5,M(0x2a4a7a),x,.45,8.35,0,false);B(.5,.5,.06,M(0x2a4a7a),x,.48,8.62,0,false);for(const sx of[-.2,.2])B(.04,.45,.04,steel,x+sx,0,8.2,0,false)}box(8.2,10.8,8.05,8.7);
+ /* ---------- lift bay: car up on jack stands, wheels off ---------- */
+ {const g=carAt(0x6a3a2a,'sedan',12.6,32.6,0);g.position.y=.38;for(const [sx,sz] of[[-.75,-1.3],[.75,-1.3],[-.75,1.3],[.75,1.3]])B(.18,.4,.18,M(0xc8201a),12.6+sx,0,32.6+sz,0,false);
+  g.traverse(o=>{if(o.isMesh&&(o.geometry.type==='CylinderGeometry'||o.geometry.type==='CircleGeometry')&&o.position.y<.7)o.visible=false});tires(14.9,34.6,3);tires(10.2,34.9,2)}
+ toolChest(14.6,22.4,-Math.PI/2);
+ /* ---------- parts warehouse: a third shelving row, pallets on the east side ---------- */
+ shelf(5.5,46.1,4.6,'x');shelf(12.2,46.1,4.6,'x');
+ pallet(20.6,38.3,6);pallet(20.6,40.0,4);pallet(18.2,38.3,5);
+ shelf(20.6,46.6,3.4,'x');
+ /* ---------- shop floor: a tool island to run around, tire balancer, engine on a stand ---------- */
+ {B(2.6,.9,1.0,M(0x3a3d42),25.4,0,13.6);B(2.7,.06,1.1,wood,25.4,.9,13.6,0,false);toolChest(27.6,13.6,Math.PI/2,0x1a4a9a);
+  B(.5,.3,.36,dark,24.7,.96,13.5,0,false);B(.3,.2,.2,red,25.9,.96,13.8,0,false)}
+ {const g=new THREE.Group();const a=(w,h,d,mm,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);o.position.set(px,py,pz);g.add(o)};
+  a(.7,.9,.6,M(0x2a6ac8),0,.45,0);a(.06,.6,.06,steel,0,1.2,0);const t=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.22,12),tire);t.rotation.z=Math.PI/2;t.position.set(.3,1.3,0);g.add(t);
+  g.position.set(40.5,0,13.8);props.add(g);box(40.15,40.85,13.5,14.1)}
+ {const g=new THREE.Group();const a=(w,h,d,mm,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);o.position.set(px,py,pz);g.add(o)};
+  a(.9,.7,.7,M(0x4a4e54),0,1.05,0);a(.7,.25,.5,M(0x3a3e44),0,1.5,0);a(.08,.9,.08,red,0,.45,0);for(const r of[0,1.57,3.14,4.71])a(.6,.06,.06,red,Math.cos(r)*.3,.05,Math.sin(r)*.3);
+  g.position.set(36.6,0,15.4);g.rotation.y=.4;props.add(g);box(36.1,37.1,14.9,15.9)}
+ tires(44.6,10.6,4);tires(44.6,11.5,3);
+ /* ---------- parts room: shelving island ---------- */
+ shelf(27.2,23.2,3.8,'z');
+ /* ---------- loading dock: pallet jack ---------- */
+ {B(.55,.08,1.2,red,43.2,.06,26.3,0,true);B(.1,1.1,.1,dark,43.2,.1,25.6,0,false);B(.4,.06,.06,dark,43.2,1.2,25.6,0,false)}
+ /* ---------- tow yard: a junker and a dumpster to duck around ---------- */
+ {const g=carAt(0x5a4a3a,'sedan',36.6,41.4,.35);g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.userData.k){o.material=o.material.clone();o.material.color.multiplyScalar(.7)}});g.position.y=-.12}
+ {B(2.2,1.3,1.3,M(0x2a5a3a),44.4,0,32.0);B(2.25,.08,1.35,M(0x1e4028),44.4,1.3,32.0,0,false)}
+ /* ---------- paint booth: paint cart, paper stand ---------- */
+ {B(.9,.8,.5,M(0x3a3a3e),58.4,0,3.2);for(let i=0;i<4;i++)Cy(.08,.08,.18,M([0xc8201a,0x2a6aca,0xe8e8e8,0xe8c020][i]),58.1+i*.2,.8,3.2,8,false)}
+ {B(1.1,.08,.5,steel,49.4,0,8.6);Cy(.12,.12,.95,M(0xc8b890),49.4,.7,8.6,10,false).rotation.z=Math.PI/2;B(.06,1.0,.06,steel,48.9,0,8.6,0,false);B(.06,1.0,.06,steel,49.9,0,8.6,0,false)}
+ /* ---------- body shop: stripped shell on dollies ---------- */
+ {const g=carAt(0x7a8a8a,'sedan',55.6,25.2,Math.PI/2);g.position.y=.22;g.traverse(o=>{if(o.isMesh&&(o.geometry.type==='CylinderGeometry'||o.geometry.type==='CircleGeometry')&&o.position.y<.7)o.visible=false});
+  for(const [sx,sz] of[[-1.3,-.6],[-1.3,.6],[1.3,-.6],[1.3,.6]])B(.5,.22,.5,M(0x2a6ac8),55.6+sx,0,25.2+sz,0,false)}
+ toolChest(59.9,26.8,-Math.PI/2);
+ /* ---------- the service hall ---------- */
+ const pipe=M(0x6a6e74);
+ B(.16,.16,19.6,pipe,49.85,2.45,40.2,0,false);B(.1,.1,19.6,M(0x8a3a2a),49.75,2.25,40.2,0,false);
+ B(25.6,.16,.16,pipe,36.6,2.45,50.85,0,false);B(25.6,.1,.1,M(0x8a3a2a),36.6,2.25,50.75,0,false);
+ B(.16,.16,10.6,pipe,25.85,2.45,45.4,0,false);
+ for(const [x,z,fx] of[[48.9,33.5,''],[48.9,40.5,'flick'],[48.9,46.5,''],[42,49.9,''],[35,49.9,'flick'],[28.5,49.9,''],[24.9,44.5,''],[24.9,41.2,'flick']])lamp(x,z,2.75,0xe8eef8,.6,8,fx);
+ pallet(26.2,50.45,3);B(.55,.4,.55,card,47.2,0,50.6,0.3);B(.5,.36,.5,card,47.2,.4,50.6,0.1,false);
+ {const b=Cy(.22,.2,.4,M(0xe8c020),49.6,0,36.8,10);Cy(.03,.03,1.1,M(0x9a7a4a),49.5,.2,36.7,6,false).rotation.z=.3}
+ Cy(.09,.09,.5,red,24.25,0,47.6,8,false);
+ drum(31.5,50.5,0x2a4a7a);
+ Pl(1.2,.36,signM(160,48,'#1a3a6a',[['SERVICE HALL',22,24,'#fff']]),49,2.1,29.75,0).userData.keep=true;
+ Pl(1.4,.4,signM(192,56,'#1a3a6a',[['PARTS WAREHOUSE',20,18,'#fff'],['THIS WAY',42,12,'#e7c25a']]),24.8,2.05,48.0,0).userData.keep=true;
+ Pl(1.1,.34,signM(160,48,'#c8201a',[['YARD GATE',24,24,'#fff']]),36,2.6,48.97,0).userData.keep=true;
+ /* the street door across from the yard gate goes up with it */
+ {const E=LV.exit,sd=new THREE.Mesh(new THREE.BoxGeometry(E.w,E.h,.08),MT(T.roll));sd.userData.door=true;sd.position.set(E.x,E.h/2,51.1);world.add(sd);shootStatic.push(sd);
+  DECO.push(()=>{sd.position.y=doorE.position.y});
+  inter.push({x:E.x,z:50.4,r:1.4,label:()=>S.exitOpen||Math.cos(P.yaw)>-.2?null:'Street door: chained shut from outside.',act:()=>{}});
+  inter.push({x:E.x,z:49.3,r:1.3,label:()=>S.exitOpen||Math.cos(P.yaw)<.2?null:"The tow yard gate. It's locked from the yard side.",act:()=>{}})}
+ /* the barred door to the parts warehouse: only lifts from the hall side, then it's a normal door */
+ LV.doorNames=Object.assign({},LV.doorNames,{[SX_SVC]:'Service Hall','48,29':'Service Hall'});
+ LV.lockDoors=Object.assign({},LV.lockDoors,{[SX_SVC]:{open:()=>!!S.svcOpen,get msg(){return P.x>23.5?null:"It won't budge. Something's barring it from the other side."}}});
+ {const bar=new THREE.Group();const bm=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,2.5),M(0x4a4e54));bar.add(bm);bar.position.set(23.68,1.15,42);world.add(bar);
+  for(const z of[40.85,43.15]){B(.12,.3,.14,dark,23.66,1.0,z,0,false)}
+  let fall=-1;DECO.push(dt=>{if(fall<0)return;fall+=dt;bar.position.y=Math.max(.06,1.15-fall*fall*9);bar.position.x=23.68+Math.min(.5,fall*1.2);bar.rotation.x=Math.min(1.2,fall*2.5);if(fall>1.2)fall=-2});
+  inter.push({x:24.45,z:42,r:1.3,label:()=>S.svcOpen||P.x<23.6?null:'[E] Lift the bar off the door',act:()=>{if(S.svcOpen||P.x<23.6)return;S.svcOpen=true;fall=0;navDirty=true;try{clank();sfx.thud({x:23.7,z:42,y:1})}catch(e){}
+   say('The bar clangs to the floor. This door leads back into the parts warehouse.',3.5)}})}
+ medkit(24.6,40.5);
+ /* about 20% more of them */
+ const extra=[[49,36,'w'],[38,50,'d'],[25,46.5,'w'],[13.8,25,'w'],[19.4,44.4,'d'],[22.5,15.8,'w'],[43,13,'r'],[58.2,23.4,'w'],[28.6,26,'d'],[59.2,7.6,'w'],[33,50,'w'],[6,45,'w']];
+ const n=Math.round(zombies.length*.2);for(let i=0;i<Math.min(n,extra.length);i++){const [x,z,t]=extra[i];spawnZombie(x,z,zombies.length,false,t)}
+ navDirty=true}
+/* a barred or keypad-locked door is a wall to the zombies' pathing (until it opens) */
+{const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);if(!LV||LV.id!=='shop'||!NAV)return;
+ for(const d of DOORS){if(!d.lock||d.lock.open()||d.state!=='closed')continue;const b=d.bx;
+  for(let r=Math.max(0,Math.floor((b.z0-.3)*4));r<=Math.min(NH-1,Math.floor((b.z1+.3)*4));r++)for(let c=Math.max(0,Math.floor((b.x0-.3)*4));c<=Math.min(NW-1,Math.floor((b.x1+.3)*4));c++)NAV[c+r*NW]=1}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
