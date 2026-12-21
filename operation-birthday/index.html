@@ -3084,7 +3084,7 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
  P.yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.3*dt;
  let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+tm.y,s=(K.KeyD?1:0)-(K.KeyA?1:0)+tm.x;
  const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
- const crouch=!!(K.KeyC||(typeof PAD!=='undefined'&&PAD.crouch))&&!S.party;P.cr=(P.cr||0)+((crouch?1:0)-(P.cr||0))*Math.min(1,dt*10);P.crouch=crouch;const running=(K.ShiftLeft||K.ShiftRight)&&!crouch,spd=(running?5.2:crouch?1.9:3.4)*(S.slow>0?.5:1),sp=spd*dt;S.slow=Math.max(0,(S.slow||0)-dt);S.shake=Math.max(0,(S.shake||0)-dt);S.loud=Math.max(0,(S.loud||0)-dt);if(running&&len>.1)S.loud=.3;S.flickT=Math.max(0,(S.flickT||0)-dt);
+ const crouch=!!(K.KeyC||(typeof PAD!=='undefined'&&PAD.crouch))&&!S.party;P.cr=(P.cr||0)+((crouch?1:0)-(P.cr||0))*Math.min(1,dt*10);P.crouch=crouch;const running=(K.ShiftLeft||K.ShiftRight)&&!crouch,spd=(running?5.2:crouch?1.9:3.4),sp=spd*dt;S.slow=Math.max(0,(S.slow||0)-dt);S.shake=Math.max(0,(S.shake||0)-dt);S.loud=Math.max(0,(S.loud||0)-dt);if(running&&len>.1)S.loud=.3;S.flickT=Math.max(0,(S.flickT||0)-dt);
  if(S.key&&!S.keyScare&&mode=='play'){S.keyScare=true;setTimeout(()=>{if(mode!='play'&&mode!='pause')return;S.flickT=1.6;const K=LV.keyScare,zb=spawnZombie(K.x,K.z,99,true,'r');sfx.scream(zb);sfx.glass();for(const gi of K.glass)if(glassPanes[gi])glassPanes[gi].visible=false;say(K.msg,4)},1800)}
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
  if(S.kb){const K=S.kb;K.t+=dt;const sp0=Math.hypot(K.vx,K.vz),ox=P.x,oz=P.z;move(P,P.x+K.vx*dt,P.z+K.vz*dt,PR);const moved=Math.hypot(P.x-ox,P.z-oz);
