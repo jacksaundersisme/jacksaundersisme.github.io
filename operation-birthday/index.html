@@ -2956,7 +2956,7 @@ function startReload(){if(S.reload>0||S.ammo==15)return;S.reload=1.3;sfx.reload(
 function dropHeart(x,z){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T.heart}));s.scale.set(.35,.35,.35);s.position.set(x,.4+elevAt(x,z),z);world.add(s);hearts.push({s,x,z,t:0,e:elevAt(x,z)})}
 function hurtFriend(n,z,A){const L=A||luke;if(L.down)return;L.hp-=n;L.noHit=0;sfx.fhurt(L);{const dx=L.x-z.x,dz=L.z-z.z,d=Math.hypot(dx,dz)||1;move(L,L.x+dx/d*.2,L.z+dz/d*.2,.25)}blood(new THREE.Vector3(L.x,1.3,L.z),6,null,1.5);if(L.hp<=0){L.hp=0;L.down=true;L.rev=0;S.downs=(S.downs||0)+1;allySay(L,L.lines.down||(L.name+' is down!'),4)}updAllies()}
 function hurt(n=1,z){if(S.bossOn&&!S.bossDead)S.bossHurt=true;S.hp-=n;S.slow=.6;S.shake=.3;if(z){const dx=P.x-z.x,dz=P.z-z.z,d=Math.hypot(dx,dz)||1;move(P,P.x+dx/d*.25,P.z+dz/d*.25,PR)}sfx.hurt();const f=$('flash');f.style.transition='none';f.style.opacity=.45;requestAnimationFrame(()=>{f.style.transition='opacity .4s';f.style.opacity=0});updHearts();if(S.hp<=0)setMode('dead')}
-function freeLuke(cb){navDirty=true;if(LV.rescueLine)setTimeout(()=>lukeSay(LV.rescueLine,5),400);$('aName').textContent=LV.name;$('aRole').textContent=LV.role+' · now fights with you';$('aStats').innerHTML=LV.stats.map(([l,v])=>`<span>${l}</span><i style="--w:${v}%"></i>`).join('');$('aTag').textContent=LV.tag;$('allyFace').src=headSrc(LV.friend);S.luke=true;sfx.door();boxes.splice(boxes.indexOf(cb),1);luke.flyT=0;luke.free=true;setTimeout(()=>{setMode('ally');sfx.fanfare()},900)}
+function freeLuke(cb){navDirty=true;if(LV.rescueLine)setTimeout(()=>say(`${LV.name.toUpperCase()}: "${LV.rescueLine}"`,5),400);$('aName').textContent=LV.name;$('aRole').textContent=LV.role+' · now fights with you';$('aStats').innerHTML=LV.stats.map(([l,v])=>`<span>${l}</span><i style="--w:${v}%"></i>`).join('');$('aTag').textContent=LV.tag;$('allyFace').src=headSrc(LV.friend);S.luke=true;sfx.door();boxes.splice(boxes.indexOf(cb),1);luke.flyT=0;luke.free=true;setTimeout(()=>{setMode('ally');sfx.fanfare()},900)}
 function allyTick(L,dt){const lc=L.c;CA=L;if(L!==luke)L.t+=dt;
   if(L.down){animWalk(lc,0,0);lc.body.rotation.x=-Math.PI/2*.94;lc.body.position.y=.06;lc.armL.rotation.x=-.5;lc.armR.rotation.x=-2.4+Math.sin(L.t*3)*.3;lc.g.position.set(L.x,0,L.z);
    if(L.rev>0){if(Math.hypot(P.x-L.x,P.z-L.z)<2.1){L.rev+=dt;if(L.rev>=2.5){L.down=false;L.rev=0;L.hp=5;L.noHit=0;lc.body.rotation.x=0;lc.body.position.y=0;sfx.heart();allySay(L,L.lines.revived||'Thanks, James.',3);updAllies()}}else L.rev=0}
@@ -4253,9 +4253,9 @@ function filmExtra(){const wd=LM({color:0x8a6a48}),dk=M(0x1a1a1a);
  lamp(3,31,5,0xffe0b0,1.0,12,'',false);lamp(9.8,33,5.6,0xfff0d8,1.2,14,'flick',false);lamp(6.4,39.6,2.2,0xffd8a0,.8,8,'',false)}
 
 /* ===================== unique rescues ===================== */
-const RESCUE_LINES={luke:"I knew I should have taken the day off.",joe:"Safety third.",mason:"I ran the numbers. I'm coming up with 32.33, repeating of course, percentage of survival.",
+const RESCUE_LINES={luke:"The second I get my hands on a gun, I'm killing myself.",joe:"Safety third.",mason:"I ran the numbers. I'm coming up with 32.33, repeating of course, percentage of survival.",
  sam:"Peanut Arbuckle, reporting for duty.",phil:"Things have been weird since I was promoted to surgeon.",jack:"James, talk to me."};
-for(const L of LEVELS){const l=RESCUE_LINES[L.friend];if(l&&!L.finale){L.rescueLine=l;L.tag=`"${l}${L.friend=='luke'?LUKE_TAG:''}"`}}
+for(const L of LEVELS){const l=RESCUE_LINES[L.friend];if(l&&!L.finale){L.rescueLine=l;L.tag=`"${l}"`}}
 /* helpers */
 const easeIO=t=>t<0?0:t>1?1:t*t*(3-2*t);
 function animSeq(steps,done){let t=0;const total=steps.reduce((a,s)=>a+s[0],0);const f=dt=>{t+=dt;let acc=0;for(const [d,fn] of steps){if(t<acc+d){fn((t-acc)/d,dt);return}acc+=d}
