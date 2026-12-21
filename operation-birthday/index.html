@@ -6511,12 +6511,21 @@ function shopNew(){
  /* about 20% more of them */
  const extra=[[49,36,'w'],[38,50,'d'],[25,46.5,'w'],[13.8,25,'w'],[19.4,44.4,'d'],[22.5,15.8,'w'],[43,13,'r'],[58.2,23.4,'w'],[28.6,26,'d'],[59.2,7.6,'w'],[33,50,'w'],[6,45,'w']];
  const n=Math.round(zombies.length*.2);for(let i=0;i<Math.min(n,extra.length);i++){const [x,z,t]=extra[i];spawnZombie(x,z,zombies.length,false,t)}
+ /* body shop lift: one big box covered the whole platform; use the car and the four posts instead */
+ {const big=boxes.find(b=>!b.door&&b.top==null&&b.x0<51&&b.x1>57&&b.z0<19&&b.z1>21);const plat=boxes.find(b=>b.top!=null&&Math.abs(b.top-.32)<.01&&b.x0<51&&b.x1>57);
+  if(big&&plat){const cx=(plat.x0+plat.x1)/2,cz=(plat.z0+plat.z1)/2;big.x0=cx-2.25;big.x1=cx+2.25;big.z0=cz-.95;big.z1=cz+.95;
+   boxes.splice(boxes.indexOf(plat),1);
+   for(const sx of[plat.x0-.1,plat.x1+.1])for(const sz of[plat.z0-.2,plat.z1+.2])box(sx-.13,sx+.13,sz-.13,sz+.13)}}
+ /* the zombie behind Luke's office door gets a spot away from the door */
+ for(const zb of zombies){if(Math.hypot(zb.x-65.6,zb.z-6.4)<.5){zb.x=zb.lx=63.4;zb.z=zb.lz=4.6;zb.c.g.position.x=63.4;zb.c.g.position.z=4.6}}
  for(const zb of zombies){if(zb.dead)continue;const [nx,nz]=sxFree(zb.x,zb.z);if(nx!==zb.x||nz!==zb.z){zb.x=zb.lx=nx;zb.z=zb.lz=nz;zb.c.g.position.x=nx;zb.c.g.position.z=nz}}
  navDirty=true}
 /* a barred or keypad-locked door is a wall to the zombies' pathing (until it opens) */
 {const _bn=buildNav;buildNav=function(){_bn.apply(this,arguments);if(!LV||LV.id!=='shop'||!NAV)return;
  for(const d of DOORS){if(!d.lock||d.lock.open()||d.state!=='closed')continue;const b=d.bx;
   for(let r=Math.max(0,Math.floor((b.z0-.3)*4));r<=Math.min(NH-1,Math.floor((b.z1+.3)*4));r++)for(let c=Math.max(0,Math.floor((b.x0-.3)*4));c<=Math.min(NW-1,Math.floor((b.x1+.3)*4));c++)NAV[c+r*NW]=1}}}
+/* when a locked door opens (power + code), let zombie pathing go through it again */
+{let _lk='';const _u2=update;update=function(dt){_u2(dt);if(!LV||LV.id!=='shop'||typeof DOORS==='undefined')return;let k='';for(const d of DOORS)if(d.lock)k+=d.lock.open()?1:0;if(k!==_lk){_lk=k;navDirty=true}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
