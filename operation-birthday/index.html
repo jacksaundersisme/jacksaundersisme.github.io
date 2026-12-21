@@ -3029,7 +3029,7 @@ function setMode(m){
 function lock(){try{const p=canvas.requestPointerLock&&canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 let amb=null;function startAmb(){return;if(!AC||amb)return;const g=AC.createGain();g.gain.value=.03;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=200;f.connect(g).connect(AC.destination);for(const fr of[55,55.6,82.4]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start()}const lfo=AC.createOscillator();lfo.frequency.value=.07;const lg=AC.createGain();lg.gain.value=110;lfo.connect(lg).connect(f.frequency);lfo.start();amb=g}
 function startGame(){audio();startAmb();build();computeFlow();setMode('play');updAmmo();say(LV.startMsg,7);lock()}
-function closeCard(){if(mode=='get'){setMode('play');lock()}else if(mode=='ally'){setMode('play');updAllies();if(LV.lines.freed&&LV.lines.freed!==LV.rescueLine)lukeSay(LV.lines.freed,4);setTimeout(()=>{if(mode=='play'||mode=='pause')startWave()},3500);lock()}}
+function closeCard(){if(mode=='get'){setMode('play');lock()}else if(mode=='ally'){setMode('play');updAllies();if(LV.lines.freed&&LV.lines.freed!==LV.rescueLine)lukeSay(LV.lines.freed,4);if(!LV.noAutoWave)setTimeout(()=>{if(mode=='play'||mode=='pause')startWave()},3500);lock()}}
 $('bStart').onclick=()=>{audio();setMode('chars')};
 $('bNext').onclick=()=>{const i=LEVELS.indexOf(LV)+1;if(i<LEVELS.length){selectLevel(i);build();setMode('brief')}};$('bLv').onclick=()=>setMode('levels');
 $('bGo').onclick=startGame;$('bRetry').onclick=()=>{if(S.bossOn&&!S.bossDead&&LV.boss)bossCheckpoint();else startGame()};$('bAgain').onclick=startGame;
@@ -6614,6 +6614,91 @@ function consNew(){
  /* Joe's padlock: the cage got wider, so the use spot sits in its middle and reaches both open sides */
  {const C=LV.cage,cx=(C.x0+C.x1)/2,cz=(C.z0+C.z1)/2;for(const it of inter)if(it.x>C.x0-.5&&it.x<C.x1+.5&&it.z>C.z0-.5&&it.z<C.z1+.5&&it.r>2.5){it.x=cx;it.z=cz;it.r=Math.max(it.r,Math.hypot(C.x1-C.x0,C.z1-C.z0)/2+.6)}}
  navDirty=true}
+
+/* ===================== round 70: St. Francis High, ground floor rework =====================
+   History room gets a third lock that has to be burned off with thermite:
+   Library (book return: chem lab key, art cart: rust powder) -> Room 102 (thermite lesson on the board)
+   -> Chemistry (fume hood, 20 s hold-out) -> burn the lock upstairs.
+   Freeing Sam no longer starts the horde. The fire alarm outside the gym does, and it pulls every zombie
+   still alive on the level. When the horde is down the gym unlocks by itself. */
+const ICON_RUST='<svg viewBox="0 0 16 16"><rect x="4" y="3" width="8" height="11" rx="1" fill="#9a4a22" stroke="#5a2a12"/><rect x="4" y="6" width="8" height="4" fill="#e8d8b8"/><path d="M5 8h6" stroke="#9a4a22"/></svg>';
+const ICON_THERM='<svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="7" fill="#6a6e74" stroke="#2a2a2a"/><rect x="5" y="3" width="6" height="2" fill="#c8c8c8"/><path d="M8 1l1 2-1 1-1-1z" fill="#ffb020"/><path d="M5 8h6" stroke="#ffb020"/></svg>';
+const ICON_LABKEY='<svg viewBox="0 0 16 16"><circle cx="5" cy="8" r="3" fill="none" stroke="#3a8ac8" stroke-width="2"/><path d="M8 8h6M12 8v3M14 8v2" stroke="#3a8ac8" stroke-width="2"/></svg>';
+{const L=LEVELS.find(l=>l.id=='school');
+ L.noAutoWave=true;RESCUE_LINES.sam="Damn, what it do slim?";L.rescueLine=RESCUE_LINES.sam;L.tag=`"${L.rescueLine}"`;
+ L.lockExtra=()=>!!S.therm;
+ L.startMsg="St. Francis High. The history room has three locks: the principal's key (cafeteria kitchen), the vice principal's (upstairs), and a third one that's going to need something hotter. (V = shove, F = flashlight)";
+ L.txt=Object.assign({},L.txt,{unlock:'[E] Turn both keys and light the thermite',opened:"The thermite flares white and eats through the third lock. Both keys turn. The history room door swings open."});
+ Object.defineProperty(L.txt,'locked',{configurable:true,get(){const need=[];if(!S.key)need.push("the principal's key");if(!S.key2)need.push("the vice principal's key");if(!S.therm)need.push('something to burn the third lock off');return 'HISTORY ROOM: three locks. Still need '+need.join(', ')+'.'}});
+ L.obj=["Find the principal's and vice principal's keys","Get the chem lab key from the library book return","Read the lesson on the board in Room 102","Grab the rust powder in the library","Mix the thermite in the chem lab","Burn the third lock off the history room","Find the padlock combination on the janitor's chalkboard","Unlock Sam","Pull the fire alarm outside the gym","Survive the horde","Take down Mark","Escape out the gym doors"];
+ L.objF=[()=>S.key&&S.key2,()=>S.labKey,()=>S.recipe,()=>S.rust,()=>S.therm,OBJF[1],OBJF[2],OBJF[3],()=>S.alarm,OBJF[4],OBJF[6],OBJF[7]];
+ L.lines=Object.assign({},L.lines,{freed:null,wave:"Damn, where's a school shooter when you need one?",bossKey:"Lockdown's off. Gym's open. Mark's in there doing takedowns on the zombies. He thinks it's practice."});
+ L.boss=Object.assign(L.boss,{locked:"GYM: locked down. The fire alarm outside will pop the lockdown."});
+ L.doorNames=Object.assign({},L.doorNames||{},{'30,12':'Chemistry','11,7':'Room 102','5,10':'Library'});
+ L.lockDoors=Object.assign({},L.lockDoors||{},{'30,12':{open:()=>!!S.labKey,get msg(){return "CHEMISTRY: locked. Somebody dropped the lab key in the library's book return."}}});
+}
+{const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='school')schoolGround()}}
+function schoolGround(){
+ const dk=M(0x26282c),wood=LM({map:T.wood}),steel=M(0x8a9098);
+ const grp=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;props.add(g);g.a=(w,h,d,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);g.add(o);return o};return g};
+ /* ---------- Room 102: the sub's lesson on the board ---------- */
+ {const board=signM(384,144,'#24382a',[['TODAY: THERMITE',26,30,'#f2f2e8'],['rust (iron oxide) + aluminum',62,16,'#e8e8d8'],['light it with a magnesium strip',86,16,'#e8e8d8'],['(Do NOT try this at home.)',116,16,'#f0c040']]);
+  Pl(3.0,1.12,board,5.5,1.55,5.03,0).userData.keep=true;B(3.1,.06,.12,M(0x8a6a48),5.5,.95,5.09,0,false);
+  inter.push({x:5.5,z:6.2,r:1.7,label:()=>S.recipe?null:'[E] Read the lesson on the board',act:()=>{if(S.recipe)return;S.recipe=true;sfx.click();
+   itemGet(ICONS_X.NOTE,'Thermite Lesson','Rust powder plus aluminum, lit with a magnesium strip. "Do NOT try this at home." This is not home.')}})}
+ /* ---------- Library: bookshelves, book return (lab key), art cart (rust powder) ---------- */
+ {const bookM=[0x7a2430,0x1a3a6a,0x2a6a3a,0x6a4a1a,0x5a3a6a,0xc8a040].map(c=>M(c));
+  const shelf=(x,z,len)=>{const g=grp(x,z,0);g.a(len,2.0,.4,wood,0,1.0,0);for(let s=0;s<4;s++){let bx=-len/2+.08;while(bx<len/2-.1){const w=.05+Math.random()*.06,h=.26+Math.random()*.1;g.a(w,h,.28,bookM[(Math.random()*6)|0],bx+w/2,.18+s*.47+h/2,.08);bx+=w+.008}}box(x-len/2,x+len/2,z-.22,z+.22)};
+  shelf(3.2,14.55,3.6);shelf(8.4,14.55,2.6);
+  {const g=grp(9.15,12.3,-Math.PI/2);g.a(1.2,.95,.6,M(0x6a7a8a),0,.48,0);g.a(.5,.06,.4,dk,0,.98,.05);g.a(.55,.18,.03,M(0x2a2a2a),0,.85,.31);box(8.85,9.45,11.7,12.9);
+   Pl(.9,.22,signM(160,40,'#1a3a6a',[['BOOK RETURN',14,20,'#fff']]),8.83,1.12,12.3,-Math.PI/2).userData.keep=true}
+  inter.push({x:8.4,z:12.3,r:1.4,label:()=>S.labKey?null:'[E] Fish around in the book return',act:()=>{if(S.labKey)return;S.labKey=true;sfx.click();navDirty=true;
+   itemGet(ICON_LABKEY,'Chem Lab Key','Under three overdue copies of Of Mice and Men. Tag says CHEM LAB. Do NOT lose.')}});
+  {const g=grp(2.2,12.4,0);g.a(1.0,.06,.6,M(0x2a6ac8),0,.75,0);g.a(1.0,.06,.6,M(0x2a6ac8),0,.3,0);for(const sx of[-.47,.47])for(const sz of[-.27,.27])g.a(.04,.75,.04,steel,sx,.38,sz);
+   g.a(.24,.3,.24,M(0x9a4a22),-.25,.93,0);g.a(.25,.1,.25,M(0xe8d8b8),-.25,.93,0);g.a(.18,.22,.18,M(0x2a8a3a),.1,.89,.1);g.a(.3,.05,.2,M(0xe8c020),.3,.81,-.1);box(1.7,2.7,12.1,12.7);
+   const can=g.children[g.children.length-4];DECO.push(()=>{can.visible=!S.rust;g.children[g.children.length-3].visible=!S.rust})}
+  inter.push({x:2.5,z:13.0,r:1.4,label:()=>S.rust?null:'[E] Grab the rust powder off the art cart',act:()=>{if(S.rust)return;S.rust=true;sfx.click();
+   itemGet(ICON_RUST,'Rust Powder','Iron oxide. Art club uses it for "patina effects." You are going to use it for crimes against a padlock.')}});
+  lamp(5.5,12.6,2.75,0xfff2d8,.45,8,'')}
+ /* ---------- Chemistry: fume hood, 20-second hold-out ---------- */
+ {const g=grp(40.35,13,-Math.PI/2);g.a(1.6,.9,.75,M(0x3a3e44),0,.45,0);g.a(1.7,.05,.8,M(0x1a1a1a),0,.92,0);g.a(1.6,1.3,.06,LM({color:0xbfd8e8,transparent:true,opacity:.3,depthWrite:false}),0,1.6,.35);
+  g.a(1.7,.35,.8,M(0xd8dcdf),0,2.42,0);g.a(1.62,1.35,.05,M(0xd8dcdf),0,1.6,-.38);for(const sx of[-.8,.8])g.a(.05,1.4,.8,M(0xd8dcdf),sx,1.6,0);
+  for(const [px,c] of[[-.4,0x2a8a3a],[0,0xc8b830],[.35,0x3a7ac8]])g.a(.08,.18,.08,LM({color:c,transparent:true,opacity:.8}),px,1.03,0);box(39.9,40.95,12.2,13.8);
+  const glow=new THREE.PointLight(0xffa040,0,4,2);glow.position.set(39.8,1.4,13);world.add(glow);
+  Pl(1.1,.3,signM(160,44,'#c8201a',[['FUME HOOD',14,22,'#fff']]),40.55,2.85,13,-Math.PI/2).userData.keep=true;
+  inter.push({x:39.4,z:13,r:1.6,label:()=>S.therm?null:S.mixT!=null?`Mixing... hold out! ${Math.max(0,Math.ceil(20-S.mixT))}s`:!S.recipe?"Fume hood. You'd need to know what to mix. (Room 102's board?)":!S.rust?'Fume hood. You need rust powder. (Library art cart?)':'[E] Mix the thermite (hold out 20 seconds)',
+   act:()=>{if(S.therm||S.mixT!=null||!S.recipe||!S.rust)return;S.mixT=0;S.loud=Math.max(S.loud||0,2);sfx.alarm&&sfx.alarm();
+    say("Rust powder, aluminum, a magnesium strip. The fume hood fan roars to life. Everything in the building heard that. Hold out!",5);
+    const n=Math.round(8*DF.count*(1+.25*activeParty().length)),sp=[[39.5,15.6],[32,17],[25,9],[20.5,16],[35,7.5]];
+    S.mixQ=[];for(let i=0;i<n;i++)S.mixQ.push({t:2+i*(15/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}});
+  DECO.push(dt=>{if(S.mixT==null||S.therm){glow.intensity=0;return}if(mode!=='play')return;S.mixT+=dt;glow.intensity=.8+Math.random()*.9;
+   $('wave').textContent=`THERMITE: ${Math.max(0,Math.ceil(20-S.mixT))}s`;
+   while(S.mixQ.length&&S.mixQ[0].t<=S.mixT){const q=S.mixQ.shift();const zb=spawnZombie(q.p[0]+(Math.random()-.5)*.6,q.p[1]+(Math.random()-.5)*.6,zombies.length,true,q.type);if(zb){zb.aggro=true;if(q.type=='r')sfx.scream(zb);else sfx.groan(zb)}}
+   if(S.mixT>=20){S.therm=true;S.mixT=null;$('wave').textContent='';glow.intensity=0;
+    itemGet(ICON_THERM,'Thermite Charge','Packed in a coffee can, magnesium fuse taped to the lid. The history room\'s third lock is not ready for this.')}})}
+ /* ---------- the history room lock burns off ---------- */
+ {let burned=false;DECO.push(()=>{if(burned||!S.doorOpen)return;burned=true;const D=LV.door;try{for(let i=0;i<4;i++)setTimeout(()=>sparks(new THREE.Vector3(D.x,1.1+elevAt(D.x,D.z),D.z+.2)),i*120);noise(.5,.4,900)}catch(e){}})}
+ /* ---------- fire alarm outside the gym ---------- */
+ {const x=19.5,z=37.97,ry=Math.PI;
+  const g=grp(x,z-.05,ry);g.a(.22,.3,.08,M(0xc8201a),0,1.4,0);g.a(.12,.08,.06,M(0xf2f2f2),0,1.36,.05);
+  Pl(.5,.18,signM(96,32,'#c8201a',[['FIRE',22,18,'#fff']]),x,1.72,z-.01,ry).userData.keep=true;
+  const strobe=new THREE.PointLight(0xff2020,0,14,1.5);strobe.position.set(20.8,2.6,36);world.add(strobe);
+  const strobe2=new THREE.PointLight(0xff2020,0,14,1.5);strobe2.position.set(20.8,2.6,24);world.add(strobe2);
+  let bellT=0,on=false;
+  inter.push({x,z:z-.6,r:1.3,label:()=>S.alarm?null:!S.luke?'Fire alarm. Get Sam out of the history room first.':'[E] Pull the fire alarm',act:()=>{if(S.alarm||!S.luke)return;S.alarm=true;
+   say('The fire alarm shrieks through the whole school. Every one of them is coming. Hold out!',4);
+   S.loud=Math.max(S.loud||0,6);startWave();let n=0;
+   for(const zb of zombies){if(zb.dead||zb.boss||zb.wave)continue;zb.aggro=true;zb.ignT=0;if(zb.sit)zb.sit=false;if(zb.dorm){zb.dorm=false;zb.rise=1}zb.wave=true;S.waveLeft++;n++}
+   S.pulled=n;navDirty=true}});
+  DECO.push(dt=>{const ring=S.alarm&&S.wave==1;if(!ring){if(on){on=false;strobe.intensity=strobe2.intensity=0}return}on=true;bellT-=dt;
+   const f=(S.t*3.3)%1<.18;strobe.intensity=strobe2.intensity=f?3.5:0;
+   if(bellT<=0&&AC){bellT=.32;const t=AC.currentTime,d=out(undefined,undefined,.05);osc(d,t,.12,'square',1850,null,.035);osc(d,t+.15,.12,'square',1850,null,.035)}})}
+ /* ---------- when the horde is down, the lockdown lifts and the gym opens ---------- */
+ DECO.push(()=>{if(S.bossKey&&!S.bossOpen&&!S.bossOn&&!S.gymAuto){S.gymAuto=true;setTimeout(()=>{if(S.bossOpen)return;S.bossOpen=true;navDirty=true;sfx.door();say('The alarm cuts out. The lockdown lifts and the gym gate clanks open.',4)},1800)}})}
+/* Sam: "Your new rap name is..." every so often while he's with you, on any level */
+{let rapT=80+Math.random()*40;const RAP=['Your new rap name is Peanut Arbuckle.','Your new rap name is Cinnamon Johnny.','Your new rap name is Hot Pavement.'];let last=-1;
+ const _u3=update;update=function(dt){_u3(dt);if(mode!=='play'||!LV||LV.finale)return;const A=ALLIES.find(a=>a.k==='sam'&&a.free&&!a.down);if(!A)return;
+  rapT-=dt;if(rapT>0)return;rapT=80+Math.random()*50;if(S.bossOn&&!S.bossDead)return;let i;do{i=Math.random()*RAP.length|0}while(i===last&&RAP.length>1);last=i;say(`SAM: "${RAP[i]}"`,4)}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
