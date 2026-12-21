@@ -1336,12 +1336,13 @@ function makePistol(){const g=new THREE.Group();const dk=M(0x222226);const s=new
 let glassPanes=[],world,S={},P,zombies,inter,hearts,parts,decals,shootStatic,luke,cage,chests,doorL,doorE,bayDoors,lights,allies,mode='title',flow=null,flowT=0,flowCell='';
 
 function isSolid(x,z){{const k0=ch(Math.floor(x),Math.floor(z));if(k0=='Q')return !S.qOpen;if(k0=='X')return !(S.wave>=1)}const k=ch(Math.floor(x),Math.floor(z));if(k=='#')return true;if(k=='L')return !S.doorOpen;if(k=='E')return !S.exitOpen;if(k=='K')return !S.bossOpen;return false}
-function blocked(x,z,r){if(isSolid(x-r,z-r)||isSolid(x+r,z-r)||isSolid(x-r,z+r)||isSolid(x+r,z+r))return true;for(const b of boxes)if(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)return true;return false}
-function move(e,nx,nz,r){if(e.ghost>0){e.x=nx;e.z=nz;return 2}let ok=0;if(!blocked(nx,e.z,r)){e.x=nx;ok++}if(!blocked(e.x,nz,r)){e.z=nz;ok++}return ok}
+let MOVER_Z=false;
+function blocked(x,z,r){if(isSolid(x-r,z-r)||isSolid(x+r,z-r)||isSolid(x-r,z+r)||isSolid(x+r,z+r))return true;for(const b of boxes)if(!(b.thru&&MOVER_Z)&&x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)return true;return false}
+function move(e,nx,nz,r){if(e.ghost>0){e.x=nx;e.z=nz;return 2}MOVER_Z=!!e.zb;let ok=0;if(!blocked(nx,e.z,r)){e.x=nx;ok++}if(!blocked(e.x,nz,r)){e.z=nz;ok++}MOVER_Z=false;return ok}
 function los(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.25);for(let i=1;i<n;i++){const t=i/n;if(isSolid(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
 const NI=.34;
 let NAV=null,NW=0,NH=0,navDirty=true;
-function buildNav(){NW=MW*4;NH=MH*4;NAV=new Uint8Array(NW*NH);for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const x=(c+.5)/4,z=(r+.5)/4;let b=isSolid(x,z)||isSolid(x-NI,z)||isSolid(x+NI,z)||isSolid(x,z-NI)||isSolid(x,z+NI)||isSolid(x-NI*.7,z-NI*.7)||isSolid(x+NI*.7,z-NI*.7)||isSolid(x-NI*.7,z+NI*.7)||isSolid(x+NI*.7,z+NI*.7);if(!b)for(const bx of boxes)if(!bx.door&&x+NI>bx.x0&&x-NI<bx.x1&&z+NI>bx.z0&&z-NI<bx.z1){b=true;break}NAV[c+r*NW]=b?1:0}navDirty=false}
+function buildNav(){NW=MW*4;NH=MH*4;NAV=new Uint8Array(NW*NH);for(let r=0;r<NH;r++)for(let c=0;c<NW;c++){const x=(c+.5)/4,z=(r+.5)/4;let b=isSolid(x,z)||isSolid(x-NI,z)||isSolid(x+NI,z)||isSolid(x,z-NI)||isSolid(x,z+NI)||isSolid(x-NI*.7,z-NI*.7)||isSolid(x+NI*.7,z-NI*.7)||isSolid(x-NI*.7,z+NI*.7)||isSolid(x+NI*.7,z+NI*.7);if(!b)for(const bx of boxes)if(!bx.door&&!bx.thru&&x+NI>bx.x0&&x-NI<bx.x1&&z+NI>bx.z0&&z-NI<bx.z1){b=true;break}NAV[c+r*NW]=b?1:0}navDirty=false}
 const navB=(x,z)=>{const c=Math.floor(x*4),r=Math.floor(z*4);return c<0||r<0||c>=NW||r>=NH||NAV[c+r*NW]};
 function losFat(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az)||1,px=-(bz-az)/d*.31,pz=(bx-ax)/d*.31;return losNav(ax,az,bx,bz)&&losNav(ax+px,az+pz,bx+px,bz+pz)&&losNav(ax-px,az-pz,bx-px,bz-pz)}
 function losNav(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.25);for(let i=1;i<n;i++){const t=i/n;if(navB(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
@@ -1572,7 +1573,7 @@ function candle(x,y,z){const g=new THREE.Group();const b=new THREE.Mesh(new THRE
 function candlesGot(){try{return JSON.parse(localStorage.getItem('opbday_candles')||'[]')}catch(e){return []}}
 function wheelchair(x,z,ry,tip){const g=new THREE.Group(),st=M(0x9aa0a8),blk=M(0x1a1a1a),seat=M(0x2a3a5a);const a=(geo,m,px,py,pz,rx=0,rz=0)=>{const me=new THREE.Mesh(geo,m);me.position.set(px,py,pz);me.rotation.set(rx,0,rz);g.add(me);return me};
  a(new THREE.BoxGeometry(.46,.05,.44),seat,0,.48,0);a(new THREE.BoxGeometry(.46,.46,.04),seat,0,.74,-.22);for(const s of[-1,1]){a(new THREE.CylinderGeometry(.3,.3,.03,12),blk,s*.27,.3,-.05,0,Math.PI/2);a(new THREE.CylinderGeometry(.26,.26,.035,12),st,s*.29,.3,-.05,0,Math.PI/2);a(new THREE.CylinderGeometry(.06,.06,.03,8),blk,s*.19,.06,.25,0,Math.PI/2);a(new THREE.BoxGeometry(.03,.5,.03),st,s*.22,.75,-.24);a(new THREE.BoxGeometry(.03,.03,.25),st,s*.22,.98,-.33)}
- g.position.set(x,0,z);g.rotation.y=ry;if(tip){g.rotation.z=1.4;g.position.y=.25}props.add(g);box(x-.3,x+.3,z-.3,z+.3);return g}
+ g.position.set(x,0,z);g.rotation.y=ry;if(tip){g.rotation.z=1.4;g.position.y=.25}props.add(g);box(x-.3,x+.3,z-.3,z+.3);boxes[boxes.length-1].thru=true;return g}
 function tripodLight(x,z,ry,col=0xfff2d0,i=1.1){const g=new THREE.Group(),dk=M(0x2a2a2a);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(.035,1.9,.035),dk);const a=k*2.094;l.position.set(Math.sin(a)*.32,.92,Math.cos(a)*.32);l.rotation.set(-Math.cos(a)*.33,0,Math.sin(a)*.33);g.add(l)}
  const hd=new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.18),M(0xe8c020));hd.position.set(0,1.95,0);g.add(hd);const fc=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({color:col}));fc.position.set(0,1.95,.095);g.add(fc);
  g.position.set(x,0,z);g.rotation.y=ry;props.add(g);box(x-.35,x+.35,z-.35,z+.35);const L=lamp(x+Math.sin(ry)*.6,z+Math.cos(ry)*.6,2.2,col,i,10,'',false);fc.userData.light=L;shootStatic.push(fc);brk(fc,'lamp',{o:L});return g}
@@ -2064,7 +2065,7 @@ function propsOffice(){const dk=M(0x222222),wd=LM({color:0x6a4a30}),wh=M(0xe8e8e
  B(.8,1.9,.7,M(0xd0d4d8),6.4,0,19.45);B(.6,.9,4.2,MT(T.counter),8.6,0,22.6);B(.35,.3,.5,dk,8.6,.9,21.8,0,false);B(1.4,.75,1,wd,4.5,0,24.5);for(const [x,z] of[[3.6,24.5],[5.4,24.5],[4.5,23.6],[4.5,25.4]])chairP(x,z,0x7a3a2a);
  Pl(1.2,.45,signM(160,56,'#fff4d8',[['CLEAN YOUR DISHES',20,12,'#222'],['- Management (Mason)',42,10,'#555']]),8.97,1.7,22.6,-Math.PI/2);lamp(4.5,23,2.75,0xfff4e0,.75,9,'');
  /* copy room */
- B(1.4,1.1,.8,M(0xd8d8d0),13,0,20.2);B(.1,.05,.1,new THREE.MeshBasicMaterial({color:0x40ff60}),13.5,1.11,20,0,false);rackP(16.6,22,28.4,.5);for(let i=0;i<5;i++)B(.5,.35,.4,MT(T.box),11+i*.55,0,28.5);lamp(13.5,24,2.75,0xf4f8ff,.6,8,'strobe');
+ B(1.4,1.1,.8,M(0xd8d8d0),13,0,20.8);B(.1,.05,.1,new THREE.MeshBasicMaterial({color:0x40ff60}),13.5,1.11,20.6,0,false);rackP(16.6,22,28.4,.5);for(let i=0;i<5;i++)B(.5,.35,.4,MT(T.box),11+i*.55,0,28.5);lamp(13.5,24,2.75,0xf4f8ff,.6,8,'strobe');
  /* conference */
  B(6.5,.06,1.6,wd,23.5,.76,24,0,false);for(const x of[21,26])B(.6,.76,.6,dk,x,0,24,0,false);box(20.25,26.75,23.2,24.8);for(let i=0;i<5;i++){chairP(20.8+i*1.35,22.6,0x2a2a2a);chairP(20.8+i*1.35,25.4,0x2a2a2a)}
  Pl(3,1.6,signM(256,140,'#f4f4f4',[['PROFITS',22,18,'#222'],['↘',80,60,'#c8201a']]),23.5,1.6,19.02);lamp(23.5,24,2.75,0xfff4e0,.8,10,'');
@@ -2331,7 +2332,7 @@ function propsSchool2(){const dk=M(0x222222),wd=LM({map:T.wood}),steel=M(0x9aa0a
  lampsGrid(48,53,14,19,5,2.75,0xf4f8ff,.55,2);
  /* art room */
  for(const [x,z,r] of[[57.5,14,.3],[60,14.5,-.4],[58.5,17,.1],[61,17.5,.6]]){const g=new THREE.Group();for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.04,1.6,.04),wd);l.position.set(s*.25,.8,0);l.rotation.z=s*.12;g.add(l)}const cv=new THREE.Mesh(new THREE.BoxGeometry(.6,.7,.03),M([0xe8d8a8,0xd8e8f0,0xf0d8d8][Math.abs(x|0)%3]));cv.position.set(0,1.2,.04);g.add(cv);g.position.set(x,0,z);g.rotation.y=r;props.add(g);box(x-.3,x+.3,z-.3,z+.3)}
- B(2.4,.8,1.2,LM({map:mk(64,(g,s)=>{grain(g,s,s,180,170,150,10);for(let i=0;i<40;i++){g.fillStyle=['#c8201a','#2a6aca','#e8c020','#2a8a3a'][i%4];g.fillRect(Math.random()*s,Math.random()*s,4,3)}})}),59.5,0,19.6);
+ B(2.4,.8,1.2,LM({map:mk(64,(g,s)=>{grain(g,s,s,180,170,150,10);for(let i=0;i<40;i++){g.fillStyle=['#c8201a','#2a6aca','#e8c020','#2a8a3a'][i%4];g.fillRect(Math.random()*s,Math.random()*s,4,3)}})}),59.5,0,18.8);
  wboard(59.5,12.03,0,3,[['ART',30,26,'#c8201a'],['Still life:',72,20],['bowl of fruit',104,20],['(not brains)',140,16]]);lamp(59.5,16,2.75,0xfff4e0,.55,9,'');
  /* history rooms (Sam's is locked) */
  classroom({x0:46,x1:51,z0:25,z1:32,wall:'w',cols:3,rows:2,lines:[['WORLD HISTORY',26,20,'#c8201a'],['The Fall of Rome',66,20],['Why do great',100,18],['civilizations fall?',126,18],['- Mr. Sam',160,16]],flips:{4:1},tdz:0});
@@ -4323,7 +4324,7 @@ function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
 {const L=LEVELS.find(l=>l.id=='office');
  L.obj=[...L.obj];L.obj[2]='Find the 4 sticky notes with the vault code';L.obj[3]='Open the bank vault';
  L.txt=Object.assign({},L.txt,{cage:'[E] Enter 1-2-1-8 on the vault keypad'});L.lines=Object.assign({},L.lines,{need:"The vault code is on four sticky notes around the office, James. One number each. Hartley loves a scavenger hunt.",met:"James? Is that you? I'm in the vault! The actual vault!",metTool:"You've got the code? Punch it in! 1-2-1-8!"});
- L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.2,1.115],[51.6,16.6,.82],[23.5,24,.835],[8.5,23.3,.907]];
+ L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.8,1.115],[51.6,16.6,.82],[23.5,24,.835],[8.5,23.3,.907]];
   const noteT=mk(32,(g,sz)=>{g.fillStyle='#ffe82a';g.fillRect(0,0,sz,sz);g.fillStyle='#f2c800';g.fillRect(0,0,sz,4);g.fillStyle='#333';for(let y=11;y<28;y+=6)g.fillRect(5,y,sz-10,2)});
   spots.forEach(([x,z,y],i)=>{const n=new THREE.Mesh(new THREE.BoxGeometry(.24,.012,.24),[M(0xf2c800),M(0xf2c800),new THREE.MeshBasicMaterial({map:noteT}),M(0xf2c800),M(0xf2c800),M(0xf2c800)]);n.position.set(x+.1,y,z);n.rotation.y=.35*i-.3;props.add(n);
    const glow=new THREE.PointLight(0xffe060,.5,1.6,2);glow.position.set(x+.1,y+.35,z);props.add(glow);DECO.push(()=>{glow.visible=n.visible});
@@ -6782,7 +6783,7 @@ function hospLockStart(){if(!HLD||HLD.on||HLD.done)return;HLD.on=true;S.lockdown
  HLD.amb=[];world.traverse(o=>{if(o.isAmbientLight&&o.layers.mask===1){HLD.amb.push([o,o.intensity]);o.intensity=0}});
  LDF.prev=flashOn;LDF.forced=true;flashOn=false;
  /* the surgical team */
- const pn=1+.25*activeParty().length,n=Math.round(5*DF.count*pn);
+ const pn=1+.1*activeParty().length,n=Math.round(5*DF.count*pn);
  const sp=[[67.5,12],[73.5,12],[67.5,18.6],[73.5,18.6],[69,14.2],[72.2,17],[67.8,15.5]];
  for(let i=0;i<n;i++){const p=sp[i%sp.length];const zb=spawnZombie(p[0]+(Math.random()-.5)*.5,p[1]+(Math.random()-.5)*.5,zombies.length,true,i%3==1?'r':'w');if(zb){zb.aggro=true}}
  HLD.cafeMax=Math.round(4*DF.count*pn);HLD.dropMax=Math.round(7*DF.count*pn);
@@ -6878,6 +6879,10 @@ function morgueTick(dt){if(!HLD||!HLD.dr||!LV||LV.id!=='hosp')return;
    if(d.kind=='z'){const zx=d.x,zz=d.z+d.side*1.0;const zb=spawnZombie(zx,zz,zombies.length,true,d.r==0?'w':Math.random()<.5?'r':'w');if(zb){zb.aggro=true;zb.stag=Math.max(zb.stag||0,.5);sfx.groan(zb)}}}
   if(d.st==2&&d.k<1){d.k=Math.min(1,d.k+dt*(d.kind=='z'?7:5));d.g.position.z=d.z0+d.side*d.k*.78}}}
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='hosp')DECO.push(morgueTick)}}
+
+/* zombies are marked so wheelchairs (box.thru) don't stop them, and the nav grid ignores wheelchairs too */
+{const _sz=spawnZombie;spawnZombie=function(){const z=_sz.apply(this,arguments);if(z)z.zb=true;return z}}
+{const _bn=buildNav;buildNav=function(){MOVER_Z=true;try{return _bn.apply(this,arguments)}finally{MOVER_Z=false}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
