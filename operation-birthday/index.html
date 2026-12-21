@@ -3143,8 +3143,8 @@ function update(dt){for(const f of DECO)f(dt);stuckNet(dt);wpnTick(dt);paTick(dt
   z.vx+=(tvx-z.vx)*Math.min(1,dt*acc);z.vz+=(tvz-z.vz)*Math.min(1,dt*acc);
   const v=Math.hypot(z.vx,z.vz);
   if(v>.02){move(z,z.x+z.vx*dt,z.z+z.vz*dt,z.r||.25);z.stuck+=dt;if(z.stuck>.5){if(Math.hypot(z.x-z.lx,z.z-z.lz)<v*.12&&dir){const sg=Math.random()<.5?1:-1;z.vx=-dir[1]*sg*Math.max(spd,1);z.vz=dir[0]*sg*Math.max(spd,1)}z.stuck=0;z.lx=z.x;z.lz=z.z}}
-  {const ex=z.x-P.x,ez=z.z-P.z,ed=Math.hypot(ex,ez),zs=z.sep||1.1;if(ed<zs&&ed>1e-4){const k=zs/ed;move(z,P.x+ex*k,P.z+ez*k,z.r||.25)}}
-  if(tF){const ex=z.x-TX,ez=z.z-TZ,ed=Math.hypot(ex,ez);if(ed<.9&&ed>1e-4){const k=.9/ed;move(z,TX+ex*k,TZ+ez*k,z.r||.25)}}
+  {const ex=z.x-P.x,ez=z.z-P.z,ed=Math.hypot(ex,ez),zs=z.sep||1.1;if(ed<zs&&ed>1e-4){const k=zs/ed;if(z.boss&&v>.3){const px=P.x,pz=P.z;move(P,z.x-ex*k,z.z-ez*k,.25);if(Math.hypot(P.x-px,P.z-pz)<.002)move(z,P.x+ex*k,P.z+ez*k,z.r||.25)}else move(z,P.x+ex*k,P.z+ez*k,z.r||.25)}}
+  if(tF){const ex=z.x-TX,ez=z.z-TZ,ed=Math.hypot(ex,ez);if(ed<.9&&ed>1e-4){const k=.9/ed;if(z.boss&&v>.3&&tF.x!==undefined){move(tF,z.x-ex*k,z.z-ez*k,.25)}else move(z,TX+ex*k,TZ+ez*k,z.r||.25)}}
   const want=(z.aggro&&(d<5||los(z.x,z.z,P.x,P.z)))?Math.atan2(dx,dz):(v>.05?Math.atan2(z.vx,z.vz):c.g.rotation.y);
   let da=want-c.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));c.g.rotation.y+=da*Math.min(1,dt*(run?9:3.5));
   z.ph+=dt*(1.2+v*(run?2.1:3.4));
@@ -4321,15 +4321,15 @@ function shopBays(){const steel=M(0x5a6068),yel=M(0xd8b020),dk=M(0x222222);
 
 /* ---------------- Mason: a real bank vault ---------------- */
 {const L=LEVELS.find(l=>l.id=='office');
- L.obj=[...L.obj];L.obj[2]='Find the 3 sticky notes with the vault code';L.obj[3]='Open the bank vault';
- L.txt=Object.assign({},L.txt,{cage:'[E] Enter 1-2-1-8 on the vault keypad'});L.lines=Object.assign({},L.lines,{need:"The vault code is on three sticky notes around the office, James. Three! Hartley loves a scavenger hunt.",met:"James? Is that you? I'm in the vault! The actual vault!",metTool:"You've got the code? Punch it in! 1-2-1-8!"});
- L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.2,1.115],[51.6,16.6,.82],[23.5,24,.835]];
+ L.obj=[...L.obj];L.obj[2]='Find the 4 sticky notes with the vault code';L.obj[3]='Open the bank vault';
+ L.txt=Object.assign({},L.txt,{cage:'[E] Enter 1-2-1-8 on the vault keypad'});L.lines=Object.assign({},L.lines,{need:"The vault code is on four sticky notes around the office, James. One number each. Hartley loves a scavenger hunt.",met:"James? Is that you? I'm in the vault! The actual vault!",metTool:"You've got the code? Punch it in! 1-2-1-8!"});
+ L.tool=Object.assign({},L.tool,{custom(){S.notes=0;const spots=[[13,20.2,1.115],[51.6,16.6,.82],[23.5,24,.835],[8.5,23.3,.907]];
   const noteT=mk(32,(g,sz)=>{g.fillStyle='#ffe82a';g.fillRect(0,0,sz,sz);g.fillStyle='#f2c800';g.fillRect(0,0,sz,4);g.fillStyle='#333';for(let y=11;y<28;y+=6)g.fillRect(5,y,sz-10,2)});
   spots.forEach(([x,z,y],i)=>{const n=new THREE.Mesh(new THREE.BoxGeometry(.24,.012,.24),[M(0xf2c800),M(0xf2c800),new THREE.MeshBasicMaterial({map:noteT}),M(0xf2c800),M(0xf2c800),M(0xf2c800)]);n.position.set(x+.1,y,z);n.rotation.y=.35*i-.3;props.add(n);
    const glow=new THREE.PointLight(0xffe060,.5,1.6,2);glow.position.set(x+.1,y+.35,z);props.add(glow);DECO.push(()=>{glow.visible=n.visible});
    const it={x,z,r:1.4,label:()=>n.visible?'[E] Grab the sticky note':null,act:()=>{if(!n.visible)return;n.visible=false;S.notes++;sfx.click();
-    const parts=['"12"','"1"','"8"'];OBJ[2][0]=`Find the 3 sticky notes with the vault code (${S.notes}/3)`;objStr='';
-    if(S.notes>=3){S.wrench=true;itemGet(ICONS_X.NOTE,'Vault Code','1 - 2 - 1 - 8. James\'s birthday. Of course it is.')}else say(`Sticky note ${S.notes} of 3: ${parts[i]}`,2.5)}};inter.push(it)})}});
+    const parts=['"1"','"2"','"1"','"8"'];OBJ[2][0]=`Find the 4 sticky notes with the vault code (${S.notes}/4)`;objStr='';
+    if(S.notes>=4){S.wrench=true;itemGet(ICONS_X.NOTE,'Vault Code','1 - 2 - 1 - 8. James\'s birthday. Of course it is.')}else say(`Sticky note ${S.notes} of 4: ${parts[i]}`,2.5)}};inter.push(it)})}});
  L.trap={build(CG,F){const steel=LM({color:0x8a9098,shininess:60,specular:0x444444}),dk=M(0x2a2e34);
    /* vault walls on the open sides, door in the north wall */
    B(1.4,2.7,.35,steel,38.75,0,24.15,0,false);B(1.4,2.7,.35,steel,42.25,0,24.15,0,false);B(2.1,.5,.35,steel,40.5,2.2,24.15,0,false);B(.35,2.7,4.9,steel,38.2,0,26.5,0,false);
@@ -5606,7 +5606,7 @@ function consTick(dt){if(!LV||LV.id!=='cons'||!CONS_HOIST)return;const H=CONS_HO
  L.brief=["Agent James. Mason was closing out the quarter when accounting turned. He locked himself in the bank vault, and the vault locked him in. Mr. Hartley, the managing partner, has the only key card to the records vault. He went upstairs to 21 and never came back down."];
  L.startMsg="Mercer Advisors, 20th floor. The partner key card is on Mr. Hartley's lanyard. Fire stairs to 21 are at the east end of the hall. (V = shove, F = flashlight)";
  L.par=540;
- L.lines=Object.assign({},L.lines,{need:"The vault code is on three sticky notes, James. Two down here, one upstairs in the mailroom. Hartley loves a scavenger hunt.",
+ L.lines=Object.assign({},L.lines,{need:"The vault code is on four sticky notes, James. One number each. Three down here, one of them in the break room, and one upstairs in the mailroom. Hartley loves a scavenger hunt.",
   metTool:"You've got the code? Punch it in! 1-2-1-8! Oh no. There's a time lock. Thirty seconds!"});
  const P0=L.props;L.props=function(){P0.call(this);officeExpand()};
  /* one sticky note moves upstairs, and the vault opens on a time lock */
