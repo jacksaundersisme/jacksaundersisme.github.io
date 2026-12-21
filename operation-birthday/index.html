@@ -4596,7 +4596,7 @@ wpnPrimary=function(){const k=curChar(),W=WPN2[k];if(!W||S.wcd>0||S.wrl>0)return
    else{S.lzT=null;S.lzRamp=0;tp=R&&R.wall?R.wall.point:new THREE.Vector3(0,0,-30).applyMatrix4(camera.matrixWorld);if(Math.random()<.3)sparks&&sparks(tp)}
    traceFx(W,tp);if(!(S.lzS>0)){S.lzS=.22;sfx.laser?sfx.laser({x:P.x,z:P.z}):0}updAmmo();return}
   S.ammo2--;updAmmo();const R=wpnRay(24,W.spread||0);let tp;
-  if(R&&R.zb){tp=R.h.point;blood(tp,R.head?12:5,null,1.6);const kd=damageZombie(R.zb,W.dmg*(R.head?W.hm:1),true,R.head);if(kd&&R.head)decap(R.zb,new THREE.Vector3(R.zb.x-P.x,0,R.zb.z-P.z).normalize());S.hits++}
+  if(R&&R.zb){tp=R.h.point;blood(tp,R.head?12:5,null,1.6);try{sfx.projHit(R.zb,'nails')}catch(e){}const kd=damageZombie(R.zb,W.dmg*(R.head?W.hm:1),true,R.head);if(kd&&R.head)decap(R.zb,new THREE.Vector3(R.zb.x-P.x,0,R.zb.z-P.z).normalize());S.hits++}
   else{tp=R&&R.wall?R.wall.point:new THREE.Vector3(0,0,-20).applyMatrix4(camera.matrixWorld);if(R&&R.wall&&Math.random()<.5)sfx.tink&&sfx.tink(tp)}
   traceFx(W,tp);sfx.nail?sfx.nail({x:P.x,z:P.z}):0;if(S.ammo2<=0)wpnReload();return}
  if(W.proj){if(W.mag){S.ammo2--;updAmmo()}const sp=new THREE.Vector3(.1,-.1,-.5).applyMatrix4(camera.matrixWorld),dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const books=W.proj=='books',speed=books?17:24,g=books?2.6:1.2;
