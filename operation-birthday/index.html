@@ -1826,13 +1826,13 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 let DIFF=lsGet('opbday_diff','survivor');if(!DIFFS[DIFF])DIFF='survivor';let DF=DIFFS[DIFF];
 let PARTYSEL=lsGet('opbday_party',[]);
 const freedList=()=>lsGet('opbday_freed',[]);
-const activeParty=()=>TITLE_CAST?freedList().filter(k=>FR[k]):LV.finale?['joe','mason','sam','phil']:PARTYSEL.filter(k=>k!=curChar()).filter(k=>freedList().includes(k)&&k!=LV.friend&&FR[k]);
+const activeParty=()=>TITLE_CAST?freedList().filter(k=>FR[k]):LV.finale?['joe','mason','sam','phil']:PARTYSEL.filter(k=>k!=curChar()).filter(k=>(k=='james'||freedList().includes(k))&&k!=LV.friend&&FR[k]);
 let ALLIES=[],CA=null,ZOV=null,doorK=null;
 function allySay(A,t,sec=5){if(!A)return;say(`${A.name.toUpperCase()}: "${t}${A.k=='luke'?LUKE_TAG:''}"`,sec)}
 function addAllyInter(A){inter.push({get x(){return A.x},get z(){return A.z},r:1.9,label:()=>(A!==luke||S.luke)&&A.down?(A.rev>0?`Helping ${A.name} up... ${Math.min(100,Math.round(A.rev/2.5*100))}%`:`[E] Help ${A.name} up`):null,act:()=>{if(A.down&&!A.rev)A.rev=.01}})}
 function addCompanions(){const ks=activeParty();ks.forEach((k,i)=>{const F0=FR[k],c=F0.char(),g=makeAllyWeapon(F0.weapon);c.armR.userData.el.add(g);let [x,z]=compSpot(i);c.g.position.set(x,0,z);if(TITLE_CAST&&LV.attract)c.g.rotation.y=LV.attract[4];world.add(c.g);
  const A={k,name:F0.name,weapon:F0.weapon,lines:F0.lines,c,x,z,t:0,cool:0,gun:g,free:true,flyT:9,stuck:0,lx:x,lz:z,hp:10,down:false,rev:0,noHit:0};ALLIES.push(A);addAllyInter(A)})}
-function renderBriefExtras(){const fl=freedList().filter(k=>k!=LV.friend&&FR[k]&&k!=curChar());
+function renderBriefExtras(){const fl=['james',...freedList()].filter(k=>k!=LV.friend&&FR[k]&&k!=curChar());
  $('party').innerHTML=LV.finale?'<b>Backup:</b> <small>Everyone. Luke, Joe, Mason, Sam, Phil and Jack ride with you tonight.</small>':fl.length?`<b>Bring backup:</b> `+fl.map(k=>`<button class="pt${PARTYSEL.includes(k)?' on':''}" data-k="${k}"><img src="${headSrc(k)}" alt="">${FR[k].name}</button>`).join('')+`<small> More friends means more zombies.</small>`:`<small>Rescued friends can join you on later missions.</small>`;
  $('diffSel').innerHTML='<b>Difficulty:</b> '+Object.entries(DIFFS).map(([k,d])=>`<button class="df${DIFF==k?' on':''}" data-d="${k}">${d.n}</button>`).join('');
  document.querySelectorAll('#party .pt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;PARTYSEL=PARTYSEL.includes(k)?PARTYSEL.filter(x=>x!=k):[...PARTYSEL,k];lsSet('opbday_party',PARTYSEL);renderBriefExtras()});
@@ -2973,7 +2973,7 @@ function allyTick(L,dt){const lc=L.c;CA=L;if(L!==luke)L.t+=dt;
     if(L.cool<=0&&td<1.5){L.cool=.8;L.swing=.32;const hd=Math.random()<.2,dx=tgt.x-L.x,dz=tgt.z-L.z,dd=Math.hypot(dx,dz)||1;sfx.wrench(tgt);blood(new THREE.Vector3(tgt.x,hd?1.7:1.3,tgt.z),hd?14:6,new THREE.Vector3(dx/dd,.3,dz/dd),2.2);
      const k=damageZombie(tgt,hd?4:1,false,hd);if(k&&hd)decap(tgt,new THREE.Vector3(dx/dd,0,dz/dd));if(!k&&!tgt.boss){for(let s2=0;s2<8;s2++)move(tgt,tgt.x+dx/dd*.2,tgt.z+dz/dd*.2,.25);tgt.stag=.9;tgt.vx=tgt.vz=0;if(tgt.type!='b'&&Math.random()<.35)tgt.trip=1.5}if(k&&Math.random()<.4)allySay(L,L.lines.kills[Math.random()*L.lines.kills.length|0],2.5)}}
    else if(WP=='ak'){lc.armR.rotation.x=-1.45;lc.armL.rotation.x=-1.25;if(L.cool<=0&&td<16){L.bn=(L.bn||3)-1;L.cool=L.bn>0?.09:.6;if(L.bn<=0)L.bn=3;akShot(L,tgt)}}else if(WP=='laser'){lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<14){L.cool=.75;laserShot(L,tgt)}}
-   else if(WP=='flash'){lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<7){L.cool=3.2;flashStun(L)}}
+   else if(WP=='flash'){lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<7){L.cool=3.2;flashStun(L)}}else if(WP=='whip'){allyWhip(L,tgt,td)}
    else{lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<12){L.cool=WP=='nails'?.4:WP=='books'?1:.9;fireProj(L,tgt,WP);WP=='nails'?sfx.nail(L):sfx.throwS(L)}}
    lc.armL.rotation.x=-.25}
   else{lc.armR.rotation.x=-.2;lc.armL.rotation.x=-.25}
@@ -6883,6 +6883,66 @@ function morgueTick(dt){if(!HLD||!HLD.dr||!LV||LV.id!=='hosp')return;
 /* zombies are marked so wheelchairs (box.thru) don't stop them, and the nav grid ignores wheelchairs too */
 {const _sz=spawnZombie;spawnZombie=function(){const z=_sz.apply(this,arguments);if(z)z.zb=true;return z}}
 {const _bn=buildNav;buildNav=function(){MOVER_Z=true;try{return _bn.apply(this,arguments)}finally{MOVER_Z=false}}}
+
+/* ===================== round 74: James as backup, O'Wayne's Whip =====================
+   - James can be picked as backup whenever you play as someone else (not in the finale, which already has him).
+   - O'Wayne's Whip is James's second weapon (Y / 2 to swap). Click: crack, reaches 4 m, once a second; the tip
+     does the real damage and knocks them back, up close it's a weak swat. Right click: low sweep that trips
+     everything in a short cone in front of you.
+   - As a backup, James shoots the 9mm at range and cracks the whip at anything within 4 m. */
+
+const JAMES_BACKUP_LINES={kills:["Whip it. Whip it good.","That's what I call a crack shot.","Steer clear!","Hay, nice try.","Udderly ridiculous.","You've been herded.","Moo-ve it or lose it.","Thirty-four and still whip-smart.","Don't have a cow, man. I raise 'em.","That's gonna leave a whip-lash claim."],
+ down:"I've fallen and I can't giddy-up!",revived:"Thanks, partner. I owe you a birthday beer.",wave:"",bossKey:""};
+FR.james={k:'james',name:'James',weapon:'whip',lines:JAMES_BACKUP_LINES,char:()=>makeChar2('james')};
+
+WPN2.james={n:"O'Wayne's Whip",whip:1,melee:4,cd:1.0,dmg:5,alt:{cd:3,sweep:1,dmg:.5}};
+try{CCARD.james.how=[['Left click','Fire the 9mm'],['Aim high','Headshots do 4x damage'],['Y / 2',"Swap to O'Wayne's Whip"],['Whip: click','Crack it. 4 m reach, the tip hits hardest'],['Whip: right click','Low sweep trips everything in front']]}catch(e){}
+try{BRIEF_EQUIP.james="silenced 9mm pistol, and O'Wayne's Whip on the hip."}catch(e){}
+
+/* ---------- the crack: a lash drawn from the hand to the tip, a snap, a spark ---------- */
+function whipLash(sp,tp,col){const pts=[],n=10,dx=tp.x-sp.x,dy=tp.y-sp.y,dz=tp.z-sp.z,L=Math.hypot(dx,dz)||1,px=-dz/L,pz=dx/L,side=Math.random()<.5?-1:1;
+ for(let i=0;i<=n;i++){const t=i/n,w=Math.sin(t*Math.PI)*.22*side;pts.push(new THREE.Vector3(sp.x+dx*t+px*w,sp.y+dy*t+Math.sin(t*Math.PI)*.16,sp.z+dz*t+pz*w))}
+ const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.012,4,false);const ln=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col||0x6a4022}));world.add(ln);
+ let t=window.WHIPT||.14;DECO.push(function f(dt){t-=dt;if(t<=0){world.remove(ln);geo.dispose();const i=DECO.indexOf(f);if(i>=0)DECO.splice(i,1)}});
+ try{sparks(tp.clone())}catch(e){}}
+function whipSnd(x,z){if(!AC)return;const o=out(x,z,.25),t=AC.currentTime;nz(o,t,.14,'bandpass',700,.9,.35,.06);nz(o,t+.12,.035,'highpass',3200,.7,1.1);osc(o,t+.12,.03,'square',2400,900,.05)}
+function sweepSnd(x,z){if(!AC)return;const o=out(x,z,.2),t=AC.currentTime;nz(o,t,.22,'lowpass',500,.7,.55,.04);nz(o,t+.18,.05,'highpass',2200,.7,.6)}
+
+{const _p=wpnPrimary;wpnPrimary=function(){const W=WPN2[curChar()];if(!W||!W.whip)return _p.apply(this,arguments);if(S.wcd>0)return;S.wcd=W.cd;gun2.userData.sw=.3;
+ const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const sp=new THREE.Vector3(.16,-.24,-.55).applyMatrix4(camera.matrixWorld);
+ let far=W.melee;const hits=[];for(const z of zombies){if(z.dead)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d<W.melee+(z.r||.3)&&(dx*fx+dz*fz)/(d||1)>.86&&los(P.x,P.z,z.x,z.z))hits.push([z,d,dx,dz])}
+ whipSnd(P.x+fx*2,P.z+fz*2);
+ if(!hits.length){const tp=new THREE.Vector3(P.x+fx*far,camera.position.y-.25,P.z+fz*far);if(blocked(P.x+fx*far,P.z+fz*far,.05)){for(let d=far;d>.5;d-=.2)if(!blocked(P.x+fx*d,P.z+fz*d,.05)){tp.x=P.x+fx*d;tp.z=P.z+fz*d;break}}whipLash(sp,tp);return}
+ hits.sort((a,b)=>b[1]-a[1]);const fz0=hits[0];
+ for(const [z,d,dx,dz] of hits){const tip=d>2.6,head=P.pitch>.05||z.stag>.4;blood(new THREE.Vector3(z.x,1.4,z.z),tip?10:5,new THREE.Vector3(dx/d,.2,dz/d),2);
+  const kd=damageZombie(z,(tip?W.dmg:2)*(head?1.3:1),true,head);
+  if(!kd&&!z.boss&&tip){for(let i=0;i<6;i++)move(z,z.x+dx/d*.2,z.z+dz/d*.2,z.r||.25);z.stag=Math.max(z.stag,.8);z.vx=z.vz=0}}
+ whipLash(sp,new THREE.Vector3(fz0[0].x,1.35,fz0[0].z))}}
+
+{const _a=wpnAlt;wpnAlt=function(){const W=WPN2[curChar()];if(!W||!W.alt||!W.alt.sweep)return _a.apply(this,arguments);if(S.wcd2>0)return;S.wcd2=W.alt.cd;gun2.userData.sw=.4;
+ const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=-fz,rz=fx;sweepSnd(P.x+fx,P.z+fz);
+ const e=elevAt(P.x,P.z)||0;const sp=new THREE.Vector3(P.x+rx*1.4+fx*.6,e+.15,P.z+rz*1.4+fz*.6),tp=new THREE.Vector3(P.x-rx*1.4+fx*.6,e+.15,P.z-rz*1.4+fz*.6);
+ const mid=new THREE.Vector3(P.x+fx*2.6,e+.12,P.z+fz*2.6);whipLash(sp,mid);whipLash(mid,tp);
+ let n=0;for(const z of zombies){if(z.dead||z.dorm)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d<2.9+(z.r||.3)&&(dx*fx+dz*fz)/(d||1)>.3){
+  if(z.boss){damageZombie(z,W.alt.dmg,true,false);continue}damageZombie(z,W.alt.dmg,true,false);if(!z.dead){z.trip=1.6;z.stag=Math.max(z.stag,1.6);z.vx=z.vz=0;n++}}}
+ if(n>=3)S.shake=Math.max(S.shake||0,.2)}}
+
+/* viewmodel: a braided leather handle and a coil of whip */
+{const _bg=buildGun2;buildGun2=function(){_bg.apply(this,arguments);if(curChar()!=='james'||!gun2)return;
+ const lea=M(0x5a3418),dk=M(0x2a180c);const h=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.24,8),lea);h.rotation.x=Math.PI/2+.4;h.position.set(.01,-.06,-.04);gun2.add(h);
+ const k=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),dk);k.position.set(.01,-.1,.06);gun2.add(k);
+ for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.06+i*.011,.007,5,16),lea);c.position.set(-.07-i*.006,-.05,-.02+i*.01);c.rotation.set(.35,1.15,.2);gun2.add(c)}
+ gun2.traverse(o=>o.layers.set(1))}}
+
+/* backup James: pistol at range, whip up close */
+function allyWhip(L,tgt,td){const lc=L.c;const sw=L.swing>0?L.swing/.3:0;lc.armR.rotation.x=L.swing>0?-.4-2.2*sw:-1.45;
+ if(L.cool>0)return;
+ if(td<4){L.cool=1.0;L.swing=.3;const dx=tgt.x-L.x,dz=tgt.z-L.z,dd=Math.hypot(dx,dz)||1;const sp=new THREE.Vector3();L.gun.getWorldPosition(sp);whipLash(sp,new THREE.Vector3(tgt.x,1.35,tgt.z));whipSnd(L.x,L.z);
+  blood(new THREE.Vector3(tgt.x,1.35,tgt.z),8,new THREE.Vector3(dx/dd,.2,dz/dd),2);const k=damageZombie(tgt,dd>2.4?4:2,false,false);
+  if(!k&&!tgt.boss&&dd>2.4){for(let i=0;i<6;i++)move(tgt,tgt.x+dx/dd*.2,tgt.z+dz/dd*.2,.25);tgt.stag=Math.max(tgt.stag,.8);tgt.vx=tgt.vz=0}
+  if(k&&Math.random()<.4)allySay(L,L.lines.kills[Math.random()*L.lines.kills.length|0],2.5);return}
+ if(td<14){L.cool=.75;akShot(L,tgt)}}
+{const _mw=makeAllyWeapon;makeAllyWeapon=function(w){if(w!=='whip')return _mw.apply(this,arguments);return makeHandPistol()}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
