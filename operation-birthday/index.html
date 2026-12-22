@@ -6937,7 +6937,9 @@ function sweepSnd(x,z){if(!AC)return;const o=out(x,z,.2),t=AC.currentTime;nz(o,t
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const spF=()=>new THREE.Vector3(.16,-.24,-.55).applyMatrix4(camera.matrixWorld);
  const hits=[];for(const z of zombies){if(z.dead)continue;const dx=z.x-P.x,dz=z.z-P.z,d=Math.hypot(dx,dz);if(d<W.melee+(z.r||.3)&&(dx*fx+dz*fz)/(d||1)>.86&&los(P.x,P.z,z.x,z.z))hits.push([z,d,dx,dz])}
  let far=W.melee;if(!hits.length&&blocked(P.x+fx*far,P.z+fz*far,.05)){for(let d=far;d>.5;d-=.2)if(!blocked(P.x+fx*d,P.z+fz*d,.05)){far=d;break}}
- hits.sort((a,b)=>b[1]-a[1]);const lead=hits[0];const ey=camera.position.y-.25;
+ /* one zombie per crack: the one closest to the crosshair (nearer wins a tie) */
+ if(hits.length>1){const sc=h=>{const [z,d,dx,dz]=h;return Math.acos(Math.min(1,(dx*fx+dz*fz)/(d||1)))+d*.02};hits.sort((a,b)=>sc(a)-sc(b));hits.length=1}
+ const lead=hits[0];const ey=camera.position.y-.25;
  const tpF=lead?()=>new THREE.Vector3(lead[0].x,1.35+(elevAt(lead[0].x,lead[0].z)||0),lead[0].z):(()=>{const v=new THREE.Vector3(P.x+fx*far,ey,P.z+fz*far);return()=>v})();
  whipSnd(P.x+fx*2,P.z+fz*2);
  whipAnim(spF,tpF,()=>{for(const [z,d,dx,dz] of hits){if(z.dead)continue;const tip=d>2.6,head=P.pitch>.05||z.stag>.4;blood(new THREE.Vector3(z.x,1.4,z.z),tip?10:5,new THREE.Vector3(dx/d,.2,dz/d),2);
@@ -7045,6 +7047,37 @@ function flankSpots(){const sp=[...(LV.waveSpawns||[]),...(LV.dirSpawns||[])].fi
  if(!pts.length)return;const n=Math.round(6*DF.count*(1+.1*activeParty().length));
  for(let i=0;i<n;i++){const p=pts[i%pts.length];const zb=spawnZombie(p[0]+(Math.random()-.5)*.8,p[1]+(Math.random()-.5)*.8,zombies.length,true,i%3==1?'r':'w');if(zb){zb.aggro=true;sfx.groan(zb)}}
  say(`${(B.short||'The boss').toUpperCase()} calls for backup!`,3)}}
+
+/* ===================== round 81: sound stops at closed doors and walls =====================
+   Every ~0.6 s a flood fill from James maps where sound can travel (open floor and open doorways; closed doors and
+   walls stop it), out to 26 m. Zombie voices and shuffles from somewhere sound can't reach are silent. Reachable but
+   around a corner: quieter. The one thing that gets through a closed door is a zombie right against it: now and then a
+   faint, muffled thump. */
+const SND={t:0,st:.5,W:0,H:0,reach:null,gen:1,px:0,pz:0};
+function sndFlood(){const st=SND.st,W=Math.ceil(MW/st),H=Math.ceil(MH/st);if(!SND.reach||SND.W!==W||SND.H!==H){SND.reach=new Uint32Array(W*H);SND.W=W;SND.H=H}
+ const R=SND.reach,g=++SND.gen,sx=Math.round(P.x/st),sz=Math.round(P.z/st);if(sx<0||sz<0||sx>=W||sz>=H)return;
+ const shut=DOORS.filter(d=>d.state==='closed'&&d.bx).map(d=>d.bx);
+ const ok=(x,z)=>{if(isSolid(x,z))return false;for(const b of shut)if(x>b.x0-.05&&x<b.x1+.05&&z>b.z0-.05&&z<b.z1+.05)return false;return true};
+ const q=[sz*W+sx];R[q[0]]=g;let h=0;const r2=(26/st)**2;
+ while(h<q.length){const k=q[h++],i=k%W,j=(k/W)|0;for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=H)continue;const kk=b*W+a;if(R[kk]===g)continue;if((a-sx)**2+(b-sz)**2>r2)continue;
+  if(!ok(a*st,b*st)){continue}R[kk]=g;q.push(kk)}}
+ SND.px=P.x;SND.pz=P.z}
+function sndClear(x,z){const d=Math.hypot(x-P.x,z-P.z),n=Math.ceil(d/.25);const shut=DOORS.filter(q=>q.state==='closed'&&q.bx).map(q=>q.bx);
+ for(let i=1;i<n;i++){const t=i/n,X=P.x+(x-P.x)*t,Z=P.z+(z-P.z)*t;if(isSolid(X,Z))return false;for(const b of shut)if(X>b.x0&&X<b.x1&&Z>b.z0&&Z<b.z1)return false}return true}
+function sndFactor(x,z){if(!SND.reach||!LV||LV.finale)return 1;const st=SND.st,i=Math.round(x/st),j=Math.round(z/st);
+ let hit=false;for(let dj=-1;dj<=1&&!hit;dj++)for(let di=-1;di<=1;di++){const a=i+di,b=j+dj;if(a<0||b<0||a>=SND.W||b>=SND.H)continue;if(SND.reach[b*SND.W+a]===SND.gen){hit=true;break}}
+ if(!hit)return 0;return sndClear(x,z)?1:.45}
+let SND_SCALE=1;
+{const _o=out;out=function(x,z,w){const g=_o.apply(this,arguments);if(SND_SCALE!==1&&g&&g.gain)g.gain.value*=SND_SCALE;return g}}
+{const _v=voice;voice=function(x,z){if(SND.inChorus)return _v.apply(this,arguments);const f=sndFactor(x,z);if(f<=0)return;SND_SCALE=f;try{return _v.apply(this,arguments)}finally{SND_SCALE=1}}}
+for(const k of['drag','thud']){const _f=sfx[k];sfx[k]=function(z){const f=z?sndFactor(z.x,z.z):1;if(f<=0)return;SND_SCALE=f;try{return _f.apply(this,arguments)}finally{SND_SCALE=1}}}
+{const _c=sfx.chorus;sfx.chorus=function(){SND.inChorus=true;try{return _c.apply(this,arguments)}finally{setTimeout(()=>SND.inChorus=false,3000)}}}
+/* the muffled thump */
+function doorThump(x,z){if(!AC)return;const t=AC.currentTime,d=out(x,z,.08);d.gain.value=.3;nz(d,t,.12,'lowpass',160,.7,.5,.004);osc(d,t,.1,'sine',70,45,.35)}
+{const _u6=update;update=function(dt){_u6(dt);if(mode!=='play'||!LV||LV.finale)return;SND.t-=dt;if(SND.t<=0){SND.t=.6;try{sndFlood()}catch(e){}}
+ for(const d of DOORS){if(d.state!=='closed'||!d.bx)continue;d.thT=(d.thT||4+Math.random()*6)-dt;if(d.thT>0)continue;d.thT=8+Math.random()*10;
+  const cx=(d.bx.x0+d.bx.x1)/2,cz=(d.bx.z0+d.bx.z1)/2;if(Math.hypot(cx-P.x,cz-P.z)>13)continue;
+  const z=zombies.find(q=>!q.dead&&!q.dorm&&q.aggro&&Math.hypot(q.x-cx,q.z-cz)<1.3&&sndFactor(q.x,q.z)===0);if(z)doorThump(cx,cz)}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
