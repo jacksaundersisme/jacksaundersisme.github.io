@@ -4758,11 +4758,11 @@ function buildDoors(){DOORS=[];if(!LV||LV.finale)return;const runs=[],seen=new S
   DOORS.push(d)}
  navDirty=true;DECO.push(doorTick)}
 function doorTick(dt){for(const d of DOORS){
-  if(d.state==='closed'&&!(d.lock&&!d.lock.open())){let basher=null;for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
+  if(d.state==='closed'&&!(d.lock&&!d.lock.open())){let basher=null;if(!d.lock)for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
    if(basher){d.bash+=dt*(basher.boss?6:1);basher.vx=basher.vz=0;d.bashS-=dt;if(d.bashS<=0){d.bashS=.3;noise(.12,.32,150+Math.random()*60);S.shake=Math.max(S.shake||0,Math.hypot(P.x-d.cx,P.z-d.cz)<6?.06:0)}
     d.shake=(Math.random()-.5)*.08;if(d.bash>=1)doorBreak(d,basher)}
    else{d.bash=Math.max(0,d.bash-dt*.5);d.shake=0}
-   if(d.state==='closed')for(const A of ALLIES){if(!A.c.g.visible||A.down||(A===luke&&!S.luke))continue;if(Math.hypot(A.x-d.cx,A.z-d.cz)<1.15){const s=d.ax?Math.sign(d.c-A.z):Math.sign(d.c-A.x);doorOpen(d,s||1);break}}
+   if(d.state==='closed'&&!d.lock)for(const A of ALLIES){if(!A.c.g.visible||A.down||(A===luke&&!S.luke))continue;if(Math.hypot(A.x-d.cx,A.z-d.cz)<1.15){const s=d.ax?Math.sign(d.c-A.z):Math.sign(d.c-A.x);doorOpen(d,s||1);break}}
    if(d.state==='closed')d.k=Math.max(0,d.k-dt*4)}
   if(d.state==='open')d.k=Math.min(1,d.k+dt*3.5);
   if(d.state!=='broken'){for(const L of d.leaves){const sw=d.k*1.45*d.sign*(d.ax?-1:1)*L.userData.dir;L.rotation.set(0,L.userData.base+sw+(d.state==='closed'?(d.shake||0):0),0);L.position.y=d.ey}}
@@ -6744,10 +6744,10 @@ function philPhoto(){const ic=$('gIcon');ic.classList.add('photo');ic.innerHTML=
 /* ---------- morgue: loading dock hall ---------- */
 {const L=LEVELS.find(l=>l.id=='hosp');const m=L.map.map(r=>r.split(''));
  const R=(c0,r0,c1,r1,k)=>{for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)m[r][c]=k};
- R(23,49,24,49,'J');R(22,50,41,52,'J');R(40,53,41,53,'E');
+ R(23,49,24,49,'J');R(22,50,61,54,'J');R(62,51,62,53,'E');
  L.map=m.map(r=>r.join(''));
  L.walls=Object.assign({},L.walls,{J:'boil',E:'boil'});L.floors=Object.assign({},L.floors,{J:'conc'});L.ceil=Object.assign({},L.ceil||{},{J:'deck'});
- const ex={x:41,z:53.15,w:2,h:3};L.exit=ex;L.boss.exit=ex;
+ const ex={x:62.1,z:52.5,w:3,h:2.7,axis:"z"};L.exit=ex;L.boss.exit=ex;
  L.boss.win="She's lost her license. Permanently. The loading dock is at the end of cold storage. RUN.";
  L.boss.o3='Run the cold storage hall to the loading dock';L.obj[L.obj.length-1]=L.boss.o3;L.par=(L.par||540)+40}
 
@@ -6855,28 +6855,43 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&mode==='play'&&S&&S.lockdown)
 
 /* ---------- cold storage hall: drawers burst open as you run past ---------- */
 function morgueHall(){const steel=M(0xa8b0b8),dk=M(0x1a1a1a),face=M(0xb8c0c8),tag=M(0xf0ece0);
- HLD.dr=[];HLD.drN=0;HLD.drMax=Math.round(8*DF.count*(1+.25*activeParty().length));
- for(const [x,z] of[[25.5,51.5],[31.5,51.5],[37.5,51.5]])lamp(x,z,2.8,0xd8f0ff,.5,8,x==31.5?'flick':'');
+ HLD.dr=[];HLD.drN=0;HLD.drMax=Math.round(10*DF.count*(1+.1*activeParty().length));
+ for(let x=26;x<61;x+=6)lamp(x,52.5,2.8,0xd8f0ff,.5,9,(x/6|0)%3==1?'flick':'');
  /* gate between the morgue and the hall: stays down until the Chief Surgeon is dead */
  {const g=shutterMesh(2,2.8);g.position.set(24,0,49.15);world.add(g);const b={x0:23,x1:25,z0:49.05,z1:49.25};boxes.push(b);HLD.gate={g,b,up:false,y:0}}
  Pl(1.6,.32,signM(200,40,'#1a3a6a',[['COLD STORAGE',14,22,'#fff']]),24,3.05,48.97,Math.PI).userData.keep=true;
- Pl(1.4,.32,signM(200,40,'#1a6a2a',[['LOADING DOCK',14,22,'#fff']]),41,3.05,52.97,Math.PI).userData.keep=true;
- const bank=(z,side)=>{for(let x=22.45;x<41.6;x+=.82){if(side<0&&x>22.6&&x<25.4)continue;if(side>0&&x>39.4)continue;
-  for(let r=0;r<3;r++){const y=.3+r*.62;const g=new THREE.Group();const f=new THREE.Mesh(new THREE.BoxGeometry(.74,.52,.05),face);g.add(f);
-   const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.05),dk);h.position.set(0,.12,side*.04);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.14,.08,.01),tag);t.position.set(-.22,-.1,side*.03);g.add(t);
+ /* the exit door faces back down the hall, under a big green EXIT sign */
+ doorE.rotation.y=Math.PI/2;doorE.position.x=62.12;
+ world.traverse(o=>{if(o.isMesh&&o!==doorE&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===3&&o.geometry.parameters.depth===.08&&Math.abs(o.position.x-62.1)<.2&&Math.abs(o.position.z-52.5)<.2){o.rotation.y=Math.PI/2;o.position.x=62.12}});
+ const ex=Pl(1.5,.5,signM(150,50,'#0a7a2a',[['EXIT',36,34,'#fff']]),61.96,2.45,52.5,-Math.PI/2);ex.userData.keep=true;ex.material=new THREE.MeshBasicMaterial({map:ex.material.map});
+ lamp(61.4,52.5,2.5,0x40ff70,.8,7,'',false);
+ for(const z of[51.1,53.9]){const a=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.06),new THREE.MeshBasicMaterial({color:0x40ff70}));a.position.set(61.96,1.3,z);world.add(a)}
+ /* drawer banks: one panel per wall with the drawer grid painted on; the drawers that will move are real */
+ const tex=mk(256,(g,W,H)=>{g.fillStyle='#7a828a';g.fillRect(0,0,W,H);for(let r=0;r<3;r++){const y=H-(r*.62+.3+.26+.26)/1.95*H;g.fillStyle='#b8c0c8';g.fillRect(W*.05,y,W*.9,.52/1.95*H);g.fillStyle='#1a1a1a';g.fillRect(W*.32,y+.12/1.95*H,W*.36,.04/1.95*H);g.fillStyle='#f0ece0';g.fillRect(W*.12,y+.3/1.95*H,W*.18,.08/1.95*H)}},Math.round(256*1.95/.82));
+ const bank=(z,side,x0,x1)=>{const L=x1-x0,t=tex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(L/.82,1);
+  const pn=new THREE.Mesh(new THREE.PlaneGeometry(L,1.95),LM({map:t}));pn.position.set((x0+x1)/2,.975+.02,z+side*.02);if(side<0)pn.rotation.y=Math.PI;world.add(pn);
+  for(let x=x0+.41;x<x1-.3;x+=.82)for(let r=0;r<3;r++){const roll=Math.random();const kind=roll<.3?'z':roll<.55?'bang':'shut';if(kind=='shut')continue;
+   const y=.3+r*.62;const g=new THREE.Group();const f=new THREE.Mesh(new THREE.BoxGeometry(.74,.52,.05),face);g.add(f);
+   const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.05),dk);h.position.set(0,.12,side*.04);g.add(h);const tg=new THREE.Mesh(new THREE.BoxGeometry(.14,.08,.01),tag);tg.position.set(-.22,-.1,side*.03);g.add(tg);
    const tray=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.9),steel);tray.position.set(0,-.2,-side*.47);g.add(tray);
-   g.position.set(x,y+.26,z+side*.03);world.add(g);HLD.dr.push({g,x,z,y,side,r,st:0,k:0,z0:z+side*.03})}}
-  B(19.6,2.0,.04,M(0x7a828a),31.8,0,z-side*.0,0,false)};
- bank(50,1);bank(53,-1)}
+   g.position.set(x,y+.26,z+side*.03);world.add(g);HLD.dr.push({g,x,z,y,side,r,st:0,k:0,z0:z+side*.03,kind})}};
+ bank(50,1,25.4,62);bank(50,1,22,22.6);bank(55,-1,22,62);
+ /* spread the zombie drawers evenly down the hall */
+ for(const d of HLD.dr)if(d.kind=='z')d.kind='bang';const n=HLD.drMax,span=38/n;
+ for(let i=0;i<n;i++){const cx=24+(i+.3+Math.random()*.4)*span;let best=null,bd=9;for(const d of HLD.dr){if(d.kind!='bang')continue;const dd=Math.abs(d.x-cx)+Math.random()*.3;if(dd<bd){bd=dd;best=d}}if(best)best.kind='z'}}
+
+/* a free floor spot near (x,z): not in a wall, a prop, a person or another zombie */
+function freeSpotNear(x,z,r){for(let d=0;d<=2.5;d+=.2)for(let k=0;k<12;k++){const t=k/12*6.283+d,X=x+Math.sin(t)*d,Z=z+Math.cos(t)*d;
+  if(blocked(X,Z,r||.4))continue;if(Math.hypot(X-P.x,Z-P.z)<.9)continue;if(activeParty().some(A=>Math.hypot(A.x-X,A.z-Z)<.9))continue;if(zombies.some(q=>!q.dead&&Math.hypot(q.x-X,q.z-Z)<.65))continue;return [X,Z]}return [x,z]}
 
 function morgueTick(dt){if(!HLD||!HLD.dr||!LV||LV.id!=='hosp')return;
  const G=HLD.gate;if(G&&S.bossDead&&!G.up){G.up=true;const i=boxes.indexOf(G.b);if(i>=0)boxes.splice(i,1);navDirty=true;noise(.6,.3,140)}
  if(G&&G.up&&G.y<2.6){G.y=Math.min(2.6,G.y+dt*1.3);G.g.position.y=G.y}
  if(!S.bossDead)return;
  for(const d of HLD.dr){
-  if(d.st==0&&P.z>49.3&&P.x>d.x-2.4){d.st=1;const roll=Math.random();d.kind=HLD.drN<HLD.drMax&&roll<.34?'z':roll<.62?'bang':'shut';d.wait=Math.random()*.45;if(d.kind=='z')HLD.drN++}
-  if(d.st==1){if(d.kind=='shut'){d.st=3;continue}d.wait-=dt;if(d.wait>0)continue;d.st=2;S.shake=Math.max(S.shake||0,.25);noise(.22,.28,300+Math.random()*200);
-   if(d.kind=='z'){const zx=d.x,zz=d.z+d.side*1.0;const zb=spawnZombie(zx,zz,zombies.length,true,d.r==0?'w':Math.random()<.5?'r':'w');if(zb){zb.aggro=true;zb.stag=Math.max(zb.stag||0,.5);sfx.groan(zb)}}}
+  if(d.st==0&&P.z>49.3&&P.x>d.x-2.6){d.st=1;if(d.kind=='z'){if(HLD.drN<HLD.drMax)HLD.drN++;else d.kind='bang'}d.wait=Math.random()*.45}
+  if(d.st==1){d.wait-=dt;if(d.wait>0)continue;d.st=2;S.shake=Math.max(S.shake||0,.25);noise(.22,.28,300+Math.random()*200);
+   if(d.kind=='z'){const [zx,zz]=freeSpotNear(d.x,d.z+d.side*1.1,.4);const zb=spawnZombie(zx,zz,zombies.length,true,d.r==0?'w':Math.random()<.5?'r':'w');if(zb){zb.aggro=true;zb.stag=Math.max(zb.stag||0,.5);sfx.groan(zb)}}}
   if(d.st==2&&d.k<1){d.k=Math.min(1,d.k+dt*(d.kind=='z'?7:5));d.g.position.z=d.z0+d.side*d.k*.78}}}
 {const _pb=postBuild;postBuild=function(){_pb();if(LV&&LV.id==='hosp')DECO.push(morgueTick)}}
 
