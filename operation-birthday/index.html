@@ -6752,7 +6752,10 @@ function philPhoto(){const ic=$('gIcon');ic.classList.add('photo');ic.innerHTML=
  L.boss.o3='Run the cold storage hall to the loading dock';L.obj[L.obj.length-1]=L.boss.o3;L.par=(L.par||540)+40}
 
 /* ---------- per-build setup ---------- */
-var HLD=null;const LDF={forced:false,prev:true};
+var HLD=null;
+/* friends actually walking around with you (rescued + backup), as characters with positions */
+function liveAllies(){return ALLIES.filter(a=>a.free&&a.c)}
+const LDF={forced:false,prev:true};
 {const _pb=postBuild;postBuild=function(){_pb();if(LDF.forced){flashOn=LDF.prev;LDF.forced=false}HLD=null;if(LV&&LV.id==='hosp'){hospLockBuild();morgueHall();DECO.push(hospLockTick)}}}
 
 function shutterMesh(w,h){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),MT(T.roll));p.position.y=h/2;g.add(p);
@@ -6775,13 +6778,17 @@ function hospLockStart(){if(!HLD||HLD.on||HLD.done)return;HLD.on=true;S.lockdown
  S.shake=Math.max(S.shake||0,.9);noise(.7,.5,110);setTimeout(()=>noise(.5,.4,160),250);
  for(const s of HLD.sh){s.g.visible=true;s.k=0;const b=Object.assign({},s.b);boxes.push(b);s.box=b}
  /* friends on the wrong side of the stair shutter come up with you */
- for(const A of activeParty()){if((elevAt(A.x,A.z)||0)<HLD.e-1||(A.z<21.2&&A.x<52)){const [x,z]=sxFree(P.x+.8,P.z+.4);A.x=x;A.z=z;if(A.c)A.c.g.position.set(x,HLD.e,z)}}
+ /* anyone already upstairs stays exactly where they are (even in Security); only friends downstairs or on the stairs are
+    brought up beside whoever read the board */
+ for(const A of liveAllies()){const onStairs=A.x>48.8&&A.x<51.2&&A.z>13.8&&A.z<21.2;if((elevAt(A.x,A.z)||0)<HLD.e-1||onStairs){const [x,z]=sxFree(P.x+.8,P.z+.4);A.x=x;A.z=z;if(A.c)A.c.g.position.set(x,HLD.e,z)}}
  /* the ICU east door slams and stays shut */
  for(const d of DOORS)if(Math.hypot(d.cx-62.5,d.cz-15.5)<.8){d.lock={open:()=>!S.lockdown,msg:'SEALED. Lockdown shutter.'};if(d.state!=='closed'){d.state='closed';doorSet(d,true)}}
  /* lights out, flashlight dead */
  for(const o of lights){if(o.fx==='hstrobe')continue;o.ldb=o.base;o.ldo=o.off;o.base=0;o.off=true}
  HLD.amb=[];world.traverse(o=>{if(o.isAmbientLight&&o.layers.mask===1){HLD.amb.push([o,o.intensity]);o.intensity=0}});
  LDF.prev=flashOn;LDF.forced=true;flashOn=false;
+ /* every zombie already upstairs joins in */
+ for(const z of zombies){if(z.dead||z.boss)continue;if(Math.abs((elevAt(z.x,z.z)||0)-HLD.e)>1)continue;z.aggro=true;z.ignT=0;if(z.sit)z.sit=false;if(z.dorm){z.dorm=false;z.rise=1}}
  /* the surgical team */
  const pn=1+.1*activeParty().length,n=Math.round(4*DF.count*pn);
  const sp=[[67.5,12],[73.5,12],[67.5,18.6],[73.5,18.6],[69,14.2],[72.2,17],[67.8,15.5]];
@@ -6796,7 +6803,7 @@ function hospLockEnd(){if(!HLD||!HLD.on)return;HLD.on=false;HLD.done=true;S.lock
  for(const [o,i] of HLD.amb||[])o.intensity=i;
  if(LDF.forced){flashOn=LDF.prev;LDF.forced=false}
  for(const f of HLD.fix)f.material.color.setHex(0x3a0808);
- for(const d of HLD.drops)if(d.tile)d.tile.visible=false;HLD.drops=[];
+ for(const d of HLD.drops){if(d.tile)world.remove(d.tile);for(const p of d.dust||[])world.remove(p)}HLD.drops=[];
  navDirty=true;$('wave').textContent='';sfx.door();tone(1318,.12,'sine',.08);tone(1760,.2,'sine',.08,.13);
  say("1-2-1-8. The shutters grind back up and the lights stutter on. Your flashlight flickers back to life.",5)}
 
@@ -6805,7 +6812,7 @@ function ceilingDrop(){const e=HLD.e;for(let tries=0;tries<30;tries++){
   const d=3+Math.random()*4.5,a=tries<18?P.yaw+(Math.random()-.5)*1.4:Math.random()*6.283;
   const X=P.x-Math.sin(a)*d,Z=P.z-Math.cos(a)*d;
   if(Math.abs((elevAt(X,Z)||0)-e)>.3||blocked(X,Z,.45))continue;
-  if(Math.hypot(X-P.x,Z-P.z)<1.5)continue;if(activeParty().some(A=>Math.hypot(A.x-X,A.z-Z)<1.5))continue;
+  if(Math.hypot(X-P.x,Z-P.z)<1.5)continue;if(liveAllies().some(A=>Math.hypot(A.x-X,A.z-Z)<1.5))continue;
   if(HLD.sh.some(s=>s.box&&X>s.b.x0-.6&&X<s.b.x1+.6&&Z>s.b.z0-.6&&Z<s.b.z1+.6))continue;
   const cy=e+hOf(ch(Math.floor(X),Math.floor(Z)));
   const tile=new THREE.Mesh(new THREE.BoxGeometry(.6,.03,.6),M(0xc8c4b8));tile.position.set(X,cy-.03,Z);world.add(tile);
@@ -6816,10 +6823,10 @@ function ceilingDrop(){const e=HLD.e;for(let tries=0;tries<30;tries++){
 function landDrop(D){const e=HLD.e;S.shake=Math.max(S.shake||0,.5);noise(.35,.35,140);
  /* landing on someone shoves them aside; landing on James costs a heart */
  const dP=Math.hypot(P.x-D.x,P.z-D.z);if(dP<.8){const a=dP>.05?Math.atan2(P.x-D.x,P.z-D.z):P.yaw;for(let i=0;i<6;i++)move(P,P.x+Math.sin(a)*.18,P.z+Math.cos(a)*.18,PR);S.shake=1.1;hurt(1);say('It landed right on you!',1.8)}
- for(const A of activeParty()){const d=Math.hypot(A.x-D.x,A.z-D.z);if(d<.8){const a=d>.05?Math.atan2(A.x-D.x,A.z-D.z):Math.random()*6.28;for(let i=0;i<6;i++)move(A,A.x+Math.sin(a)*.18,A.z+Math.cos(a)*.18,.25);if(A.c)A.c.g.position.set(A.x,e,A.z)}}
+ for(const A of liveAllies()){const d=Math.hypot(A.x-D.x,A.z-D.z);if(d<.8){const a=d>.05?Math.atan2(A.x-D.x,A.z-D.z):Math.random()*6.28;for(let i=0;i<6;i++)move(A,A.x+Math.sin(a)*.18,A.z+Math.cos(a)*.18,.25);if(A.c)A.c.g.position.set(A.x,e,A.z)}}
  /* the zombie never lands inside a person, a wall or a prop */
  let bx=D.x,bz=D.z,ok=false;for(let r=0;r<=2.5&&!ok;r+=.2)for(let k=0;k<12;k++){const t=k/12*6.283+r,x=D.x+Math.sin(t)*r,z=D.z+Math.cos(t)*r;
-  if(blocked(x,z,.35)||Math.abs((elevAt(x,z)||0)-e)>.3)continue;if(Math.hypot(x-P.x,z-P.z)<.85)continue;if(activeParty().some(A=>Math.hypot(A.x-x,A.z-z)<.85))continue;
+  if(blocked(x,z,.35)||Math.abs((elevAt(x,z)||0)-e)>.3)continue;if(Math.hypot(x-P.x,z-P.z)<.85)continue;if(liveAllies().some(A=>Math.hypot(A.x-x,A.z-z)<.85))continue;
   if(zombies.some(q=>!q.dead&&Math.hypot(q.x-x,q.z-z)<.6))continue;bx=x;bz=z;ok=true;break}
  const zb=spawnZombie(bx,bz,zombies.length,true,Math.random()<.35?'r':'w');if(zb){zb.aggro=true;zb.stag=Math.max(zb.stag||0,.7);sfx.groan&&sfx.groan(zb)}
  D.tile.position.set(bx+.3,e+.02,bz-.2);D.tile.rotation.set(.1,Math.random()*3,.05)}
@@ -6882,7 +6889,7 @@ function morgueHall(){const steel=M(0xa8b0b8),dk=M(0x1a1a1a),face=M(0xb8c0c8),ta
 
 /* a free floor spot near (x,z): not in a wall, a prop, a person or another zombie */
 function freeSpotNear(x,z,r){for(let d=0;d<=2.5;d+=.2)for(let k=0;k<12;k++){const t=k/12*6.283+d,X=x+Math.sin(t)*d,Z=z+Math.cos(t)*d;
-  if(blocked(X,Z,r||.4))continue;if(Math.hypot(X-P.x,Z-P.z)<.9)continue;if(activeParty().some(A=>Math.hypot(A.x-X,A.z-Z)<.9))continue;if(zombies.some(q=>!q.dead&&Math.hypot(q.x-X,q.z-Z)<.65))continue;return [X,Z]}return [x,z]}
+  if(blocked(X,Z,r||.4))continue;if(Math.hypot(X-P.x,Z-P.z)<.9)continue;if(liveAllies().some(A=>Math.hypot(A.x-X,A.z-Z)<.9))continue;if(zombies.some(q=>!q.dead&&Math.hypot(q.x-X,q.z-Z)<.65))continue;return [X,Z]}return [x,z]}
 
 function morgueTick(dt){if(!HLD||!HLD.dr||!LV||LV.id!=='hosp')return;
  const G=HLD.gate;if(G&&S.bossDead&&!G.up){G.up=true;const i=boxes.indexOf(G.b);if(i>=0)boxes.splice(i,1);navDirty=true;noise(.6,.3,140)}
