@@ -1099,9 +1099,10 @@ function fireProj(L,tgt,type){const sp=new THREE.Vector3();L.gun.getWorldPositio
  m.position.copy(sp);world.add(m);proj.push({m,v,g,hd,type,life:2,o:L})}
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.life-=dt;p.v.y-=p.g*dt;const q=p.m.position;const nS=Math.max(1,Math.ceil(p.v.length()*dt/.15));let gone=p.life<=0,hitZ=false;
   for(let st=0;st<nS&&!gone;st++){q.addScaledVector(p.v,dt/nS);if(q.y<(elevAt(q.x,q.z)||0)+.02||isSolid(q.x,q.z)){gone=true;break}
-  for(const z of zombies){if(z.dead||z.dorm||(p.hits&&p.hits.includes(z)))continue;const zy=elevAt(z.x,z.z)||0,zs=(z.c&&z.c.g&&z.c.g.scale.y)||1,ry=(q.y-zy)/zs;if(Math.hypot(z.x-q.x,z.z-q.z)<Math.max(.32,(z.boss?(z.r||.3)*zs:.32))&&ry>.1&&ry<1.95){const head=ry>1.55;blood(q.clone(),head?16:7,p.v.clone().normalize(),2);sfx.projHit(z,p.type);const k=damageZombie(z,(p.dmg||1)*(head?(p.hm||(p.pl?2:4)):1),!!p.pl,head);if(!k&&p.dot){z.dotT=3;z.dot=p.dot;if(!z.boss)z.stag=Math.max(z.stag,.7)}if(!k&&p.kb&&!z.boss){const vl=p.v.length()||1;for(let i=0;i<6;i++)move(z,z.x+p.v.x/vl*.2,z.z+p.v.z/vl*.2,z.r||.25);z.stag=.8}if(k&&head)decap(z,p.v.clone().normalize());if(k&&Math.random()<.4&&p.o)allySay(p.o,p.o.lines.kills[Math.random()*p.o.lines.kills.length|0],2.5);if(p.pierce>0){(p.hits||(p.hits=[])).push(z);p.pierce--;p.v.multiplyScalar(.8)}else{gone=true;hitZ=true}break}}}
+  if(p.allyHit){const A=ALLIES.find(a=>a.free&&a.c&&!a.down&&Math.hypot(a.x-q.x,a.z-q.z)<.42&&q.y-(elevAt(a.x,a.z)||0)>.2&&q.y-(elevAt(a.x,a.z)||0)<1.95);if(A){p.allyHit(A);gone=true;hitZ=true;break}}
+  for(const z of zombies){if(z.dead||z.dorm||(p.hits&&p.hits.includes(z)))continue;const zy=elevAt(z.x,z.z)||0,zs=(z.c&&z.c.g&&z.c.g.scale.y)||1,ry=(q.y-zy)/zs;if(Math.hypot(z.x-q.x,z.z-q.z)<Math.max(.32,(z.boss?(z.r||.3)*zs:.32))&&ry>.1&&ry<1.95){const head=ry>1.55;blood(q.clone(),head?16:7,p.v.clone().normalize(),2);sfx.projHit(z,p.type);const k=damageZombie(z,(p.dmg||1)*(head?(p.hm||(p.pl?2:4)):1),!!p.pl,head);if(!k&&p.dot){z.dotT=3;z.dot=p.dot;if(!z.boss)z.stag=Math.max(z.stag,.7)}if(!k&&p.kb&&!z.boss){const vl=p.v.length()||1;for(let i=0;i<6;i++)move(z,z.x+p.v.x/vl*.2,z.z+p.v.z/vl*.2,z.r||.25);z.stag=.8}if(p.onHit)p.onHit(z,k);if(k&&head)decap(z,p.v.clone().normalize());if(k&&Math.random()<.4&&p.o)allySay(p.o,p.o.lines.kills[Math.random()*p.o.lines.kills.length|0],2.5);if(p.pierce>0){(p.hits||(p.hits=[])).push(z);p.pierce--;p.v.multiplyScalar(.8)}else{gone=true;hitZ=true}break}}}
   if(p.type=='books'){p.m.rotation.x+=dt*14;p.m.rotation.y+=dt*6}else p.m.lookAt(q.clone().add(p.v));
-  if(gone){if(!hitZ&&p.life>0)sfx.tink(q);world.remove(p.m);proj.splice(i,1)}}}
+  if(gone){if(p.onLand)p.onLand(q,hitZ);if(!hitZ&&p.life>0&&!p.onLand)sfx.tink(q);world.remove(p.m);proj.splice(i,1)}}}
 function holdL(c,obj){obj.position.set(0,-.34,.02);c.armL.userData.el.add(obj);c.armL.rotation.x=-.25;c.armL.userData.el.rotation.x=-.5}
 function makeWrench(){const g=new THREE.Group(),m=M(0x9aa0a8);const h=new THREE.Mesh(new THREE.BoxGeometry(.025,.24,.012),m);h.position.y=-.06;g.add(h);const j=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,.014),m);j.position.y=-.19;g.add(j);g.rotation.x=Math.PI/2;return g}
 function makeHammer(){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(.025,.26,.025),M(0x6a4428));h.position.y=-.02;g.add(h);const hd=new THREE.Mesh(new THREE.BoxGeometry(.11,.04,.04),M(0xb0b4ba));hd.position.y=-.15;g.add(hd);g.rotation.x=Math.PI/2.4;return g}
@@ -7078,6 +7079,72 @@ function doorThump(x,z){if(!AC)return;const t=AC.currentTime,d=out(x,z,.08);d.ga
  for(const d of DOORS){if(d.state!=='closed'||!d.bx)continue;d.thT=(d.thT||4+Math.random()*6)-dt;if(d.thT>0)continue;d.thT=8+Math.random()*10;
   const cx=(d.bx.x0+d.bx.x1)/2,cz=(d.bx.z0+d.bx.z1)/2;if(Math.hypot(cx-P.x,cz-P.z)>13)continue;
   const z=zombies.find(q=>!q.dead&&!q.dorm&&q.aggro&&Math.hypot(q.x-cx,q.z-cz)<1.3&&sndFactor(q.x,q.z)===0);if(z)doorThump(cx,cz)}}}
+
+/* ===================== round 82: everyone gets a right-click =====================
+   Joe    - Nail spray: a fan of 8 nails, 4 s.
+   Mason  - Divide by zero: 2 s of full-power beam through everything in a line, then 5 s overheat (no laser).
+   Sam    - Pop quiz: a whole stack of books lobbed in an arc; it bursts and knocks down everything within ~3 m. 5 s.
+            His normal book throws now knock a zombie down about a third of the time.
+   Phil   - Sedative: a dart. A zombie falls asleep for 5 s; a friend gets one heart back. 8 s.
+   Whip crack tip damage 5 -> 4. */
+WPN2.james.dmg=4;
+WPN2.joe.alt={cd:4,spray:1};WPN2.mason.alt={cd:7,dbz:1};WPN2.sam.alt={cd:5,quiz:1};WPN2.phil.alt={cd:8,dart:1};
+try{
+ CCARD.joe.how=[...(CCARD.joe.how||[]).filter(h=>!/right/i.test(h[0])),['Nail gun: right click','Nail spray: a fan of 8 nails']];
+ CCARD.mason.how=[...(CCARD.mason.how||[]).filter(h=>!/right/i.test(h[0])),['Laser: right click','Divide by zero: 2 s full power through everything, then it overheats']];
+ CCARD.sam.how=[...(CCARD.sam.how||[]).filter(h=>!/right/i.test(h[0])),['Books: right click','Pop quiz: a stack that knocks down everything it lands near']];
+ CCARD.phil.how=[...(CCARD.phil.how||[]).filter(h=>!/right/i.test(h[0])),['Syringes: right click','Sedative dart: zombies sleep, friends heal a heart']];
+}catch(e){}
+
+function camFwd(){return new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion)}
+function rayZombies(o,d,range,width){const out=[];for(const z of zombies){if(z.dead||z.dorm)continue;const zy=(elevAt(z.x,z.z)||0)+1.2;const vx=z.x-o.x,vy=zy-o.y,vz=z.z-o.z;const t=vx*d.x+vy*d.y+vz*d.z;if(t<.3||t>range)continue;
+ const px=o.x+d.x*t-z.x,py=o.y+d.y*t-zy,pz=o.z+d.z*t-z.z;if(Math.hypot(px,pz)>(z.boss?(z.r||.3)+.2:width)||Math.abs(py)>1.1)continue;if(!los(P.x,P.z,z.x,z.z))continue;out.push([z,t])}return out.sort((a,b)=>a[1]-b[1])}
+function wallDist(d,range){for(let t=.3;t<range;t+=.2){if(isSolid(P.x+d.x*t,P.z+d.z*t))return t}return range}
+function flashLine(a,b,col,t){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:col}));world.add(ln);let k=t;DECO.push(function f(dt){k-=dt;if(k<=0){world.remove(ln);const i=DECO.indexOf(f);if(i>=0)DECO.splice(i,1)}});return ln}
+
+/* ---------- Joe: nail spray ---------- */
+function joeSpray(){const sp=new THREE.Vector3(.12,-.12,-.4).applyMatrix4(camera.matrixWorld),o=camera.position.clone(),f=camFwd();const n=Math.min(8,Math.max(3,S.ammo2||8));
+ if(WPN2.joe.mag){S.ammo2=Math.max(0,(S.ammo2||0)-n);updAmmo()}
+ for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*.5+(Math.random()-.5)*.05,ca=Math.cos(a),sa=Math.sin(a);const d=new THREE.Vector3(f.x*ca-f.z*sa,f.y+(Math.random()-.5)*.06,f.x*sa+f.z*ca).normalize();
+  const hs=rayZombies(o,d,14,.35),wd=wallDist(d,14);let end=o.clone().addScaledVector(d,wd);
+  if(hs.length&&hs[0][1]<wd){const z=hs[0][0];end=o.clone().addScaledVector(d,hs[0][1]);blood(end.clone(),5,d.clone(),1.5);const k=damageZombie(z,1.2,true,false);sfx.projHit(z,'nails');if(!k&&!z.boss)z.stag=Math.max(z.stag,.4)}
+  flashLine(sp,end,0xc8c8d0,.05)}
+ sfx.nail&&sfx.nail({x:P.x,z:P.z});setTimeout(()=>sfx.nail&&sfx.nail({x:P.x,z:P.z}),40);S.shake=Math.max(S.shake||0,.15)}
+
+/* ---------- Mason: divide by zero ---------- */
+let DBZ=null;
+function masonDBZ(){DBZ={t:2,tick:0,ln:null};S.wcd=7;$('wave').textContent='DIVIDE BY ZERO';sfx.laser&&sfx.laser({x:P.x,z:P.z})}
+function dbzTick(dt){if(!DBZ)return;DBZ.t-=dt;DBZ.tick-=dt;const sp=new THREE.Vector3(.12,-.12,-.4).applyMatrix4(camera.matrixWorld),o=camera.position.clone(),f=camFwd();const wd=wallDist(f,30),end=o.clone().addScaledVector(f,wd);
+ if(DBZ.ln){world.remove(DBZ.ln);DBZ.ln.geometry.dispose()}
+ if(DBZ.t<=0){DBZ=null;$('wave').textContent='';say('Calculator overheating... (5 s)',2);S.wcd=5;return}
+ const pts=[sp,end];const g=new THREE.BufferGeometry().setFromPoints(pts);DBZ.ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:Math.random()<.5?0xff2020:0xffa0a0}));world.add(DBZ.ln);
+ if(DBZ.tick<=0){DBZ.tick=.1;for(const [z,t] of rayZombies(o,f,wd,.45)){const k=damageZombie(z,.9,true,false);if(!k&&!z.boss)z.stag=Math.max(z.stag,.25);if(Math.random()<.3)blood(o.clone().addScaledVector(f,t),3,f.clone(),1)}if(Math.random()<.5)sfx.laser&&sfx.laser({x:P.x,z:P.z})}}
+
+/* ---------- Sam: pop quiz ---------- */
+function quizBurst(q){const e=elevAt(q.x,q.z)||0;S.shake=Math.max(S.shake||0,.3);if(AC){const t=AC.currentTime,d=out(q.x,q.z,.3);nz(d,t,.25,'lowpass',400,.7,.8,.004);for(let i=0;i<5;i++)nz(d,t+.03+i*.04,.05,'bandpass',1800,1,.25)}
+ for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-q.x,z.z-q.z);if(d>3.1)continue;damageZombie(z,1.5,true,false);if(z.dead||z.boss)continue;z.trip=1.6;z.stag=Math.max(z.stag,1.6);z.vx=z.vz=0;const dd=d||1;for(let i=0;i<4;i++)move(z,z.x+(z.x-q.x)/dd*.15,z.z+(z.z-q.z)/dd*.15,z.r||.25)}
+ for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.22),M([0x1a4a2a,0x6a1a1a,0x1a2a5a,0xc8a040][i%4]));m.position.set(q.x,e+.3,q.z);world.add(m);const a=Math.random()*6.28,v=new THREE.Vector3(Math.sin(a)*(2+Math.random()*3),3+Math.random()*2,Math.cos(a)*(2+Math.random()*3));let t=1.2;
+  DECO.push(function f(dt){t-=dt;v.y-=12*dt;m.position.addScaledVector(v,dt);m.rotation.x+=dt*10;m.rotation.z+=dt*7;if(m.position.y<e+.03){m.position.y=e+.03;v.set(0,0,0)}if(t<=0){world.remove(m);const k=DECO.indexOf(f);if(k>=0)DECO.splice(k,1)}})}}
+function samQuiz(){const sp=new THREE.Vector3(.1,-.1,-.5).applyMatrix4(camera.matrixWorld),f=camFwd();const m=new THREE.Group();for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.27),M([0x1a4a2a,0x6a1a1a,0x1a2a5a,0xc8a040,0x3a3a3a][i]));b.position.y=i*.05;b.rotation.y=(Math.random()-.5)*.3;m.add(b)}
+ m.position.copy(sp);world.add(m);
+ /* lob it to where you're looking: the floor under the crosshair, or about 8 m out (shorter if a wall is closer) */
+ const fl=new THREE.Vector3(f.x,0,f.z).normalize();let dist=8;if(f.y<-.05){dist=Math.min(dist,(camera.position.y-(elevAt(P.x,P.z)||0))/-f.y)}dist=Math.max(2.5,Math.min(dist,wallDist(fl,10)-.4));
+ const T=.75,G=9,ty=(elevAt(P.x+fl.x*dist,P.z+fl.z*dist)||0)+.1;const v=new THREE.Vector3(fl.x*dist/T,(ty-sp.y+.5*G*T*T)/T,fl.z*dist/T);proj.push({m,v,g:G,type:'books',life:3,o:null,pl:true,dmg:1.5,onHit:(z)=>quizBurst(m.position),onLand:(q,hz)=>{if(!hz)quizBurst(q)}});sfx.throwS&&sfx.throwS({x:P.x,z:P.z})}
+
+/* ---------- Phil: sedative dart ---------- */
+function philDart(){const sp=new THREE.Vector3(.1,-.1,-.5).applyMatrix4(camera.matrixWorld),f=camFwd();const m=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.15,6),LM({color:0x9ad8ff,emissive:0x2a5a7a}));b.rotation.x=Math.PI/2;m.add(b);
+ m.position.copy(sp);world.add(m);proj.push({m,v:f.clone().multiplyScalar(24),g:1,type:'syringe',life:2,o:null,pl:true,dmg:.3,
+  onHit:(z,k)=>{if(k||z.boss)return;z.stag=Math.max(z.stag,5);z.vx=z.vz=0;z.sleepT=5;say('Out like a light.',1.4)},
+  allyHit:(A)=>{if(A.down)return;A.hp=Math.min(10,A.hp+2);allySay(A,'Ooh, that\'s the good stuff.',2);sfx.tinkle?sfx.tinkle({x:A.x,z:A.z}):0}});sfx.throwS&&sfx.throwS({x:P.x,z:P.z})}
+
+{const _a=wpnAlt;wpnAlt=function(){const k=curChar(),W=WPN2[k];if(!W||!W.alt||!(W.alt.spray||W.alt.dbz||W.alt.quiz||W.alt.dart))return _a.apply(this,arguments);
+ if(S.wcd2>0||(W.alt.dbz&&DBZ))return;S.wcd2=W.alt.cd;gun2.userData.sw=.4;
+ if(W.alt.spray)joeSpray();else if(W.alt.dbz)masonDBZ();else if(W.alt.quiz)samQuiz();else if(W.alt.dart)philDart()}}
+/* Sam's normal throws knock zombies down about a third of the time */
+{const _p=wpnPrimary;wpnPrimary=function(){const n=proj.length;const r=_p.apply(this,arguments);if(curChar()==='sam'&&proj.length>n){const p=proj[proj.length-1];if(p.type==='books'&&p.pl&&!p.onHit)p.onHit=(z,k)=>{if(!k&&!z.boss&&Math.random()<.35){z.trip=1.4;z.stag=Math.max(z.stag,1.4);z.vx=z.vz=0}}}return r}}
+/* sleeping zombies stay put; Mason's beam runs while it lasts */
+{const _u7=update;update=function(dt){_u7(dt);if(mode!=='play')return;dbzTick(dt);for(const z of zombies){if(z.sleepT>0){z.sleepT-=dt;if(!z.dead){z.stag=Math.max(z.stag,.2);z.vx=z.vz=0}}}}}
+{const _pb=postBuild;postBuild=function(){_pb();if(DBZ&&DBZ.ln)world.remove(DBZ.ln);DBZ=null}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
