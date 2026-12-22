@@ -1098,7 +1098,7 @@ function fireProj(L,tgt,type){const sp=new THREE.Vector3();L.gun.getWorldPositio
  let m;if(type=='nails'){m=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.11),M(0xb0b4ba))}else if(type=='books'){m=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.22),M([0x1a4a2a,0x6a1a1a,0x1a2a5a][Math.random()*3|0]))}else{m=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.13,6),LM({color:0xcfe8ff}));b.rotation.x=Math.PI/2;m.add(b);const n=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.07,4),M(0xd8d8d8));n.rotation.x=Math.PI/2;n.position.z=-.1;m.add(n)}
  m.position.copy(sp);world.add(m);proj.push({m,v,g,hd,type,life:2,o:L})}
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.life-=dt;p.v.y-=p.g*dt;const q=p.m.position;const nS=Math.max(1,Math.ceil(p.v.length()*dt/.15));let gone=p.life<=0,hitZ=false;
-  for(let st=0;st<nS&&!gone;st++){q.addScaledVector(p.v,dt/nS);if(q.y<(elevAt(q.x,q.z)||0)+.02||isSolid(q.x,q.z)){gone=true;break}
+  for(let st=0;st<nS&&!gone;st++){q.addScaledVector(p.v,dt/nS);if(q.y<(elevAt(q.x,q.z)||0)+.02||isSolid(q.x,q.z)||doorPt(q.x,q.z)){gone=true;break}
   if(p.allyHit){const A=ALLIES.find(a=>a.free&&a.c&&!a.down&&Math.hypot(a.x-q.x,a.z-q.z)<.42&&q.y-(elevAt(a.x,a.z)||0)>.2&&q.y-(elevAt(a.x,a.z)||0)<1.95);if(A){p.allyHit(A);gone=true;hitZ=true;break}}
   for(const z of zombies){if(z.dead||z.dorm||(p.hits&&p.hits.includes(z)))continue;const zy=elevAt(z.x,z.z)||0,zs=(z.c&&z.c.g&&z.c.g.scale.y)||1,ry=(q.y-zy)/zs;if(Math.hypot(z.x-q.x,z.z-q.z)<Math.max(.32,(z.boss?(z.r||.3)*zs:.32))&&ry>.1&&ry<1.95){const head=ry>1.55;blood(q.clone(),head?16:7,p.v.clone().normalize(),2);sfx.projHit(z,p.type);const k=damageZombie(z,(p.dmg||1)*(head?(p.hm||(p.pl?2:4)):1),!!p.pl,head);if(!k&&p.dot){z.dotT=3;z.dot=p.dot;if(!z.boss)z.stag=Math.max(z.stag,.7)}if(!k&&p.kb&&!z.boss){const vl=p.v.length()||1;for(let i=0;i<6;i++)move(z,z.x+p.v.x/vl*.2,z.z+p.v.z/vl*.2,z.r||.25);z.stag=.8}if(p.onHit)p.onHit(z,k);if(k&&head)decap(z,p.v.clone().normalize());if(k&&Math.random()<.4&&p.o)allySay(p.o,p.o.lines.kills[Math.random()*p.o.lines.kills.length|0],2.5);if(p.pierce>0){(p.hits||(p.hits=[])).push(z);p.pierce--;p.v.multiplyScalar(.8)}else{gone=true;hitZ=true}break}}}
   if(p.type=='books'){p.m.rotation.x+=dt*14;p.m.rotation.y+=dt*6}else p.m.lookAt(q.clone().add(p.v));
@@ -2965,7 +2965,7 @@ function allyTick(L,dt){const lc=L.c;CA=L;if(L!==luke)L.t+=dt;
   }else{
   L.noHit+=dt;if(L.noHit>8&&L.hp<10){L.hp=Math.min(10,L.hp+dt*.25);if((L.hp*2|0)!==L.hudK){L.hudK=L.hp*2|0;updAllies()}}
   L.cool-=dt;L.swing=Math.max(0,(L.swing||0)-dt);const WP=L.weapon;
-  let tgt=null,td=WP=='wrench'||WP=='whip'?9:13;for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-L.x,z.z-L.z);if(d<td&&losNav(L.x,L.z,z.x,z.z)){td=d;tgt=z}}
+  let tgt=null,td=WP=='wrench'||WP=='whip'?9:13;for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-L.x,z.z-L.z);if(d<td&&losNav(L.x,L.z,z.x,z.z)&&!doorBlocks(L.x,L.z,z.x,z.z)){td=d;tgt=z}}
   const dp=Math.hypot(P.x-L.x,P.z-L.z);L.idleT=(L.idleT||0)-dt;if(L.idleT<=0){L.idleT=2.5+Math.random()*3;L.idleY=(L.face??0)+(Math.random()-.5)*2.2}L.face=L.face??0;let face=L.face+Math.atan2(Math.sin(L.idleY-L.face),Math.cos(L.idleY-L.face))*Math.min(1,dt*2);
   if(tgt&&dp<11&&(WP=='wrench'&&td>1.15||WP=='whip'&&td>3.3)){const h=chase(L,tgt.x,tgt.z,4.6,dt,.25);animWalk(lc,L.t*10,1);face=h}
   else if(dp>(L.fol?4.2:4.8)){L.fol=true;const h=chase(L,P.x,P.z,dp>8?6.0:3.3,dt,.25);animWalk(lc,L.t*9,1);face=h}else{L.fol=false;animWalk(lc,0,0)}
@@ -4759,7 +4759,7 @@ function buildDoors(){DOORS=[];if(!LV||LV.finale)return;const runs=[],seen=new S
   DOORS.push(d)}
  navDirty=true;DECO.push(doorTick)}
 function doorTick(dt){for(const d of DOORS){
-  if(d.state==='closed'&&!(d.lock&&!d.lock.open())){let basher=null;if(!d.lock)for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
+  if(d.state==='closed'&&!(d.lock&&!d.lock.open())){let basher=null;if(!d.lock||d.lock.open())for(const z of zombies){if(z.dead||z.dorm||z.sit)continue;if(Math.hypot(z.x-d.cx,z.z-d.cz)<(d.a1-d.a0)/2+.55&&(z.aggro||z.boss)){basher=z;break}}
    if(basher){d.bash+=dt*(basher.boss?6:1);basher.vx=basher.vz=0;d.bashS-=dt;if(d.bashS<=0){d.bashS=.3;noise(.12,.32,150+Math.random()*60);S.shake=Math.max(S.shake||0,Math.hypot(P.x-d.cx,P.z-d.cz)<6?.06:0)}
     d.shake=(Math.random()-.5)*.08;if(d.bash>=1)doorBreak(d,basher)}
    else{d.bash=Math.max(0,d.bash-dt*.5);d.shake=0}
@@ -7181,6 +7181,14 @@ function philDart(){const sp=new THREE.Vector3(.1,-.1,-.5).applyMatrix4(camera.m
 {const _u7=update;update=function(dt){_u7(dt);if(mode!=='play')return;dbzTick(dt);for(const z of zombies){if(z.sleepT>0){z.sleepT-=dt;if(!z.dead){z.stag=Math.max(z.stag,.2);z.vx=z.vz=0}}}}}
 {const _pb=postBuild;postBuild=function(){_pb();if(DBZ&&DBZ.ln)world.remove(DBZ.ln);DBZ=null}}
 
+// Round 87: closed doors block what friends can see and shoot, and stop thrown/fired projectiles.
+function doorPt(x,z){for(const d of DOORS){if(!d.home||d.state==='open'||d.state==='broken')continue;const h=d.home;if(x>h.x0-.06&&x<h.x1+.06&&z>h.z0-.06&&z<h.z1+.06)return true}return false}
+function doorBlocks(ax,az,bx,bz){for(const d of DOORS){if(!d.home||d.state==='open'||d.state==='broken')continue;const h=d.home;
+ const x0=h.x0-.04,x1=h.x1+.04,z0=h.z0-.04,z1=h.z1+.04;let t0=0,t1=1;const dx=bx-ax,dz=bz-az;
+ const sl=(p,dp,lo,hi)=>{if(Math.abs(dp)<1e-9)return p>lo&&p<hi;let a=(lo-p)/dp,b=(hi-p)/dp;if(a>b){const t=a;a=b;b=t}t0=Math.max(t0,a);t1=Math.min(t1,b);return t0<t1};
+ if(sl(ax,dx,x0,x1)&&sl(az,dz,z0,z1))return true}return false}
+function losAlly(ax,az,bx,bz){return losNav(ax,az,bx,bz)&&!doorBlocks(ax,az,bx,bz)}
+
 /* ===================== round 83: computer friends use their right-clicks; Phil heals =====================
    Luke  - big wrench swing when 2+ zombies are in his face.
    Joe   - nail spray when 3+ are bunched in front of him.
@@ -7192,7 +7200,7 @@ function philDart(){const sp=new THREE.Vector3(.1,-.1,-.5).applyMatrix4(camera.m
    Plus: Luke's wrench hits harder, Joe's nails a touch softer. */
 WPN2.luke.dmg=3.4;WPN2.joe.dmg=.77;
 
-function zNear(x,z,r){return zombies.filter(q=>!q.dead&&!q.dorm&&Math.hypot(q.x-x,q.z-z)<r)}
+function zNear(x,z,r){return zombies.filter(q=>!q.dead&&!q.dorm&&Math.hypot(q.x-x,q.z-z)<r&&!doorBlocks(x,z,q.x,q.z))}
 function allyHand(L){const v=new THREE.Vector3();(L.gun?(L.gun.userData.tip||L.gun):L.c.g).getWorldPosition(v);return v}
 function faceTo(L,x,z){L.c.g.rotation.y=Math.atan2(x-L.x,z-L.z)}
 function dartFly(from,toF,col,onArrive){const m=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.15,6),LM({color:col,emissive:col}));m.rotation.x=Math.PI/2;world.add(m);let t=0;const d0=from.distanceTo(toF());const T=Math.max(.15,d0/24);
@@ -7201,18 +7209,18 @@ function dartFly(from,toF,col,onArrive){const m=new THREE.Mesh(new THREE.Cylinde
 const ALLY_ALT={
  luke(L){const zs=zNear(L.x,L.z,2.3);if(zs.length<2)return 0;const cx=zs.reduce((a,z)=>a+z.x,0)/zs.length,cz=zs.reduce((a,z)=>a+z.z,0)/zs.length;faceTo(L,cx,cz);L.swing=.35;
   for(const z of zs){const dx=z.x-L.x,dz=z.z-L.z,d=Math.hypot(dx,dz)||1;const k=damageZombie(z,5,false,false);sfx.wrench?sfx.wrench(z):0;if(!k&&!z.boss){for(let i=0;i<8;i++)move(z,z.x+dx/d*.22,z.z+dz/d*.22,z.r||.25);z.stag=1;z.vx=z.vz=0}}return 2.6},
- joe(L){let tgt=null,fx=0,fz=0;for(const c of zNear(L.x,L.z,7)){if(!losNav(L.x,L.z,c.x,c.z))continue;const d=Math.hypot(c.x-L.x,c.z-L.z)||1,ux=(c.x-L.x)/d,uz=(c.z-L.z)/d;
+ joe(L){let tgt=null,fx=0,fz=0;for(const c of zNear(L.x,L.z,7)){if(!losAlly(L.x,L.z,c.x,c.z))continue;const d=Math.hypot(c.x-L.x,c.z-L.z)||1,ux=(c.x-L.x)/d,uz=(c.z-L.z)/d;
    const n=zNear(L.x,L.z,7).filter(z=>{const ex=z.x-L.x,ez=z.z-L.z,e=Math.hypot(ex,ez)||1;return (ex*ux+ez*uz)/e>.9}).length;if(n>=3){tgt=c;fx=ux;fz=uz;break}}
   if(!tgt)return 0;faceTo(L,tgt.x,tgt.z);
   const o=allyHand(L);const ey=(elevAt(L.x,L.z)||0)+1.25;
   for(let i=0;i<8;i++){const a=(i/7-.5)*.5,ca=Math.cos(a),sa=Math.sin(a),rx=fx*ca-fz*sa,rz=fx*sa+fz*ca;let best=null,bt=7.5;
-   for(const z of zombies){if(z.dead)continue;const vx=z.x-L.x,vz=z.z-L.z,t=vx*rx+vz*rz;if(t<.3||t>bt)continue;if(Math.hypot(L.x+rx*t-z.x,L.z+rz*t-z.z)>.35)continue;if(!losNav(L.x,L.z,z.x,z.z))continue;best=z;bt=t}
+   for(const z of zombies){if(z.dead)continue;const vx=z.x-L.x,vz=z.z-L.z,t=vx*rx+vz*rz;if(t<.3||t>bt)continue;if(Math.hypot(L.x+rx*t-z.x,L.z+rz*t-z.z)>.35)continue;if(!losAlly(L.x,L.z,z.x,z.z))continue;best=z;bt=t}
    const end=new THREE.Vector3(L.x+rx*bt,ey,L.z+rz*bt);if(best){damageZombie(best,1,false,false);sfx.projHit(best,'nails');if(!best.boss)best.stag=Math.max(best.stag,.4)}flashLine(o,end,0xc8c8d0,.05)}
   sfx.nail&&sfx.nail({x:L.x,z:L.z});return 6},
- mason(L){if(L.dbz)return 0;for(const z0 of zNear(L.x,L.z,18)){if(!losNav(L.x,L.z,z0.x,z0.z))continue;const dx=z0.x-L.x,dz=z0.z-L.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d;
+ mason(L){if(L.dbz)return 0;for(const z0 of zNear(L.x,L.z,18)){if(!losAlly(L.x,L.z,z0.x,z0.z))continue;const dx=z0.x-L.x,dz=z0.z-L.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d;
    const n=zombies.filter(z=>{if(z.dead||z.dorm)return false;const t=(z.x-L.x)*fx+(z.z-L.z)*fz;return t>.3&&t<18&&Math.hypot(L.x+fx*t-z.x,L.z+fz*t-z.z)<.6}).length;
    if(n>=3){L.dbz={t:2,tick:0,fx,fz,ln:null};faceTo(L,z0.x,z0.z);sfx.laser&&sfx.laser(L);return 9}}return 0},
- sam(L){for(const z0 of zNear(L.x,L.z,12)){if(Math.hypot(z0.x-L.x,z0.z-L.z)<3.5)continue;if(!losNav(L.x,L.z,z0.x,z0.z))continue;const cl=zNear(z0.x,z0.z,3);if(cl.length<3)continue;
+ sam(L){for(const z0 of zNear(L.x,L.z,12)){if(Math.hypot(z0.x-L.x,z0.z-L.z)<3.5)continue;if(!losAlly(L.x,L.z,z0.x,z0.z))continue;const cl=zNear(z0.x,z0.z,3);if(cl.length<3)continue;
    const cx=cl.reduce((a,z)=>a+z.x,0)/cl.length,cz=cl.reduce((a,z)=>a+z.z,0)/cl.length;faceTo(L,cx,cz);L.swing=.3;
    const sp=allyHand(L),T=.8,G=9,ty=(elevAt(cx,cz)||0)+.1;const v=new THREE.Vector3((cx-sp.x)/T,(ty-sp.y+.5*G*T*T)/T,(cz-sp.z)/T);
    const m=new THREE.Group();for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.27),M([0x1a4a2a,0x6a1a1a,0x1a2a5a,0xc8a040][i]));b.position.y=i*.05;m.add(b)}m.position.copy(sp);world.add(m);
@@ -7222,11 +7230,11 @@ const ALLY_ALT={
   const a=Math.random()*6.28;whipAnim(()=>h,()=>new THREE.Vector3(L.x+Math.sin(a)*2.4,e+.1,L.z+Math.cos(a)*2.4),null,true);return 4},
  phil(L){
   /* a downed friend with a zombie over them: put it to sleep */
-  for(const A of ALLIES){if(!A.free||!A.c||!A.down)continue;const z=zNear(A.x,A.z,3).find(q=>!q.boss&&!(q.sleepT>0));if(z&&losNav(L.x,L.z,z.x,z.z)){faceTo(L,z.x,z.z);
+  for(const A of ALLIES){if(!A.free||!A.c||!A.down)continue;const z=zNear(A.x,A.z,3).find(q=>!q.boss&&!(q.sleepT>0));if(z&&losAlly(L.x,L.z,z.x,z.z)){faceTo(L,z.x,z.z);
     dartFly(allyHand(L),()=>new THREE.Vector3(z.x,(elevAt(z.x,z.z)||0)+1.2,z.z),0x9ad8ff,()=>{if(z.dead)return;z.stag=Math.max(z.stag,5);z.vx=z.vz=0;z.sleepT=5});allySay(L,'Nap time.',1.6);return 8}}
   /* heal whoever is lowest and at half or less */
-  let best=null,bl=.51;const hpP=S.hp/12;if(hpP<=.5&&hpP<bl&&Math.hypot(P.x-L.x,P.z-L.z)<14&&losNav(L.x,L.z,P.x,P.z)){best='P';bl=hpP}
-  for(const A of ALLIES){if(A===L||!A.free||!A.c||A.down)continue;const f=A.hp/10;if(f<=.5&&f<bl&&Math.hypot(A.x-L.x,A.z-L.z)<14&&losNav(L.x,L.z,A.x,A.z)){best=A;bl=f}}
+  let best=null,bl=.51;const hpP=S.hp/12;if(hpP<=.5&&hpP<bl&&Math.hypot(P.x-L.x,P.z-L.z)<14&&losAlly(L.x,L.z,P.x,P.z)){best='P';bl=hpP}
+  for(const A of ALLIES){if(A===L||!A.free||!A.c||A.down)continue;const f=A.hp/10;if(f<=.5&&f<bl&&Math.hypot(A.x-L.x,A.z-L.z)<14&&losAlly(L.x,L.z,A.x,A.z)){best=A;bl=f}}
   if(!best)return 0;
   if(best==='P'){faceTo(L,P.x,P.z);dartFly(allyHand(L),()=>new THREE.Vector3(P.x,(elevAt(P.x,P.z)||0)+1.1,P.z),0x9ad8ff,()=>{S.hp=Math.min(12,S.hp+2);updHearts();sfx.tinkle?sfx.tinkle(P):0});allySay(L,"Hold still, this'll pinch.",2.2)}
   else{const A=best;faceTo(L,A.x,A.z);dartFly(allyHand(L),()=>new THREE.Vector3(A.x,(elevAt(A.x,A.z)||0)+1.1,A.z),0x9ad8ff,()=>{if(A.down)return;A.hp=Math.min(10,A.hp+2);sfx.tinkle?sfx.tinkle(A):0});allySay(L,'Patching you up.',2)}
@@ -7243,7 +7251,7 @@ function masonBeamTick(L,dt){const D=L.dbz;D.t-=dt;D.tick-=dt;if(D.ln){world.rem
  for(const L of ALLIES){if(!L.free||!L.c||L.down)continue;if(L.dbz){masonBeamTick(L,dt);continue}
   L.altCd=(L.altCd==null?2+Math.random()*2:L.altCd)-dt;if(L.altCd>0)continue;L.altCd=.4;
   const fn=ALLY_ALT[L.k];if(!fn)continue;
-  let tgt=null,td=14;for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-L.x,z.z-L.z);if(d<td){td=d;tgt=z}}
+  let tgt=null,td=14;for(const z of zombies){if(z.dead||z.dorm)continue;const d=Math.hypot(z.x-L.x,z.z-L.z);if(d<td&&losAlly(L.x,L.z,z.x,z.z)){td=d;tgt=z}}
   if(!tgt&&L.k!=='phil')continue;
   try{const cd=fn(L,tgt);if(cd)L.altCd=cd}catch(e){}}}}
 {const _pb=postBuild;postBuild=function(){_pb();for(const L of ALLIES){if(L.dbz&&L.dbz.ln)world.remove(L.dbz.ln);L.dbz=null;L.altCd=null}}}
