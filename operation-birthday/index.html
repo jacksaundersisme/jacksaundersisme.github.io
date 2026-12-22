@@ -6778,9 +6778,9 @@ function hospLockStart(){if(!HLD||HLD.on||HLD.done)return;HLD.on=true;S.lockdown
  S.shake=Math.max(S.shake||0,.9);noise(.7,.5,110);setTimeout(()=>noise(.5,.4,160),250);
  for(const s of HLD.sh){s.g.visible=true;s.k=0;const b=Object.assign({},s.b);boxes.push(b);s.box=b}
  /* friends on the wrong side of the stair shutter come up with you */
- /* anyone already upstairs stays exactly where they are (even in Security); only friends downstairs or on the stairs are
-    brought up beside whoever read the board */
- for(const A of liveAllies()){const onStairs=A.x>48.8&&A.x<51.2&&A.z>13.8&&A.z<21.2;if((elevAt(A.x,A.z)||0)<HLD.e-1||onStairs){const [x,z]=sxFree(P.x+.8,P.z+.4);A.x=x;A.z=z;if(A.c)A.c.g.position.set(x,HLD.e,z)}}
+ /* nobody gets moved: friends downstairs stay downstairs. Only someone standing right where the stair shutter lands
+    is nudged a step down the stairs so they aren't stuck inside it */
+ for(const A of liveAllies()){if(A.x>48.8&&A.x<51.2&&A.z>20.5&&A.z<21.3){A.z=20.2;if(A.c)A.c.g.position.set(A.x,elevAt(A.x,A.z)||0,A.z)}}
  /* the ICU east door slams and stays shut */
  for(const d of DOORS)if(Math.hypot(d.cx-62.5,d.cz-15.5)<.8){d.lock={open:()=>!S.lockdown,msg:'SEALED. Lockdown shutter.'};if(d.state!=='closed'){d.state='closed';doorSet(d,true)}}
  /* lights out, flashlight dead */
