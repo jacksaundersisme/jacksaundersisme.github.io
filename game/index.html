@@ -7799,12 +7799,12 @@ function dRender(){const el=$('dpage');if(!el)return;const show1=DPG.p===0;$('st
  if(show1)return;const rows=dRows(),R=n=>Math.round(n);
  const tag=r=>r.tag==='mvp'?' <b class="dmvp">👑 MVP</b>':r.tag==='bot'?' <b class="dbot">TEAM RETARD</b>':'';
  if(DPG.p===1){const mx=Math.max(1,...rows.map(r=>r.s.d));
-  el.innerHTML='<h3>Damage dealt</h3>'+rows.map(r=>`<div class="drow"><div class="dnm">${r.name}${tag(r)}</div><div class="dbar"><i style="width:${Math.max(2,r.s.d/mx*100)}%"></i></div><div class="dnum">${R(r.s.d)}</div></div>`).join('')}
+  el.innerHTML='<h3>Damage dealt</h3><div class="dgrid">'+rows.map(r=>`<div class="drow"><div class="dnm">${r.name}${tag(r)}</div><div class="dbar"><i style="width:${Math.max(2,r.s.d/mx*100)}%"></i></div><div class="dnum">${R(r.s.d)}</div></div>`).join('')+'</div>'}
  else el.innerHTML='<h3>Boss, kills and headshots</h3><table class="dtab"><tr><th></th><th>Boss dmg</th><th>Kills</th><th>Headshots</th></tr>'+rows.map(r=>`<tr><td>${r.name}${tag(r)}</td><td>${R(r.s.b)}</td><td>${r.s.k}</td><td>${r.s.h}</td></tr>`).join('')+'</table>'}
 function dFlip(d){const n=Math.max(0,Math.min(2,DPG.p+d));if(n!==DPG.p){DPG.p=n;dRender();tone(660,.05,'square',.04)}}
 (function(){const done=$('done'),nx=$('dNext');const pg=document.createElement('div');pg.id='dpage';pg.style.display='none';nx.after(pg);const nav=document.createElement('p');nav.id='dnav';pg.after(nav);
  const css=document.createElement('style');css.textContent=`#dpage{width:min(94%,620px);margin:4px 0 10px}#dpage h3{color:var(--gold);margin:0 0 8px;font-size:clamp(17px,2.8vw,26px)}
- .drow{display:grid;grid-template-columns:minmax(150px,auto) 1fr 60px;gap:10px;align-items:center;margin:5px 0;font-size:clamp(14px,2.2vw,20px);text-align:left}.dbar{height:14px;background:#ffffff18;border:1px solid #ffffff30}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#d14130,#f5be48)}
+ .dgrid{display:grid;grid-template-columns:max-content 1fr 60px;gap:8px 12px;align-items:center;font-size:clamp(14px,2.2vw,20px);text-align:left}.drow{display:contents}.dbar{height:14px;background:#ffffff18;border:1px solid #ffffff30}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#d14130,#f5be48)}
  .dnum{text-align:right;color:var(--gold)}.dmvp{color:#ffd23a;font-size:.8em;margin-left:6px}.dbot{color:#ff6a50;font-size:.75em;margin-left:6px;letter-spacing:.05em}
  .dtab{width:100%;border-collapse:collapse;font-size:clamp(14px,2.2vw,20px)}.dtab th{color:#cfc6b0;font-weight:normal;padding:2px 8px;text-align:right}.dtab td{padding:3px 8px;text-align:right;color:var(--gold)}.dtab td:first-child{text-align:left;color:#eee6cf}
  #dnav{margin:0 0 10px;font-size:clamp(15px,2.4vw,22px);color:#eee6cf;letter-spacing:.1em}#dnav small{font-size:.6em;opacity:.6;margin-left:8px;letter-spacing:0}`;document.head.appendChild(css)})();
