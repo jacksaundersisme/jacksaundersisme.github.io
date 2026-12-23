@@ -4491,17 +4491,17 @@ function akShot(L,tgt){const sp=new THREE.Vector3();L.gun.getWorldPosition(sp);c
  blood(tp,hd?12:5,null,1.6);const k=damageZombie(tgt,hd?4:1,false,hd);if(k&&hd)decap(tgt,new THREE.Vector3(tgt.x-L.x,0,tgt.z-L.z).normalize());if(k&&Math.random()<.3)allySay(L,L.lines.kills[Math.random()*L.lines.kills.length|0],2.5)}
 
 /* ---- the Party Crasher's whiskey break at 10% ---- */
-function whiskeyScene(z){S.R.whiskey=true;const c=z.c,bottle=makeBottle();bottle.position.set(0,-.36,.05);bottle.visible=false;c.armL.userData.el.add(bottle);
+function whiskeyScene(z){S.R.whiskey=true;const c=z.c,bottle=makeBottle();bottle.position.set(0,-.36,.05);bottle.visible=false;c.armL.userData.el.add(bottle);const EL=c.armL.userData.el,FIST=new THREE.Vector3(0,c.isGLB?-.44:-.36,c.isGLB?.02:.05),_q=new THREE.Quaternion(),_w=new THREE.Quaternion(),_ax=new THREE.Vector3();const alignB=(lean)=>{if(bottle.parent!==EL)return;c.g.updateMatrixWorld(true);EL.getWorldQuaternion(_q);_ax.set(Math.cos(c.g.rotation.y),0,-Math.sin(c.g.rotation.y));_w.setFromAxisAngle(_ax,-lean);bottle.quaternion.copy(_q.invert().multiply(_w));bottle.position.copy(FIST).sub(new THREE.Vector3(0,.1,0).applyQuaternion(bottle.quaternion))};
  const bx=z.x,bz=z.z,dx=P.x-bx,dz=P.z-bz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;const s=c.g.scale.x;let fly=null;const hp0=z.hp,hp1=z.max*.5;
  c.g.rotation.y=Math.atan2(ux,uz);
  startCut({dur:13.2,tick(t,dt){t/=2;camera.position.set(bx+ux*5.2,2.4,bz+uz*5.2);camera.lookAt(bx,1.75*s*.95,bz);animWalk(c,0,0);
    if(t<1){cutCap('Mr. Rollins pulls out a bottle of Ranch Reserve...');bottle.visible=true;c.armL.rotation.x=-1.2*t;c.armL.userData.el.rotation.x=-1.2*t}
-   else if(t<3.2){cutCap('...and chugs the whole thing.');c.armL.rotation.set(-2.5,0,.35);c.armL.userData.el.rotation.x=-1.5;c.head.rotation.x=-.55;bottle.rotation.x=-.4;
+   else if(t<3.2){cutCap('...and chugs the whole thing.');c.armL.rotation.set(-2.5,0,.35);c.armL.userData.el.rotation.x=-1.5;c.head.rotation.x=-.55;
     if(AC&&Math.random()<dt*4)osc(out(bx,bz,.2),AC.currentTime,.14,'sine',90,60,.25)}
    else if(t<3.8){c.head.rotation.x=0;const k=(t-3.2)/.6;c.armL.rotation.set(-2.5+k*3.4,0,.35);if(!fly&&k>.6){fly={p:new THREE.Vector3(),v:new THREE.Vector3(uz*4,3,-ux*4)};bottle.getWorldPosition(fly.p);c.armL.userData.el.remove(bottle);world.add(bottle);bottle.position.copy(fly.p);bottle.scale.setScalar(s)}}
    else{cutCap(t<5.2?'He roars back to half health. PHASE TWO.':'');c.armL.rotation.set(-2.6,0,-.5);c.armR.rotation.set(-2.6,0,.5);c.body.rotation.x=-.25;c.head.rotation.x=-.3;S.shake=1.2;
     if(!this.roar){this.roar=true;sfx.scream(z);setTimeout(()=>sfx.scream(z),350);noise(1,.6,180)}const k=Math.min(1,(t-3.8)/1.6);z.hp=hp0+(hp1-hp0)*k;$('bossHp').style.width=(z.hp/z.max*100)+'%'}
-   if(fly&&!fly.done){fly.v.y-=9.8*dt;bottle.position.addScaledVector(fly.v,dt);bottle.rotation.set(Math.sin(t*9)*.12,0,Math.cos(t*7)*.1);if(bottle.position.y<.1){fly.done=true;world.remove(bottle);sfx.glass();burst(bottle.position.clone(),30,[0x8a4a12,0xc89050,0xffffff],3)}}},
+   alignB(t<1?0:t<3.2?.6:0);if(fly&&!fly.done){fly.v.y-=9.8*dt;bottle.position.addScaledVector(fly.v,dt);bottle.rotation.set(Math.sin(t*9)*.12,0,Math.cos(t*7)*.1);if(bottle.position.y<.1){fly.done=true;world.remove(bottle);sfx.glass();burst(bottle.position.clone(),30,[0x8a4a12,0xc89050,0xffffff],3)}}},
   end(){if(bottle.parent)bottle.parent.remove(bottle);z.hp=hp1;z.p3=true;z.speed=4.3;z.chargeCd=1.8;S.phase3=true;S.R.p3T=0;c.body.rotation.x=0;c.head.rotation.x=0;$('bossbar').classList.add('p3');
    setMode('play');lock();bossSay("HAPPY BIRTHDAY TO MEEEE!",3);say("He's had a drink. Now he's REALLY mad.",3)}})}
 
@@ -7286,7 +7286,7 @@ const RDEF=[];{const _r=renderer.render.bind(renderer);renderer.render=function(
 // smooth bending: arms and legs are single meshes whose vertices follow a blend of the joints,
 // so elbows, knees, hips and shoulders stretch instead of opening up
 {const _m3=makeChar3;makeChar3=function(k,o={}){const c=_m3(k,o);if(k!=='rollins')return c;
- const D=MODELS.rollins,mat=c.mats[0];c.g.updateMatrixWorld(true);
+ const D=MODELS.rollins,mat=c.mats[0];c.isGLB=true;c.g.updateMatrixWorld(true);
  const lim=['uarm','farm','hand','thigh','shin','foot'];
  c.g.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.userData.limb)m.visible=false});
  const bodyInv=new THREE.Matrix4().copy(c.body.matrixWorld).invert();
