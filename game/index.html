@@ -4538,13 +4538,13 @@ var COMP=null;let AUDW={an:null,an2:null,buf:null,t:0,recent:[]};
 const _out=out;var LIVE=[];
 out=function(x,z,wet){if(x!==undefined&&!(Number.isFinite(x)&&Number.isFinite(z))){x=undefined;z=undefined}
  const now=performance.now();const R=AUDW.recent;while(R.length&&now-R[0]>250)R.shift();
- if(x!==undefined&&(R.length>12||LIVE.length>=40)){if(typeof P!=='undefined'&&P&&Math.hypot(x-P.x,z-P.z)<3)return _out(undefined,undefined,wet);const g=AC.createGain();g.gain.value=0;return g}R.push(now);
+ if(x!==undefined&&(R.length>(AUDW.rcap||12)||LIVE.length>=(AUDW.cap||40))){if(typeof P!=='undefined'&&P&&Math.hypot(x-P.x,z-P.z)<3)return _out(undefined,undefined,wet);const g=AC.createGain();g.gain.value=0;return g}R.push(now);
  if(x===undefined)return _out(x,z,wet);
  const g=AC.createGain(),p=AC.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=1.6;p.maxDistance=60;p.rolloffFactor=1.2;
  if(p.positionX){p.positionX.value=x;p.positionY.value=1.5;p.positionZ.value=z}else p.setPosition(x,1.5,z);
  g.connect(p);p.connect(MASTER);const sg=AC.createGain();sg.gain.value=wet===undefined?.35:wet;p.connect(sg).connect(REV);
- LIVE.push({n:[g,p,sg],t:AC.currentTime+5});AUDW.peak=Math.max(AUDW.peak||0,LIVE.length);return g};
-function audioSweep(){if(!AC||!LIVE.length)return;const t=AC.currentTime;while(LIVE.length&&LIVE[0].t<=t){const v=LIVE.shift();for(const n of v.n)try{n.disconnect()}catch(e){}AUDW.swept=(AUDW.swept||0)+1}}
+ LIVE.push({n:[g,p,sg],t:AC.currentTime+5,w:performance.now()+3500});AUDW.peak=Math.max(AUDW.peak||0,LIVE.length);return g};
+function audioSweep(){if(!AC||!LIVE.length)return;const t=AC.currentTime,wn=performance.now();while(LIVE.length&&(LIVE[0].t<=t||LIVE[0].w<=wn)){const v=LIVE.shift();for(const n of v.n)try{n.disconnect()}catch(e){}AUDW.swept=(AUDW.swept||0)+1}}
 function audioRebuild(){if(!AC)return;try{
  const oldComp=COMP,oldM=MASTER,oldMB=MUSBUS;
  const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=5;comp.connect(AC.destination);COMP=comp;
@@ -4556,7 +4556,7 @@ function audioRebuild(){if(!AC)return;try{
  audioWatch(true)}catch(e){console.warn('audio rebuild',e)}}
 function audioWatch(reset){if(!AC||!COMP)return;if(reset||!AUDW.an){AUDW.an=AC.createAnalyser();AUDW.an.fftSize=256;COMP.connect(AUDW.an);AUDW.an2=AC.createAnalyser();AUDW.an2.fftSize=256;MUSBUS.connect(AUDW.an2);AUDW.buf=new Float32Array(256)}}
 function audioCheck(dt){if(!AC||!COMP)return;audioSweep();AUDW.t+=dt;if(AUDW.t<1.2)return;
- {const w=performance.now(),a=AC.currentTime;if(AUDW.w0&&AC.state==='running')AUDW.ratio=(a-AUDW.a0)/((w-AUDW.w0)/1000);AUDW.w0=w;AUDW.a0=a}
+ {const w=performance.now(),a=AC.currentTime;if(AUDW.w0&&AC.state==='running'&&!document.hidden){AUDW.ratio=(a-AUDW.a0)/((w-AUDW.w0)/1000);if(AUDW.ratio<.9){AUDW.cap=Math.max(10,Math.floor((AUDW.cap||40)*.6));AUDW.rcap=Math.max(4,Math.floor((AUDW.rcap||12)*.6));AUDW.ok=0;AUDW.trims=(AUDW.trims||0)+1;while(LIVE.length>AUDW.cap){const v=LIVE.shift();for(const n of v.n)try{n.disconnect()}catch(e){}}}else if(++AUDW.ok>=3){AUDW.cap=Math.min(40,(AUDW.cap||40)+4);AUDW.rcap=Math.min(12,(AUDW.rcap||12)+1)}}AUDW.w0=w;AUDW.a0=a}
  AUDW.t=0;audioWatch(false);
  if(AC.state!=='running'){AC.resume().catch(()=>{});return}
  let bad=false;for(const an of[AUDW.an,AUDW.an2]){an.getFloatTimeDomainData(AUDW.buf);for(let i=0;i<AUDW.buf.length;i+=4){if(!Number.isFinite(AUDW.buf[i])){bad=true;break}}if(bad)break}
@@ -5218,7 +5218,7 @@ function adLog(s){const t=((performance.now()-ADIAG.t0)/1000).toFixed(1);ADIAG.e
   L.push('music bus:    gain '+gv(MUSBUS)+'  level '+rms(AUDW.an2));
   L.push('track:        '+(BG&&BG.th?(BG.name||BG.key||'?')+'  gain '+gv(BG.g)+'  target '+(BG.tv!==undefined?(+BG.tv).toFixed(3):'?'):'none')+(MUS?'   battle: '+(MUS.src?'on':'loading'):''));
   L.push('safety net:   rebuilds '+ADIAG.rebuilds+'   wakes '+ADIAG.resumes+' (ok '+ADIAG.resumeOk+', failed '+ADIAG.resumeFail+')   sounds capped '+ADIAG.drops);
-  L.push('music loops:  '+(typeof LOOPS!=='undefined'?LOOPS.size:'n/a')+' (should be 1, or 2 while switching)');L.push('3d voices:    live '+((typeof LIVE!=='undefined')?LIVE.length:'n/a')+'  peak '+(AUDW.peak||0)+'  unplugged '+(AUDW.swept||0)+'   audio clock vs real '+(AUDW.ratio?AUDW.ratio.toFixed(2):'n/a'));
+  L.push('music loops:  '+(typeof LOOPS!=='undefined'?LOOPS.size:'n/a')+' (should be 1, or 2 while switching)');L.push('3d voices:    live '+((typeof LIVE!=='undefined')?LIVE.length:'n/a')+'  peak '+(AUDW.peak||0)+'  unplugged '+(AUDW.swept||0)+'   audio clock vs real '+(AUDW.ratio?AUDW.ratio.toFixed(2):'n/a')+'   cap '+(AUDW.cap||40)+' (trims '+(AUDW.trims||0)+')');
   L.push('focus:        page '+(document.hasFocus()?'focused':'NOT focused')+'   '+(document.hidden?'HIDDEN':'visible'));
   L.push('');L.push('recent events:');for(const e of ADIAG.ev)L.push('  '+e);
   el.textContent=L.join('\n')},250)})();
