@@ -6025,7 +6025,7 @@ function hospTick(dt){if(!LV||LV.id!=='hosp'||!HSP)return;const t=S.t;
   [52,4,'w'],[60,9,'r'],[63,3,'w'],[56,11.5,'d'],[71,4,'w'],[72,10,'d'],
   [55,14.6,'w'],[64,15.4,'r'],[73,14.8,'w'],
   [54,20,'d'],[56,25.5,'w'],[50,26,'w'],
-  [63,21.5,'b'],[61,26,'w'],[72,19,'d'],[72,23,'d'],[71.5,26,'w'],[68.5,25,'r'],
+  [63,21.5,'b'],[62,21.6,'w'],[72,19,'d'],[72,23,'d'],[71.5,26,'w'],[68.5,25,'r'],
   [44,31,'w'],[50,37,'r'],[58,31,'w'],[63,39,'w'],[70,33,'r'],[66,36,'d'],[46,39.5,'w']];
  L.meds=[...(L.meds||[]),[73.6,1.6],[57.5,26.6],[42.8,39.4]];
  L.dirSpawns=[...(L.dirSpawns||[]),[60,6],[72,30],[68.5,20]];
@@ -6158,17 +6158,21 @@ function filmExpand(){const dk=M(0x1a1a1a),steel=M(0x7a8088),wd=LM({color:0x8a6a
  /* ================= miniatures shop ================= */
  for(const [x,z] of[[63,19.5],[63,24.5]])lamp(x,z,2.75,0xfff4e0,.7,8,'');
  {const tb=(x,z,w,d)=>{B(w,.05,d,M(0x7a6a50),x,.85,z,0,false);for(const sx of[-1,1])for(const sz of[-1,1])B(.05,.85,.05,dk,x+sx*(w/2-.08),0,z+sz*(d/2-.08),0,false);box(x-w/2,x+w/2,z-d/2,z+d/2)};
-  tb(63,19.2,4.6,1.4);tb(63,24.2,4.6,1.4);
-  Fl(4.4,.24,M(0x3a3a3a),63,19.2,.9);Fl(4.4,.24,M(0x3a3a3a),63,24.2,.9);
+  tb(63,19.2,4.6,1.4);tb(62.5,24.2,4.6,1.4);
+  Fl(4.4,.24,M(0x3a3a3a),63,19.2,.9);Fl(4.4,.24,M(0x3a3a3a),62.5,24.2,.9);
   const town=(x0,z0,seed)=>{for(let i=0;i<9;i++){const x=x0-2+i*.48+((i*37+seed)%5)*.02,z=z0+((i%2)?-.42:.42),h=.12+((i*13+seed)%7)*.05;
     B(.32,h,.3,M([0xd8c8a8,0xb85a3a,0x8a9aa8,0xe8e0d0,0x6a7a5a][(i+seed)%5]),x,.875,z,0,false);B(.36,.05,.34,M([0x7a2a1a,0x3a3a3e,0x2a4a2a][(i+seed)%3]),x,.875+h,z,0,false)}
    for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),M(0x2a5a2a));t.position.set(x0-2.1+i*.85,.97,z0+.62*(i%2?1:-1));props.add(t)}};
-  town(63,19.2,1);town(63,24.2,4);
+  town(63,19.2,1);town(62.5,24.2,4);
   /* the tiny theater with the marquee */
-  B(.6,.32,.4,M(0x8a2a2a),64.6,.875,23.75,0,false);B(.66,.06,.46,M(0x3a1a1a),64.6,1.195,23.75,0,false);
-  const mq=Pl(.4,.11,signM(128,36,'#1a1a1a',[['JAMES 34 · 92',18,14,'#ffd27a']]),64.6,1.12,23.54,0);mq.userData.keep=true;
-  sgn(.34,.06,'#c8201a',[['THE GRID',6,6,'#fff']],64.6,1.26,23.53,0);
-  inter.push({x:64.6,z:22.6,r:1.3,label:()=>S.code?null:'[E] Look closely at the tiny theater',act:()=>{if(S.code)return;S.code=true;sfx.click();say('The tiny marquee reads "JAMES 34 · 92". A sticky note under it: "GRID CODE". 3492.',4.5)}});
+  B(.6,.32,.4,M(0x8a2a2a),64.1,.875,23.75,0,false);B(.66,.06,.46,M(0x3a1a1a),64.1,1.195,23.75,0,false);
+  const mq=Pl(.4,.11,signM(128,36,'#1a1a1a',[['JAMES 34 · 92',18,14,'#ffd27a']]),64.1,1.12,23.54,0);mq.userData.keep=true;
+  sgn(.34,.06,'#c8201a',[['THE GRID',6,6,'#fff']],64.1,1.26,23.53,0);
+  /* a bright sticky note on the theater so it stands out, and you can find the code any time */
+  {const sn=Pl(.12,.1,new THREE.MeshBasicMaterial({color:0xffe24a}),64.32,1.0,23.53,0);sn.rotation.z=.12}
+  inter.push({x:64.1,z:22.6,r:1.6,label:()=>S.code?null:'[E] Look closely at the tiny theater',act:()=>{if(S.code)return;S.code=true;sfx.click();
+   if(!S.powerOn)say('A sticky note under the tiny marquee: "GRID CODE 3492". Huh, a code. I wonder what this is for.',5);
+   else say('The tiny marquee reads "JAMES 34 · 92". A sticky note under it: "GRID CODE". 3492.',4.5)}});
   /* a half-built castle on the workbench */
   B(.9,.8,2.4,M(0x6a5a40),60.6,0,25.4);B(.3,.5,.3,M(0xc8c8d0),60.6,.8,24.8,0,false);B(.25,.7,.25,M(0xc8c8d0),60.6,.8,25.6,0,false);const sp=new THREE.Mesh(new THREE.ConeGeometry(.17,.3,6),M(0x6a8ab8));sp.position.set(60.6,1.65,25.6);props.add(sp);
   for(let i=0;i<4;i++)Cy(.05,.05,.08,M([0xc8201a,0x2a6ac8,0xe8c020,0x2a8a3a][i]),60.4+(i%2)*.3,.8,24.2+Math.floor(i/2)*.25,8,false);
@@ -6221,8 +6225,10 @@ function filmExpand(){const dk=M(0x1a1a1a),steel=M(0x7a8088),wd=LM({color:0x8a6a
 
 function filmLedStart(){S.ledT=0;S.loud=Math.max(S.loud||0,1);sfx.click();noise(.8,.3,200);
  say("The LED wall starts booting and the volume's circuit resets. It's lighting up the whole stage, and every extra on the lot can see it.",4.5);
- const n=Math.round(8*DF.count),sp=[[14,6],[30,11.5],[44,9],[72,6],[20,3],[38,12]];
- S.ledQ=[];for(let i=0;i<n;i++)S.ledQ.push({t:1.5+i*(22/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}
+ let pc=0;try{pc=activeParty().length}catch(e){}
+ /* round 96: a real crowd, bigger with a bigger team (Jack had five friends and saw about 8 zombies) */
+ const n=Math.round((16+3*pc)*DF.count),sp=[[14,6],[30,11.5],[44,9],[72,6],[20,3],[38,12],[60,6],[63,3]];
+ S.ledQ=[];for(let i=0;i<n;i++)S.ledQ.push({t:1+i*(26/Math.max(1,n)),p:sp[i%sp.length],type:i%3==1?'r':'w'})}
 
 function filmTick(dt){if(!LV||LV.id!=='film'||!FLM)return;const t=S.t;
  if(FLM.rolling)FLM.rolling.material.color.setHex(Math.sin(t*3)>0?0xff2a1a:0x5a0a06);
@@ -7593,6 +7599,14 @@ MODELS["julian"]={"k":"julian","h":1.8,"parts":{"torso":{"mesh":{"p":"fAACAPQ6+y
     pos[i*3]=a.x;pos[i*3+1]=a.y;pos[i*3+2]=a.z;an.normalize();nor[i*3]=an.x;nor[i*3+1]=an.y;nor[i*3+2]=an.z}
    geo.attributes.position.needsUpdate=true;geo.attributes.normal.needsUpdate=true};RDEF.push(fn)}
  return c}}
+
+/* Round 96: zombies can't press their faces (and arms) through a closed door. Anything within 0.55 m of a
+   closed door's slab gets eased back, so nothing pokes through to the other side. */
+{const _u=update;update=function(dt){_u(dt);if(mode!=='play'||typeof DOORS==='undefined')return;
+ for(const d of DOORS){if(!d.home||d.state==='open'||d.state==='broken')continue;const h=d.home,thinX=(h.x1-h.x0)<(h.z1-h.z0),cx=(h.x0+h.x1)/2,cz=(h.z0+h.z1)/2;
+  for(const z of zombies){if(z.dead||z.boss)continue;
+   if(thinX){if(z.z<h.z0-.2||z.z>h.z1+.2)continue;const dx=z.x-cx,half=(h.x1-h.x0)/2,need=half+.55;if(Math.abs(dx)<need){const nx=cx+Math.sign(dx||1)*need;if(!blocked(nx,z.z,.25))z.x=z.x+(nx-z.x)*Math.min(1,dt*10)}}
+   else{if(z.x<h.x0-.2||z.x>h.x1+.2)continue;const dz=z.z-cz,half=(h.z1-h.z0)/2,need=half+.55;if(Math.abs(dz)<need){const nz=cz+Math.sign(dz||1)*need;if(!blocked(z.x,nz,.25))z.z=z.z+(nz-z.z)*Math.min(1,dt*10)}}}}}}
 
 // Round out James's head (less wedge-shaped jaw, rounder crown); ears are painted in james_tex.js.
 {const H=MODELS.james.parts.head.r;
