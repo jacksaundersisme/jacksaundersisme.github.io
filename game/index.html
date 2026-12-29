@@ -1104,7 +1104,7 @@ function fireProj(L,tgt,type){const sp=new THREE.Vector3();L.gun.getWorldPositio
  let m;if(type=='nails'){m=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.11),M(0xb0b4ba))}else if(type=='books'){m=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.22),M([0x1a4a2a,0x6a1a1a,0x1a2a5a][Math.random()*3|0]))}else{m=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.13,6),LM({color:0xcfe8ff}));b.rotation.x=Math.PI/2;m.add(b);const n=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.07,4),M(0xd8d8d8));n.rotation.x=Math.PI/2;n.position.z=-.1;m.add(n)}
  m.position.copy(sp);world.add(m);proj.push({m,v,g,hd,type,life:2,o:L})}
 function updProj(dt){for(let i=proj.length-1;i>=0;i--){const p=proj[i];p.life-=dt;p.v.y-=p.g*dt;const q=p.m.position;const nS=Math.max(1,Math.ceil(p.v.length()*dt/.15));let gone=p.life<=0,hitZ=false;
-  for(let st=0;st<nS&&!gone;st++){q.addScaledVector(p.v,dt/nS);if(q.y<(elevAt(q.x,q.z)||0)+.02||isSolid(q.x,q.z)||doorPt(q.x,q.z)){gone=true;break}
+  for(let st=0;st<nS&&!gone;st++){const _px=q.x,_pz=q.z;q.addScaledVector(p.v,dt/nS);if(fenceCut(_px,_pz,q.x,q.z,q.y)){gone=true;break}if(q.y<(elevAt(q.x,q.z)||0)+.02||isSolid(q.x,q.z)||doorPt(q.x,q.z)){gone=true;break}
   if(p.allyHit){const A=ALLIES.find(a=>a.free&&a.c&&!a.down&&Math.hypot(a.x-q.x,a.z-q.z)<.42&&q.y-(elevAt(a.x,a.z)||0)>.2&&q.y-(elevAt(a.x,a.z)||0)<1.95);if(A){p.allyHit(A);gone=true;hitZ=true;break}}
   for(const z of zombies){if(z.dead||z.dorm||(p.hits&&p.hits.includes(z)))continue;const zy=elevAt(z.x,z.z)||0,zs=(z.c&&z.c.g&&z.c.g.scale.y)||1,ry=(q.y-zy)/zs;if(Math.hypot(z.x-q.x,z.z-q.z)<Math.max(.32,(z.boss?(z.r||.3)*zs:.32))&&ry>.1&&ry<1.95){const head=ry>1.55;blood(q.clone(),head?16:7,p.v.clone().normalize(),2);sfx.projHit(z,p.type);DMGSRC=p.src||null;const k=damageZombie(z,(p.dmg||1)*(head?(p.hm||(p.pl?2:4)):1),!!p.pl,head);DMGSRC=null;if(!k&&p.dot){z.dotT=3;z.dot=p.dot;if(!z.boss)z.stag=Math.max(z.stag,.7)}if(!k&&p.kb&&!z.boss){const vl=p.v.length()||1;for(let i=0;i<6;i++)move(z,z.x+p.v.x/vl*.2,z.z+p.v.z/vl*.2,z.r||.25);z.stag=.8}if(p.onHit)p.onHit(z,k);if(k&&head)decap(z,p.v.clone().normalize());if(k&&Math.random()<.4&&p.o)allySay(p.o,p.o.lines.kills[Math.random()*p.o.lines.kills.length|0],2.5);if(p.pierce>0){(p.hits||(p.hits=[])).push(z);p.pierce--;p.v.multiplyScalar(.8)}else{gone=true;hitZ=true}break}}}
   if(p.type=='books'){p.m.rotation.x+=dt*14;p.m.rotation.y+=dt*6}else p.m.lookAt(q.clone().add(p.v));
@@ -1549,7 +1549,7 @@ function trusses(x0,x1,z0,z1,yb,yt){const L=[],zc=(z0+z1)/2,half=(z1-z0)/2,ang=M
  for(const zz of[z0+half*.5,zc,z1-half*.5])L.push([x1-x0,.14,.045,(x0+x1)/2,yb+.3,zz]);
  const m=new THREE.Mesh(mergeBoxes(L),LM({map:T.lumber}));props.add(m);return m}
 function fenceLine(x0,x1,z,gaps){const chainT=T.chain.clone();chainT.needsUpdate=true;const cm=LM({map:chainT,transparent:true,alphaTest:.3,side:THREE.DoubleSide}),steel=M(0x8a8f96);let s=x0;
- for(const [g0,g1] of [...gaps,[x1,x1]]){if(g0-s>.05){const w=g0-s,p=new THREE.Mesh(new THREE.PlaneGeometry(w,2.2),cm);p.userData.solidShot=true;chainT.repeat.set(w*1.5,3);p.position.set((s+g0)/2,1.1,z);props.add(p);B(w,.04,.04,steel,(s+g0)/2,2.18,z,0,false);for(let x=s;x<=g0+.01;x+=2.5)B(.06,2.3,.06,steel,Math.min(x,g0),0,z,0,false);box(s,g0,z-.06,z+.06)}s=g1}}
+ for(const [g0,g1] of [...gaps,[x1,x1]]){if(g0-s>.05){const w=g0-s,p=new THREE.Mesh(new THREE.PlaneGeometry(w,2.2),cm);p.userData.solidShot=true;chainT.repeat.set(w*1.5,3);p.position.set((s+g0)/2,1.1,z);props.add(p);B(w,.04,.04,steel,(s+g0)/2,2.18,z,0,false);for(let x=s;x<=g0+.01;x+=2.5)B(.06,2.3,.06,steel,Math.min(x,g0),0,z,0,false);box(s,g0,z-.06,z+.06);SHOTW.push({lv:LV,x0:s,x1:g0,z})}s=g1}}
 function porta(x,z,faceN){const bl=M(0x2a5ab0),zb=faceN?z+.5:z-.5;B(1.1,2.3,.1,bl,x,0,zb);B(.1,2.3,1.1,bl,x-.5,0,z);B(.1,2.3,1.1,bl,x+.5,0,z);B(1.2,.1,1.2,bl,x,2.3,z,0,false);const dr=B(1.0,2.2,.06,bl,x+.95,0,z-.3,0,false);dr.rotation.y=1.2;B(.45,.4,.4,M(0xe8e8e8),x,0,zb+(faceN?-.25:.25),0,false)}
 function medkit(x,z){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.3),[MT(medT),MT(medT),MT(medTop),M(0xd8d8d8),MT(medT),MT(medT)]);b.position.y=.13;g.add(b);g.position.set(x,0,z);world.add(g);meds.push({g,x,z,t:Math.random()*6})}
 Object.assign(T,{lumber:mk(32,(g,s)=>{grain(g,s,s,204,168,112,20);g.fillStyle='rgba(120,80,40,.3)';for(let i=0;i<4;i++)g.fillRect(0,Math.random()*32,s,1)}),
@@ -7146,7 +7146,7 @@ try{
 function camFwd(){return new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion)}
 function rayZombies(o,d,range,width){const out=[];for(const z of zombies){if(z.dead||z.dorm)continue;const zy=(elevAt(z.x,z.z)||0)+1.2;const vx=z.x-o.x,vy=zy-o.y,vz=z.z-o.z;const t=vx*d.x+vy*d.y+vz*d.z;if(t<.3||t>range)continue;
  const px=o.x+d.x*t-z.x,py=o.y+d.y*t-zy,pz=o.z+d.z*t-z.z;if(Math.hypot(px,pz)>(z.boss?(z.r||.3)+.2:width)||Math.abs(py)>1.1)continue;if(!los(P.x,P.z,z.x,z.z))continue;out.push([z,t])}return out.sort((a,b)=>a[1]-b[1])}
-function wallDist(d,range){for(let t=.3;t<range;t+=.2){if(isSolid(P.x+d.x*t,P.z+d.z*t))return t}return range}
+function wallDist(d,range){for(let t=.3;t<range;t+=.2){if(isSolid(P.x+d.x*t,P.z+d.z*t)||fenceCut(P.x,P.z,P.x+d.x*t,P.z+d.z*t))return t}return range}
 function flashLine(a,b,col,t){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:col}));world.add(ln);let k=t;DECO.push(function f(dt){k-=dt;if(k<=0){world.remove(ln);const i=DECO.indexOf(f);if(i>=0)DECO.splice(i,1)}});return ln}
 
 /* ---------- Joe: nail spray ---------- */
@@ -8115,6 +8115,19 @@ function wrenchMesh(){const g=new THREE.Group(),s=new THREE.Shape(),R=.26,c=Math
  g.add(new THREE.Mesh(geo,[face,edge]));
  const slot=new THREE.Mesh(new THREE.BoxGeometry(.016,.12,.0158),M(0x3a3e44));slot.position.y=.085;g.add(slot);
  return g}
+
+/* Round 98d: chain-link fences stop every attack. Projectiles die on the fence, Mason's beam ends at it,
+   and melee/hitscan from the player or a teammate can't land on a zombie on the other side. The gate gap stays open. */
+var SHOTW=[];
+function fenceCut(ax,az,bx,bz,y){for(const s of SHOTW){if(s.lv!==LV)continue;const da=az-s.z,db=bz-s.z;if(da*db>0||az===bz)continue;
+ const t=da/(az-bz),x=ax+(bx-ax)*t;if(x>=s.x0-.05&&x<=s.x1+.05&&(y===undefined||y<2.25))return true}return false}
+var WATK=0;
+{const d=damageZombie;damageZombie=function(z,dmg,byP){if(WATK&&z&&fenceCut(P.x,P.z,z.x,z.z))return false;return d.apply(this,arguments)}}
+{const f=dzBy;dzBy=function(L,a){if(L&&a&&L.x!==undefined&&fenceCut(L.x,L.z,a.x,a.z))return false;return f.apply(this,arguments)}}
+{const p=wpnPrimary;wpnPrimary=function(){WATK=1;try{return p.apply(this,arguments)}finally{WATK=0}}}
+{const a=wpnAlt;wpnAlt=function(){WATK=1;try{return a.apply(this,arguments)}finally{WATK=0}}}
+{const s=shove;shove=function(){WATK=1;try{return s.apply(this,arguments)}finally{WATK=0}}}
+{const t=dbzTick;dbzTick=function(){WATK=1;try{return t.apply(this,arguments)}finally{WATK=0}}}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
