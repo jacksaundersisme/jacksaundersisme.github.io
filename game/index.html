@@ -1095,7 +1095,7 @@ function makeAllyWeapon(w){const g=new THREE.Group();
  if(w=='laser'){const b=new THREE.Mesh(new THREE.BoxGeometry(.09,.02,.13),M(0x1a1a1a));b.position.set(0,-.36,.04);g.add(b);const sc=new THREE.Mesh(new THREE.BoxGeometry(.07,.005,.03),new THREE.MeshBasicMaterial({color:0x9ae89a}));sc.position.set(0,-.372,0);g.add(sc);return g}
  if(w=='books'){const b=new THREE.Mesh(new THREE.BoxGeometry(.04,.22,.16),M(0x1a4a2a));b.position.set(0,-.38,.04);g.add(b);return g}
  if(w=='flash'){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.2,.1),M(0x1a1a1a));b.position.set(0,-.42,.02);g.add(b);const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.07,10),M(0x2a2a2a));l.position.set(0,-.55,.02);g.add(l);const gl=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.005,10),M(0x6a8aa8));gl.position.set(0,-.587,.02);g.add(gl);const fl=new THREE.Mesh(new THREE.BoxGeometry(.06,.05,.03),M(0xd8d8d8));fl.position.set(0,-.48,.085);g.add(fl);return g}
- if(w=='wrench'){const m=M(0x9aa0a8);const h=new THREE.Mesh(new THREE.BoxGeometry(.03,.34,.016),m);h.position.y=.1;g.add(h);const j=new THREE.Mesh(new THREE.BoxGeometry(.09,.06,.018),m);j.position.y=.28;g.add(j);g.position.set(0,-.34,.02);g.rotation.x=-.3}
+ if(w=='wrench'){const m=new THREE.MeshBasicMaterial({visible:false});const h=new THREE.Mesh(new THREE.BoxGeometry(.03,.34,.016),m);h.position.y=.1;g.add(h);{const wm=wrenchMesh();wm.position.y=-.17;h.add(wm)}const j=new THREE.Mesh(new THREE.BoxGeometry(.09,.06,.018),m);j.position.y=.28;g.add(j);g.position.set(0,-.34,.02);g.rotation.x=-.3}
  else if(w=='nails'){const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.11,.26),M(0xe8c020));b.position.z=-.06;g.add(b);const n=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,.1),M(0x222222));n.position.set(0,-.02,-.22);g.add(n);const h=new THREE.Mesh(new THREE.BoxGeometry(.05,.14,.06),M(0x222222));h.position.set(0,-.1,.04);g.add(h);g.position.set(0,-.36,-.02);g.rotation.set(-Math.PI/2,0,Math.PI)}
  else{const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.13,8),LM({color:0xcfe8ff,transparent:true,opacity:.8}));g.add(b);const n=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.07,4),M(0xd8d8d8));n.position.y=-.1;g.add(n);const p=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.02,8),M(0xe8e8e8));p.position.y=.075;g.add(p);g.position.set(0,-.4,.02)}
  return g}
@@ -2977,7 +2977,7 @@ function allyTick(L,dt){const lc=L.c;CA=L;if(L!==luke)L.t+=dt;
   else if(dp>(L.fol?4.2:4.8)){L.fol=true;const h=chase(L,P.x,P.z,dp>8?6.0:3.3,dt,.25);animWalk(lc,L.t*9,1);face=h}else{L.fol=false;animWalk(lc,0,0)}
   if(tgt){face=Math.atan2(tgt.x-L.x,tgt.z-L.z);
    if(WP=='wrench'){const sw=L.swing>0?L.swing/.32:0;lc.armR.rotation.x=L.swing>0?-.3-2.4*sw:-1.1;
-    if(L.cool<=0&&td<1.5){L.cool=.8;L.swing=.32;const hd=Math.random()<.2,dx=tgt.x-L.x,dz=tgt.z-L.z,dd=Math.hypot(dx,dz)||1;sfx.wrench(tgt);blood(new THREE.Vector3(tgt.x,hd?1.7:1.3,tgt.z),hd?14:6,new THREE.Vector3(dx/dd,.3,dz/dd),2.2);
+    if(L.cool<=0&&td<1.5){L.cool=.8;L.swing=.32;const hd=Math.random()<.2,dx=tgt.x-L.x,dz=tgt.z-L.z,dd=Math.hypot(dx,dz)||1;sfx.lukeHit(tgt);blood(new THREE.Vector3(tgt.x,hd?1.7:1.3,tgt.z),hd?14:6,new THREE.Vector3(dx/dd,.3,dz/dd),2.2);
      const k=dzBy(L,tgt,hd?4:1,false,hd);if(k&&hd)decap(tgt,new THREE.Vector3(dx/dd,0,dz/dd));if(!k&&!tgt.boss){for(let s2=0;s2<8;s2++)move(tgt,tgt.x+dx/dd*.2,tgt.z+dz/dd*.2,.25);tgt.stag=.9;tgt.vx=tgt.vz=0;if(tgt.type!='b'&&Math.random()<.35)tgt.trip=1.5}if(k&&Math.random()<.4)allySay(L,L.lines.kills[Math.random()*L.lines.kills.length|0],2.5)}}
    else if(WP=='ak'){lc.armR.rotation.x=-1.45;lc.armL.rotation.x=-1.25;if(L.cool<=0&&td<16){L.bn=(L.bn||3)-1;L.cool=L.bn>0?.09:.6;if(L.bn<=0)L.bn=3;akShot(L,tgt)}}else if(WP=='laser'){lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<14){L.cool=.75;laserShot(L,tgt)}}
    else if(WP=='flash'){lc.armR.rotation.x=-1.5;if(L.cool<=0&&td<7){L.cool=3.2;flashStun(L)}}else if(WP=='whip'){allyWhip(L,tgt,td)}
@@ -4048,7 +4048,7 @@ let gun2=null;
 function buildGun2(){if(gun2)camera.remove(gun2);gun2=new THREE.Group();const k0=curChar(),k=wkey(),W=WPN2[k];const sl=LM({color:SLEEVE[k0]||0x5a3a2a}),sk=LM({color:F[k0]?F[k0].skin:0xd8a888});
  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);gun2.add(me);return me};
  add(new THREE.CylinderGeometry(.05,.06,.26,8),sl,.03,-.2,.36,Math.PI/2+.45);add(new THREE.BoxGeometry(.075,.08,.1),sk,.01,-.09,.12,.2);
- if(k=='luke'){add(new THREE.BoxGeometry(.03,.03,.34),M(0x9aa0a8),.01,-.03,-.05,.6);add(new THREE.BoxGeometry(.09,.06,.03),M(0x9aa0a8),.01,.06,-.2,.6)}
+ if(k=='luke'){const w=wrenchMesh();w.scale.setScalar(.8);w.position.set(.05,-.12,-.02);w.rotation.set(-.5,.2,.45);gun2.add(w)}
  else if(k=='joe'){add(new THREE.BoxGeometry(.07,.12,.24),M(0xe8b020),.01,-.02,-.02);add(new THREE.BoxGeometry(.04,.04,.1),M(0x222222),.01,-.0,-.17)}
  else if(k=='mason'){add(new THREE.BoxGeometry(.09,.03,.14),M(0x2a2a30),.01,-.03,-.04);add(new THREE.PlaneGeometry(.07,.04),new THREE.MeshBasicMaterial({color:0x9ac89a}),.01,-.013,-.07,-Math.PI/2);add(new THREE.SphereGeometry(.012,6,4),new THREE.MeshBasicMaterial({color:0xff3030}),.01,-.03,-.12)}
  else if(k=='sam'){add(new THREE.BoxGeometry(.13,.04,.18),M(0x6a1a1a),.01,-.03,-.03,.2)}
@@ -7220,7 +7220,7 @@ function dartFly(from,toF,col,onArrive){const m=new THREE.Mesh(new THREE.Cylinde
 
 const ALLY_ALT={
  luke(L){const zs=zNear(L.x,L.z,2.3);if(zs.length<2)return 0;const cx=zs.reduce((a,z)=>a+z.x,0)/zs.length,cz=zs.reduce((a,z)=>a+z.z,0)/zs.length;faceTo(L,cx,cz);L.swing=.35;
-  for(const z of zs){const dx=z.x-L.x,dz=z.z-L.z,d=Math.hypot(dx,dz)||1;const k=dzBy(L,z,5,false,false);sfx.wrench?sfx.wrench(z):0;if(!k&&!z.boss){for(let i=0;i<8;i++)move(z,z.x+dx/d*.22,z.z+dz/d*.22,z.r||.25);z.stag=1;z.vx=z.vz=0}}return 2.6},
+  for(const z of zs){const dx=z.x-L.x,dz=z.z-L.z,d=Math.hypot(dx,dz)||1;const k=dzBy(L,z,5,false,false);sfx.lukeAlt(z);if(!k&&!z.boss){for(let i=0;i<8;i++)move(z,z.x+dx/d*.22,z.z+dz/d*.22,z.r||.25);z.stag=1;z.vx=z.vz=0}}return 2.6},
  joe(L){let tgt=null,fx=0,fz=0;for(const c of zNear(L.x,L.z,7)){if(!losAlly(L.x,L.z,c.x,c.z))continue;const d=Math.hypot(c.x-L.x,c.z-L.z)||1,ux=(c.x-L.x)/d,uz=(c.z-L.z)/d;
    const n=zNear(L.x,L.z,7).filter(z=>{const ex=z.x-L.x,ez=z.z-L.z,e=Math.hypot(ex,ez)||1;return (ex*ux+ez*uz)/e>.9}).length;if(n>=3){tgt=c;fx=ux;fz=uz;break}}
   if(!tgt)return 0;faceTo(L,tgt.x,tgt.z);
@@ -8079,6 +8079,31 @@ function dFlip(d){const n=Math.max(0,Math.min(2,DPG.p+d));if(n!==DPG.p){DPG.p=n;
 {const _sm=setMode;setMode=function(m){const r=_sm.apply(this,arguments);if(m==='done'){DPG.p=0;try{dRender()}catch(e){console.log('dstat',e)}}return r}}
 addEventListener('keydown',e=>{if(mode!=='done')return;if(e.code==='ArrowLeft'||e.code==='KeyA'){dFlip(-1);e.preventDefault()}else if(e.code==='ArrowRight'||e.code==='KeyD'){dFlip(1);e.preventDefault()}});
 (function padLoop(){try{if(mode==='done'&&navigator.getGamepads){const g=[...navigator.getGamepads()].find(g=>g);if(g){const L=(g.buttons[14]&&g.buttons[14].pressed)||(g.buttons[4]&&g.buttons[4].pressed),R=(g.buttons[15]&&g.buttons[15].pressed)||(g.buttons[5]&&g.buttons[5].pressed);if(L&&!DPG.l)dFlip(-1);if(R&&!DPG.r)dFlip(1);DPG.l=L;DPG.r=R}}}catch(e){}requestAnimationFrame(padLoop)})();
+
+/* Round 98: Luke's wrench. Low thud on every hit (spam friendly, no ring), a hard whoomp for his alt,
+   and a proper open-end spanner model in first person and in his hand. */
+sfx.lukeHit=function(z){if(!AC)return;const t=AC.currentTime,d=out(z.x,z.z,.22),p=.88+Math.random()*.24;
+ osc(d,t,.16,'sine',150*p,52*p,.5);nz(d,t,.07,'lowpass',650*p,.8,.55);nz(d,t+.005,.11,'bandpass',260*p,1.3,.28)};
+sfx.lukeAlt=function(z){if(!AC)return;const t=AC.currentTime,d=out(z.x,z.z,.3);
+ nz(d,t,.05,'lowpass',1300,.7,.45);osc(d,t,.5,'sine',105,30,.95);osc(d,t,.38,'triangle',62,26,.45);nz(d,t+.01,.3,'lowpass',380,.9,.85);nz(d,t+.02,.18,'bandpass',180,1.1,.4)};
+var MSND=0;
+{const _w=sfx.wrench;sfx.wrench=function(z){if(MSND==='p')return sfx.lukeHit(z);if(MSND==='a')return sfx.lukeAlt(z);return _w.apply(this,arguments)}}
+{const p=wpnPrimary;wpnPrimary=function(){MSND=wkey()==='luke'?'p':0;try{return p.apply(this,arguments)}finally{MSND=0}}}
+{const a=wpnAlt;wpnAlt=function(){MSND=wkey()==='luke'?'a':0;try{return a.apply(this,arguments)}finally{MSND=0}}}
+
+/* open-end spanner: flat bar handle with a slot, hex hole at the end, angled open jaw. Handle runs along +y. */
+function wrenchMesh(){const g=new THREE.Group(),s=new THREE.Shape(),R=.26,c=Math.cos(.26),sn=Math.sin(.26);
+ const hd=(x,y)=>{const dy=y-R;return[x*c-dy*sn,R+x*sn+dy*c]};
+ const pts=[[-.012,-.03],[.012,-.03],[.018,-.021],[.018,.17],[.026,.2],
+  ...[[.032,.215],[.054,.235],[.054,.305],[.036,.33],[.021,.33],[.021,.282],[-.021,.282],[-.021,.33],[-.036,.33],[-.054,.305],[-.054,.235],[-.032,.215]].map(q=>hd(q[0],q[1])),
+  [-.026,.2],[-.018,.17],[-.018,-.021]];
+ s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
+ const hx=new THREE.Path();for(let i=0;i<6;i++){const a=i/6*Math.PI*2+Math.PI/6;const x=Math.cos(a)*.0075,y=-.013+Math.sin(a)*.0075;i?hx.lineTo(x,y):hx.moveTo(x,y)}s.holes.push(hx);
+ const geo=new THREE.ExtrudeGeometry(s,{depth:.011,bevelEnabled:true,bevelThickness:.0022,bevelSize:.0022,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.0055);
+ const face=M(0x80868e),edge=M(0xc4cad2);
+ g.add(new THREE.Mesh(geo,[face,edge]));
+ const slot=new THREE.Mesh(new THREE.BoxGeometry(.016,.12,.0158),M(0x3a3e44));slot.position.y=.085;g.add(slot);
+ return g}
 
 for(const person of ROSTER)m3Tex(person[0]);
 restoreSurfaces();startDisplay();
