@@ -2736,7 +2736,7 @@ function build(){musicStop();navDirty=true;NAV=null;
  if(!LV.trap){ if(CG.sides.includes('n'))panel(cx1-cx0,ccx,cz0,0);if(CG.sides.includes('s'))panel(cx1-cx0,ccx,cz1,0);if(CG.sides.includes('w'))panel(cz1-cz0,cx0,ccz,Math.PI/2);if(CG.sides.includes('e'))panel(cz1-cz0,cx1,ccz,Math.PI/2);
  for(const [px,pz] of[[cx0,cz0],[cx1,cz0],[cx0,cz1],[cx1,cz1]]){const p=B(.06,2.45,.06,steel,px,0,pz,0,false);cage.push({m:p,vx:(px-ccx)*2,vz:(pz-ccz)*2,vy:3,spin:2})}
  for(const [bx,bz] of[[cx0,cz0+.4],[cx0,cz1-.4],[cx0+.4,cz0]]){const b=B(.08,.08,.08,M(0xd8b21e),bx,1.1,bz,0,false);cage.push({m:b,vx:(bx-ccx)*4,vz:(bz-ccz)*4,vy:5,spin:8})}
- Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,ccx,1.7,cz0-.02,Math.PI);if(CG.sides.includes('e'))Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,cx1+.02,1.7,ccz,Math.PI/2);}
+ cage.push({m:Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,ccx,1.7,cz0-.02,Math.PI),vx:0,vz:-3,vy:4,spin:4});if(CG.sides.includes('e'))cage.push({m:Pl(.6,.24,{shop:cageSignM,hosp:quarM,cons:cribM}[CG.sign]||cageSignM,cx1+.02,1.7,ccz,Math.PI/2),vx:3,vz:0,vy:4,spin:4});}
  box(cx0-.05,cx1,cz0-.05,cz1);const cageBox=boxes[boxes.length-1];cageBox.cage=true;
  /* the friend */
  const lc=LV.friendChar();meds=[];for(const [mx,mz] of(LV.meds||[]))medkit(mx,mz);
